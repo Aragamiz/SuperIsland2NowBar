@@ -1,6 +1,7 @@
 package io.github.aragamiz.superisland2nowbar.watch;
 
 import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothClass;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothManager;
 import android.bluetooth.BluetoothSocket;
@@ -15,6 +16,7 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
@@ -36,8 +38,10 @@ public final class RfcommClientService {
     private static volatile BluetoothSocket activeSocket;
     private static volatile DataOutputStream activeOut;
     private static final Object writeLock = new Object();
+    private static final Object retryGate = new Object();
     private static final ExecutorService sendPool = Executors.newSingleThreadExecutor();
     private static Context appCtx;
+    private static volatile boolean preferInsecureFirst = false;
 
     private RfcommClientService() {}
 
@@ -46,7 +50,10 @@ public final class RfcommClientService {
         FileLogger.init(appCtx);
         NowBarPublisher.ensureChannel(appCtx);
         ensureCompanionPresence(appCtx);
-        if (running && worker != null && worker.isAlive()) return;
+        if (running && worker != null && worker.isAlive()) {
+            synchronized (retryGate) { retryGate.notifyAll(); }
+            return;
+        }
         running = true;
         worker = new Thread(RfcommClientService::clientLoop, "si2nb-rfcomm-client");
         worker.setDaemon(true);
@@ -89,13 +96,15 @@ public final class RfcommClientService {
                 Set<BluetoothDevice> bonded = adapter.getBondedDevices();
                 if (bonded == null || bonded.isEmpty()) {
                     updateStatus("No bonded phone");
-                    Thread.sleep(backoff);
-                    backoff = Math.min(backoff * 2, 15000);
+                    waitBackoff(backoff);
+                    backoff = Math.min(backoff * 2, 60000);
                     continue;
                 }
+                Set<String> targetMacs = getAssociatedMacs(appCtx);
                 boolean served = false;
                 for (BluetoothDevice dev : bonded) {
                     if (!running) break;
+                    if (!isCandidatePhone(dev, targetMacs)) continue;
                     BluetoothSocket sock = tryConnect(adapter, dev);
                     if (sock != null) {
                         backoff = 2000;
@@ -106,39 +115,76 @@ public final class RfcommClientService {
                 }
                 if (!served) {
                     updateStatus("Retrying RFCOMM...");
-                    Thread.sleep(backoff);
-                    backoff = Math.min(backoff * 2, 15000);
+                    waitBackoff(backoff);
+                    backoff = Math.min(backoff * 2, 60000);
                 }
             } catch (InterruptedException e) {
                 break;
             } catch (Exception e) {
                 Log.w(TAG, "clientLoop error: " + e.getMessage());
-                try { Thread.sleep(backoff); } catch (InterruptedException ignored) { break; }
+                try { waitBackoff(backoff); } catch (InterruptedException ignored) { break; }
             }
+        }
+    }
+
+    private static void waitBackoff(long ms) throws InterruptedException {
+        synchronized (retryGate) {
+            retryGate.wait(ms);
+        }
+    }
+
+    private static Set<String> getAssociatedMacs(Context ctx) {
+        Set<String> out = new HashSet<>();
+        try {
+            CompanionDeviceManager cdm = ctx.getSystemService(CompanionDeviceManager.class);
+            if (cdm != null) {
+                for (AssociationInfo info : cdm.getMyAssociations()) {
+                    if (info.getDeviceMacAddress() != null) {
+                        out.add(info.getDeviceMacAddress().toString().toUpperCase());
+                    }
+                }
+            }
+        } catch (Throwable ignored) {}
+        return out;
+    }
+
+    private static boolean isCandidatePhone(BluetoothDevice dev, Set<String> targetMacs) {
+        if (dev == null) return false;
+        String addr = dev.getAddress();
+        if (!targetMacs.isEmpty()) {
+            return addr != null && targetMacs.contains(addr.toUpperCase());
+        }
+        try {
+            BluetoothClass bc = dev.getBluetoothClass();
+            return bc == null || bc.getMajorDeviceClass() == BluetoothClass.Device.Major.PHONE;
+        } catch (SecurityException e) {
+            return true;
         }
     }
 
     private static BluetoothSocket tryConnect(BluetoothAdapter adapter, BluetoothDevice dev) {
         String name = safeName(dev);
-        try {
-            updateStatus("Dialing " + name + " (secure)");
-            BluetoothSocket s = dev.createRfcommSocketToServiceRecord(UUID_SECURE);
-            try { adapter.cancelDiscovery(); } catch (Exception ignored) {}
-            s.connect();
-            Log.i(TAG, "Connected secure RFCOMM to " + name);
-            return s;
-        } catch (Exception e) {
-            Log.i(TAG, "Secure RFCOMM failed (" + name + "): " + e.getMessage());
+        BluetoothSocket s = tryDialSingle(adapter, dev, name, preferInsecureFirst);
+        if (s != null) return s;
+        s = tryDialSingle(adapter, dev, name, !preferInsecureFirst);
+        if (s != null) {
+            preferInsecureFirst = !preferInsecureFirst;
         }
+        return s;
+    }
+
+    private static BluetoothSocket tryDialSingle(BluetoothAdapter adapter, BluetoothDevice dev, String name, boolean insecure) {
         try {
-            updateStatus("Dialing " + name + " (insecure)");
-            BluetoothSocket s = dev.createInsecureRfcommSocketToServiceRecord(UUID_INSECURE);
+            updateStatus("Dialing " + name + (insecure ? " (insecure)" : " (secure)"));
+            BluetoothSocket s = insecure
+                    ? dev.createInsecureRfcommSocketToServiceRecord(UUID_INSECURE)
+                    : dev.createRfcommSocketToServiceRecord(UUID_SECURE);
             try { adapter.cancelDiscovery(); } catch (Exception ignored) {}
             s.connect();
-            Log.i(TAG, "Connected insecure RFCOMM to " + name);
+            Log.i(TAG, "Connected " + (insecure ? "insecure" : "secure") + " RFCOMM to " + name);
             return s;
         } catch (Exception e) {
-            Log.i(TAG, "Insecure RFCOMM failed (" + name + "): " + e.getMessage());
+            Log.i(TAG, (insecure ? "Insecure" : "Secure") + " RFCOMM failed (" + name + "): " + e.getMessage());
             return null;
         }
     }

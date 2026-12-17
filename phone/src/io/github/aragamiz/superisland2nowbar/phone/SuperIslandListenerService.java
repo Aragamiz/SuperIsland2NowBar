@@ -3,6 +3,8 @@ package io.github.aragamiz.superisland2nowbar.phone;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.os.Handler;
+import android.os.Looper;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
 import android.util.Log;
@@ -24,6 +26,10 @@ public class SuperIslandListenerService extends NotificationListenerService {
     private final Map<String, String> lastSignatureByKey = new ConcurrentHashMap<>();
     private final Map<String, Long> lastSentAtByKey = new ConcurrentHashMap<>();
     private final Map<String, JSONObject> activeIslands = new ConcurrentHashMap<>();
+    private final Map<String, String> dismissedSigByKey = new ConcurrentHashMap<>();
+    private final Map<String, Runnable> expiryTasksByKey = new ConcurrentHashMap<>();
+    private final java.util.Set<String> expiredRemovedKeys = ConcurrentHashMap.newKeySet();
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private static final long MIN_UPDATE_INTERVAL_MS = 1500L;
 
     public static boolean isAutoForwardEnabled(android.content.Context ctx) {
@@ -56,6 +62,10 @@ public class SuperIslandListenerService extends NotificationListenerService {
     public void onListenerDisconnected() {
         if (instance == this) instance = null;
         nlsConnected = false;
+        for (Runnable r : expiryTasksByKey.values()) {
+            mainHandler.removeCallbacks(r);
+        }
+        expiryTasksByKey.clear();
         Log.i(TAG, "NotificationListener disconnected");
         super.onListenerDisconnected();
     }
@@ -63,42 +73,66 @@ public class SuperIslandListenerService extends NotificationListenerService {
     @Override
     public void onNotificationPosted(StatusBarNotification sbn) {
         if (sbn == null || getPackageName().equals(sbn.getPackageName())) return;
-        processPosted(sbn, false);
+        processPosted(sbn, false, false);
     }
 
     @Override
     public void onNotificationRemoved(StatusBarNotification sbn) {
         if (sbn == null) return;
         String key = sbn.getKey();
+        dismissedSigByKey.remove(key);
+        expiredRemovedKeys.remove(key);
         lastSignatureByKey.remove(key);
+        cancelExpiryTask(key);
         if (activeIslands.remove(key) != null) {
             Log.i(TAG, "Island REMOVED: " + key);
-            try {
-                JSONObject rm = new JSONObject();
-                rm.put("type", "island_remove");
-                rm.put("key", key);
-                RfcommServerService.sendJson(rm);
-            } catch (Exception ignored) {}
+            sendRemoveToWatch(key);
         }
     }
 
     public static void syncAllToWatch() {
+        syncAllToWatch(true);
+    }
+
+    public static void syncOnReconnect() {
+        syncAllToWatch(false);
+    }
+
+    private static void syncAllToWatch(boolean fromUser) {
         SuperIslandListenerService svc = instance;
         if (svc == null) {
             Log.w(TAG, "syncAllToWatch: NLS not connected");
             return;
         }
-        svc.scanAndSyncActive(true);
+        if (!fromUser && !isAutoForwardEnabled(svc)) {
+            return;
+        }
+        svc.scanAndSyncActive(true, fromUser);
+    }
+
+    public static void onWatchDismissed(String key) {
+        if (key == null || key.isEmpty()) return;
+        SuperIslandListenerService svc = instance;
+        if (svc == null) return;
+        String sig = svc.lastSignatureByKey.get(key);
+        svc.dismissedSigByKey.put(key, sig != null ? sig : "");
+        svc.cancelExpiryTask(key);
+        svc.activeIslands.remove(key);
+        FileLogger.i(TAG, "Suppressed dismissed island key=" + key);
     }
 
     private void scanAndSyncActive(boolean forceSend) {
+        scanAndSyncActive(forceSend, false);
+    }
+
+    private void scanAndSyncActive(boolean forceSend, boolean clearDismissed) {
         try {
             StatusBarNotification[] list = getActiveNotifications();
             if (list == null) return;
             Log.i(TAG, "Scanning " + list.length + " active notifications (force=" + forceSend + ")");
             for (StatusBarNotification sbn : list) {
                 if (sbn != null && !getPackageName().equals(sbn.getPackageName())) {
-                    processPosted(sbn, forceSend);
+                    processPosted(sbn, forceSend, clearDismissed);
                 }
             }
         } catch (Exception e) {
@@ -106,38 +140,73 @@ public class SuperIslandListenerService extends NotificationListenerService {
         }
     }
 
-    private void processPosted(StatusBarNotification sbn, boolean forceSend) {
+    private void processPosted(StatusBarNotification sbn, boolean forceSend, boolean clearDismissed) {
         if (!SuperIslandParser.isSuperIslandOrLive(sbn)) return;
         if (!forceSend && !isAutoForwardEnabled(this)) return;
-
-        // Log raw focus param for protocol research
-        String rawFocus = sbn.getNotification().extras != null
-                ? sbn.getNotification().extras.getString("miui.focus.param") : null;
-        if (rawFocus != null) {
-            FileLogger.i(TAG, "RAW_FOCUS [" + sbn.getPackageName() + "]: " + rawFocus);
-        }
 
         String appLabel = getAppLabel(sbn.getPackageName());
         JSONObject payload = SuperIslandParser.parse(sbn, appLabel);
         if (payload == null) return;
+
+        String key = sbn.getKey();
+        long now = System.currentTimeMillis();
+        boolean updatable = payload.optBoolean("updatable", true);
+        int timeoutSec = payload.optInt("islandTimeoutSec", 0);
+        boolean hasAutoExpire = !updatable && timeoutSec > 0 && timeoutSec <= 3600;
+        long expireAtMs = hasAutoExpire ? (sbn.getPostTime() + timeoutSec * 1000L) : 0L;
+        if (hasAutoExpire && now >= expireAtMs) {
+            cancelExpiryTask(key);
+            lastSignatureByKey.remove(key);
+            boolean wasActive = activeIslands.remove(key) != null;
+            if ((wasActive || (forceSend && RfcommServerService.isConnected())) && expiredRemovedKeys.add(key)) {
+                FileLogger.i(TAG, "Skipping/removing expired island [" + sbn.getPackageName() + "] timeoutSec=" + timeoutSec);
+                sendRemoveToWatch(key);
+            }
+            return;
+        }
+        expiredRemovedKeys.remove(key);
+
+        // Exclude volatile phoneNowMs from deduplication signature
+        int tm = payload.optInt("timerMode");
+        String sig = payload.optString("title") + "|" + payload.optString("text") + "|"
+                + payload.optString("shortText") + "|" + payload.optInt("progress") + "|"
+                + payload.optInt("progressMax") + "|" + payload.optInt("progressPoints") + "|"
+                + payload.optString("progressType") + "|" + tm + "|"
+                + (tm == 0 ? 0L : payload.optLong("timerWallMs"));
+
+        if (clearDismissed) {
+            dismissedSigByKey.remove(key);
+        } else {
+            String dismissedSig = dismissedSigByKey.get(key);
+            if (dismissedSig != null && (dismissedSig.isEmpty() || dismissedSig.equals(sig))) {
+                return;
+            }
+            if (dismissedSig != null) {
+                dismissedSigByKey.remove(key);
+            }
+        }
+
+        String rawFocus = sbn.getNotification().extras != null
+                ? sbn.getNotification().extras.getString("miui.focus.param") : null;
+        if (rawFocus != null && !sig.equals(lastSignatureByKey.get(key))) {
+            FileLogger.i(TAG, "RAW_FOCUS [" + sbn.getPackageName() + "]: " + rawFocus);
+        }
+
         try {
             String iconB64 = LogoGenerator.appIconToBase64(this, sbn.getPackageName());
             if (!iconB64.isEmpty()) payload.put("iconB64", iconB64);
         } catch (Exception ignored) {}
 
-        String key = sbn.getKey();
-        // Exclude volatile phoneNowMs from deduplication signature
-        String sig = payload.optString("title") + "|" + payload.optString("text") + "|"
-                + payload.optString("shortText") + "|" + payload.optInt("progress") + "|"
-                + payload.optInt("progressMax") + "|" + payload.optInt("progressPoints") + "|"
-                + payload.optString("progressType") + "|" + payload.optInt("timerMode") + "|"
-                + payload.optLong("timerWallMs");
         String prev = lastSignatureByKey.get(key);
         activeIslands.put(key, payload);
+        if (hasAutoExpire) {
+            scheduleExpiryTask(key, sbn.getPostTime(), sig, expireAtMs - now);
+        } else {
+            cancelExpiryTask(key);
+        }
         if (!forceSend && sig.equals(prev)) {
             return;
         }
-        long now = System.currentTimeMillis();
         Long lastSent = lastSentAtByKey.get(key);
         if (!forceSend && lastSent != null && (now - lastSent) < MIN_UPDATE_INTERVAL_MS) {
             return;
@@ -149,6 +218,36 @@ public class SuperIslandListenerService extends NotificationListenerService {
         FileLogger.i(TAG, "Forwarding island [" + sbn.getPackageName() + "] short=" + payload.optString("shortText")
                 + " prog=" + payload.optInt("progress") + " type=" + payload.optString("progressType"));
         RfcommServerService.sendJson(payload);
+    }
+
+    private void scheduleExpiryTask(String key, long postTime, String sig, long delayMs) {
+        cancelExpiryTask(key);
+        long safeDelay = Math.max(1000L, delayMs);
+        Runnable task = () -> {
+            expiryTasksByKey.remove(key);
+            if (!sig.equals(lastSignatureByKey.get(key))) return;
+            dismissedSigByKey.put(key, sig);
+            if (activeIslands.remove(key) != null) {
+                FileLogger.i(TAG, "Auto-expired island key=" + key + " (postTime=" + postTime + ")");
+                sendRemoveToWatch(key);
+            }
+        };
+        expiryTasksByKey.put(key, task);
+        mainHandler.postDelayed(task, safeDelay);
+    }
+
+    private void cancelExpiryTask(String key) {
+        Runnable old = expiryTasksByKey.remove(key);
+        if (old != null) mainHandler.removeCallbacks(old);
+    }
+
+    private static void sendRemoveToWatch(String key) {
+        try {
+            JSONObject rm = new JSONObject();
+            rm.put("type", "island_remove");
+            rm.put("key", key);
+            RfcommServerService.sendJson(rm);
+        } catch (Exception ignored) {}
     }
 
     private String getAppLabel(String pkg) {

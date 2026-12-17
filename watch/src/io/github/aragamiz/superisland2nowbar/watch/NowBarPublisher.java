@@ -11,6 +11,8 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.drawable.Icon;
+import android.os.Bundle;
+import android.service.notification.StatusBarNotification;
 import android.util.Base64;
 import android.util.Log;
 import android.view.View;
@@ -75,7 +77,7 @@ public final class NowBarPublisher {
 
         boolean rawNative = j.optBoolean("rawNative", false);
         boolean useBigText = j.optBoolean("bigText", false);
-        int notifId = keyToId.computeIfAbsent(key, k -> nextId++);
+        int notifId = resolveOrAssignId(ctx, key);
 
         boolean hasProgress = progress >= 0 && progressMax > 0 && !"none".equals(progressType);
         int pct = hasProgress ? Math.max(0, Math.min(100, (int) Math.round(progress * 100.0 / progressMax))) : -1;
@@ -127,6 +129,10 @@ public final class NowBarPublisher {
                 .setLocalOnly(true)
                 .setCategory(category)
                 .setContentIntent(pi);
+
+        Bundle extraTag = new Bundle();
+        extraTag.putString("si2nb_key", key);
+        b.addExtras(extraTag);
 
         // Direct "关闭" action button on the notification card (no need to open detail activity)
         Intent dismissIntent = new Intent(DebugReceiver.ACTION_DISMISS_ONE);
@@ -233,8 +239,52 @@ public final class NowBarPublisher {
         }
     }
 
+    private static int resolveOrAssignId(Context ctx, String key) {
+        Integer existing = keyToId.get(key);
+        if (existing != null) return existing;
+        int found = findActiveNotifId(ctx, key);
+        if (found >= 0) {
+            keyToId.put(key, found);
+            return found;
+        }
+        return keyToId.computeIfAbsent(key, k -> {
+            while (isIdActive(ctx, nextId)) nextId++;
+            return nextId++;
+        });
+    }
+
+    private static int findActiveNotifId(Context ctx, String key) {
+        NotificationManager nm = ctx.getSystemService(NotificationManager.class);
+        if (nm == null) return -1;
+        try {
+            for (StatusBarNotification sbn : nm.getActiveNotifications()) {
+                if (sbn != null && sbn.getNotification() != null && sbn.getNotification().extras != null) {
+                    if (key.equals(sbn.getNotification().extras.getString("si2nb_key"))) {
+                        return sbn.getId();
+                    }
+                }
+            }
+        } catch (Throwable ignored) {}
+        return -1;
+    }
+
+    private static boolean isIdActive(Context ctx, int id) {
+        NotificationManager nm = ctx.getSystemService(NotificationManager.class);
+        if (nm == null) return false;
+        try {
+            for (StatusBarNotification sbn : nm.getActiveNotifications()) {
+                if (sbn != null && sbn.getId() == id) return true;
+            }
+        } catch (Throwable ignored) {}
+        return false;
+    }
+
     public static void remove(Context ctx, String key) {
         Integer id = keyToId.remove(key);
+        if (id == null) {
+            int activeId = findActiveNotifId(ctx, key);
+            if (activeId >= 0) id = activeId;
+        }
         if (id == null) return;
         NotificationManager nm = ctx.getSystemService(NotificationManager.class);
         if (nm != null) {
@@ -257,8 +307,15 @@ public final class NowBarPublisher {
 
     public static void clearAll(Context ctx) {
         NotificationManager nm = ctx.getSystemService(NotificationManager.class);
-        for (Integer id : keyToId.values()) {
-            if (nm != null) nm.cancel(id);
+        if (nm != null) {
+            try {
+                for (StatusBarNotification sbn : nm.getActiveNotifications()) {
+                    if (sbn != null) nm.cancel(sbn.getId());
+                }
+            } catch (Throwable ignored) {}
+            for (Integer id : keyToId.values()) {
+                nm.cancel(id);
+            }
         }
         keyToId.clear();
         Log.i(TAG, "Cleared all NowBar items");

@@ -54,6 +54,8 @@ public final class SuperIslandParser {
         String colorReach = "";
         int timerMode = 0; // 1 = stopwatch (up), -1 = countdown (down), 0 = none
         long timerWallMs = 0L;
+        boolean updatable = true;
+        int islandTimeoutSec = 0;
         String sourceType = "android_live";
 
         // Android 16/17 Notification.ProgressStyle extras (if present)
@@ -96,17 +98,19 @@ public final class SuperIslandParser {
                 if (title.isEmpty()) title = nonEmpty(rootTitle, ticker);
                 if (text.isEmpty()) text = rootContent;
 
-                // Top-level timer (protocol v1)
-                int tType = root.optInt("timerType", 0);
-                long tWhen = root.optLong("timerWhen", 0L);
-                if (tType != 0 && tWhen > 0) {
-                    timerMode = tType > 0 ? 1 : -1;
-                    timerWallMs = tWhen;
-                }
+                // Top-level lifecycle & timer (protocol v1)
+                updatable = root.optBoolean("updatable", true);
+                islandTimeoutSec = root.optInt("timeout", 0);
+                int[] timerOut = new int[]{timerMode};
+                long[] wallOut = new long[]{timerWallMs};
+                applyTimer(timerOut, wallOut, root, false);
 
                 // param_v2 (HyperOS 2/3/4 rich structure)
                 JSONObject v2 = root.optJSONObject("param_v2");
                 if (v2 != null) {
+                    if (v2.has("updatable")) updatable = v2.optBoolean("updatable", updatable);
+                    if (v2.optInt("timeout", 0) > 0) islandTimeoutSec = v2.optInt("timeout", 0);
+                    applyTimer(timerOut, wallOut, v2, true);
                     scene = nonEmpty(v2.optString("business", ""), scene);
                     String aodTitle = v2.optString("aodTitle", "");
                     String v2Ticker = v2.optString("ticker", "");
@@ -114,6 +118,8 @@ public final class SuperIslandParser {
                     // 1. param_island (highest priority for capsule short text & timer)
                     JSONObject island = v2.optJSONObject("param_island");
                     if (island != null) {
+                        int iTimeout = island.optInt("islandTimeout", 0);
+                        if (iTimeout > 0) islandTimeoutSec = iTimeout;
                         JSONObject big = island.optJSONObject("bigIslandArea");
                         if (big != null) {
                             String leftTxt = extractTextInfo(big.optJSONObject("imageTextInfoLeft"));
@@ -124,15 +130,7 @@ public final class SuperIslandParser {
                             String digitTxt = "";
                             if (digit != null) {
                                 digitTxt = nonEmpty(digit.optString("digit", ""), digit.optString("content", ""));
-                                JSONObject dTimer = digit.optJSONObject("timerInfo");
-                                if (dTimer != null) {
-                                    int dt = dTimer.optInt("timerType", 0);
-                                    long dw = dTimer.optLong("timerWhen", 0L);
-                                    if (dt != 0 && dw > 0) {
-                                        timerMode = dt > 0 ? 1 : -1;
-                                        timerWallMs = dw;
-                                    }
-                                }
+                                applyTimer(timerOut, wallOut, digit.optJSONObject("timerInfo"), false);
                             }
                             JSONObject progText = big.optJSONObject("progressTextInfo");
                             if (progText != null) {
@@ -169,15 +167,7 @@ public final class SuperIslandParser {
                         colorReach = nonEmpty(hi.optString("colorSubContent", ""), colorReach);
                         if (title.isEmpty() && !ht.isEmpty()) title = ht;
                         if (text.isEmpty() && !hc.isEmpty()) text = hc;
-                        JSONObject hTimer = hi.optJSONObject("timerInfo");
-                        if (hTimer != null && timerWallMs == 0) {
-                            int htType = hTimer.optInt("timerType", 0);
-                            long htWhen = hTimer.optLong("timerWhen", 0L);
-                            if (htType != 0 && htWhen > 0) {
-                                timerMode = htType > 0 ? 1 : -1;
-                                timerWallMs = htWhen;
-                            }
-                        }
+                        applyTimer(timerOut, wallOut, hi.optJSONObject("timerInfo"), true);
                     }
                     JSONObject chat = v2.optJSONObject("chatInfo");
                     if (chat != null) {
@@ -188,15 +178,7 @@ public final class SuperIslandParser {
                     if (anim != null) {
                         if (title.isEmpty()) title = anim.optString("title", "");
                         if (text.isEmpty()) text = anim.optString("content", "");
-                        JSONObject aTimer = anim.optJSONObject("timerInfo");
-                        if (aTimer != null && timerWallMs == 0) {
-                            int atType = aTimer.optInt("timerType", 0);
-                            long atWhen = aTimer.optLong("timerWhen", 0L);
-                            if (atType != 0 && atWhen > 0) {
-                                timerMode = atType > 0 ? 1 : -1;
-                                timerWallMs = atWhen;
-                            }
-                        }
+                        applyTimer(timerOut, wallOut, anim.optJSONObject("timerInfo"), true);
                     }
 
                     // 3. progressInfo / multiProgressInfo (HyperOS 0..100 progress + discrete nodes)
@@ -229,6 +211,12 @@ public final class SuperIslandParser {
                     if (title.isEmpty()) {
                         title = nonEmpty(aodTitle, nonEmpty(appLabel, pkg));
                     }
+                }
+                timerMode = timerOut[0];
+                timerWallMs = wallOut[0];
+                if (!updatable && timerMode == 1 && ("templateRevertProgressScene".equals(scene) || root.optInt("timerType", 0) == 2)) {
+                    timerMode = 0;
+                    timerWallMs = 0L;
                 }
             } catch (Exception e) {
                 Log.w(TAG, "Failed to parse miui.focus.param for " + pkg + ": " + e.getMessage());
@@ -275,6 +263,8 @@ public final class SuperIslandParser {
             out.put("timerMode", timerMode);
             out.put("timerWallMs", timerWallMs);
             out.put("phoneNowMs", System.currentTimeMillis());
+            out.put("updatable", updatable);
+            out.put("islandTimeoutSec", islandTimeoutSec);
             out.put("category", mapCategory(scene, n.category));
             return out;
         } catch (Exception e) {
@@ -290,6 +280,21 @@ public final class SuperIslandParser {
         }
         if (origCat != null && !origCat.isEmpty()) return origCat;
         return Notification.CATEGORY_EVENT;
+    }
+
+    /**
+     * Parses HyperOS timer fields. Only timerType == 1 (count up) and -1 (count down) represent
+     * active running timers; timerType == 2 (e.g. soundrecorder "录音已完成") is a stopped state.
+     */
+    private static void applyTimer(int[] modeOut, long[] wallOut, JSONObject obj, boolean onlyIfUnset) {
+        if (obj == null) return;
+        if (onlyIfUnset && wallOut[0] > 0) return;
+        int tType = obj.optInt("timerType", 0);
+        long tWhen = obj.optLong("timerWhen", 0L);
+        if ((tType == 1 || tType == -1) && tWhen > 0) {
+            modeOut[0] = tType;
+            wallOut[0] = tWhen;
+        }
     }
 
     private static String extractTextInfo(JSONObject imageTextInfo) {

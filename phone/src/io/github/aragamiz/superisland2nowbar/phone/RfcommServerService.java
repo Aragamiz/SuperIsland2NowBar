@@ -196,8 +196,8 @@ public class RfcommServerService extends Service {
         try (DataInputStream in = new DataInputStream(sock.getInputStream());
              DataOutputStream out = new DataOutputStream(sock.getOutputStream())) {
             activeOut = out;
-            // Push any active Super Islands immediately upon watch connect
-            SuperIslandListenerService.syncAllToWatch();
+            // Push active non-expired / non-dismissed Super Islands upon watch connect
+            SuperIslandListenerService.syncOnReconnect();
             while (running) {
                 int len = in.readInt();
                 if (len <= 0 || len > 131072) {
@@ -238,10 +238,16 @@ public class RfcommServerService extends Service {
                 String key = obj.optString("key", "");
                 FileLogger.i(TAG, "Watch dismissed island key=" + key);
                 PhoneIslandDemo.stopSimulationByKey(this, key);
+                SuperIslandListenerService.onWatchDismissed(key);
             }
         } catch (Exception e) {
             Log.w(TAG, "handleIncoming parse error: " + e.getMessage());
         }
+    }
+
+    public static boolean isConnected() {
+        RfcommServerService svc = instance;
+        return svc != null && svc.activeOut != null;
     }
 
     public static boolean sendJson(JSONObject obj) {
