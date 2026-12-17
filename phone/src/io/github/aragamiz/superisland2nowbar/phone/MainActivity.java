@@ -1,8 +1,16 @@
 package io.github.aragamiz.superisland2nowbar.phone;
 
+import android.Manifest;
 import android.app.Activity;
+import android.app.NotificationManager;
+import android.content.ActivityNotFoundException;
+import android.content.ComponentName;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
+import android.provider.Settings;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -12,14 +20,18 @@ import android.widget.Toast;
 
 import org.json.JSONObject;
 
+import java.util.ArrayList;
+
 public class MainActivity extends Activity {
+
+    private static final int REQUEST_APP_PERMISSIONS = 0x5349;
+
     private TextView statusView;
     private Switch pushWatchSwitch;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        startForegroundService(new Intent(this, RfcommServerService.class));
 
         ScrollView scroll = new ScrollView(this);
         LinearLayout root = new LinearLayout(this);
@@ -35,6 +47,9 @@ public class MainActivity extends Activity {
         statusView.setTextSize(14);
         statusView.setPadding(0, 10, 0, 14);
         root.addView(statusView);
+
+        addBtn(root, "申请通知与附近设备权限", this::requestAppPermissions);
+        addBtn(root, "打开通知访问设置", this::openNotificationAccessSettings);
 
         Switch autoForwardSwitch = new Switch(this);
         autoForwardSwitch.setText("自动转发真实超级岛到手表（推荐开启）");
@@ -111,15 +126,67 @@ public class MainActivity extends Activity {
         Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
     }
 
+    private void startBluetoothService() {
+        try {
+            RfcommServerService.startIfPermitted(this);
+        } catch (IllegalStateException | SecurityException e) {
+            Log.w(RfcommServerService.TAG, "Could not start Bluetooth service", e);
+        }
+    }
+
+    private void requestAppPermissions() {
+        ArrayList<String> missing = new ArrayList<>();
+        if (!RfcommServerService.hasBluetoothPermission(this)) {
+            missing.add(Manifest.permission.BLUETOOTH_CONNECT);
+        }
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                        != PackageManager.PERMISSION_GRANTED) {
+            missing.add(Manifest.permission.POST_NOTIFICATIONS);
+        }
+        if (missing.isEmpty()) {
+            toast("附近设备和通知权限已就绪");
+            return;
+        }
+        requestPermissions(missing.toArray(new String[0]), REQUEST_APP_PERMISSIONS);
+    }
+
     @Override
-    protected void onResume() {
-        super.onResume();
+    public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(request, permissions, results);
+        if (request != REQUEST_APP_PERMISSIONS) return;
+        startBluetoothService();
         refresh();
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        startBluetoothService();
+        refresh();
+    }
+
+    private void openNotificationAccessSettings() {
+        try {
+            startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+        } catch (ActivityNotFoundException e) {
+            toast("请在系统设置中打开通知访问");
+        }
+    }
+
+    private String notificationListenerStatus() {
+        NotificationManager manager = getSystemService(NotificationManager.class);
+        if (manager == null) return "无法查询通知访问";
+        ComponentName listener = new ComponentName(this, SuperIslandListenerService.class);
+        if (!manager.isNotificationListenerAccessGranted(listener)) return "未授权";
+        return SuperIslandListenerService.nlsConnected ? "已连接" : "已授权，等待连接";
+    }
+
     private void refresh() {
-        String nlsState = SuperIslandListenerService.nlsConnected ? "已连接" : "未授权/未连接";
-        statusView.setText("蓝牙状态: " + RfcommServerService.statusText
+        String nlsState = notificationListenerStatus();
+        String bluetoothState = RfcommServerService.hasBluetoothPermission(this)
+                ? RfcommServerService.statusText : "未授权附近设备";
+        statusView.setText("蓝牙状态: " + bluetoothState
                 + "\n通知监听: " + nlsState + " | 最近延迟: " + RfcommServerService.lastRttText
                 + "\n自动转发: " + SuperIslandListenerService.forwardCount + " 次（最近: "
                 + SuperIslandListenerService.lastForwardedSummary + "）");

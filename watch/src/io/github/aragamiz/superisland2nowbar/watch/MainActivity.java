@@ -1,10 +1,12 @@
 package io.github.aragamiz.superisland2nowbar.watch;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.Notification;
 import android.content.Context;
-import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.widget.Button;
@@ -15,13 +17,16 @@ import android.widget.Toast;
 
 import org.json.JSONObject;
 
+import java.util.ArrayList;
+
 public class MainActivity extends Activity {
+    private static final int REQUEST_APP_PERMISSIONS = 0x5349;
+
     private TextView info;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        RfcommClientService.startLink(this);
 
         ScrollView scroll = new ScrollView(this);
         scroll.setBackgroundColor(Color.BLACK);
@@ -44,6 +49,8 @@ public class MainActivity extends Activity {
         info.setGravity(Gravity.CENTER);
         info.setPadding(0, 4, 0, 10);
         root.addView(info);
+
+        addDemoButton(root, "申请通知与附近设备权限", this::requestAppPermissions);
 
         addSection(root, "── 原生 Wear OS / 三星样式 (无转译) ──");
         addDemoButton(root, "原生: TextPart (EVENT)", () -> triggerPreset("raw_text"));
@@ -235,13 +242,41 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) {}
     }
 
+    private void requestAppPermissions() {
+        ArrayList<String> missing = new ArrayList<>();
+        if (!RfcommClientService.hasBluetoothPermission(this)) {
+            missing.add(Manifest.permission.BLUETOOTH_CONNECT);
+        }
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                        != PackageManager.PERMISSION_GRANTED) {
+            missing.add(Manifest.permission.POST_NOTIFICATIONS);
+        }
+        if (missing.isEmpty()) {
+            Toast.makeText(this, "附近设备和通知权限已就绪", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        requestPermissions(missing.toArray(new String[0]), REQUEST_APP_PERMISSIONS);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(request, permissions, results);
+        if (request != REQUEST_APP_PERMISSIONS) return;
+        RfcommClientService.startLink(this);
+        refresh();
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
+        RfcommClientService.startLink(this);
         refresh();
     }
 
     private void refresh() {
-        info.setText("BT: " + RfcommClientService.statusText + "\nLast: " + NowBarPublisher.lastShort);
+        String bluetoothState = RfcommClientService.hasBluetoothPermission(this)
+                ? RfcommClientService.statusText : "未授权附近设备";
+        info.setText("BT: " + bluetoothState + "\nLast: " + NowBarPublisher.lastShort);
     }
 }

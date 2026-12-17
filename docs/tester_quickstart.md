@@ -17,6 +17,8 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 产物位于 `build/out/si2nb-phone.apk` 与 `build/out/si2nb-watch.apk`。
 
 ### 2. 一键安装与授权（可选脚本）
+直接安装 APK 时，可在手机和手表主页点「申请通知与附近设备权限」完成系统授权。手机端还需点「打开通知访问设置」，手动授予 SuperIsland2NowBar 通知访问权限。手表的 CDM 关联仍按原流程配置。
+
 连接手机 USB 调试与手表无线 ADB 后，可直接运行辅助脚本：
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\setup_adb.ps1 `

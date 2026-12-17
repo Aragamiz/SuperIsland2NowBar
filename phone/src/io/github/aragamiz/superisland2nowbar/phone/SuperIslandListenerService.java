@@ -1,6 +1,5 @@
 package io.github.aragamiz.superisland2nowbar.phone;
 
-import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.os.Handler;
@@ -51,7 +50,7 @@ public class SuperIslandListenerService extends NotificationListenerService {
         nlsConnected = true;
         FileLogger.i(TAG, "NotificationListener connected");
         try {
-            startForegroundService(new Intent(this, RfcommServerService.class));
+            RfcommServerService.startIfPermitted(this);
         } catch (Exception e) {
             Log.w(TAG, "Could not start RfcommServerService from NLS: " + e.getMessage());
         }

@@ -1,5 +1,6 @@
 package io.github.aragamiz.superisland2nowbar.watch;
 
+import android.Manifest;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothClass;
 import android.bluetooth.BluetoothDevice;
@@ -8,6 +9,7 @@ import android.bluetooth.BluetoothSocket;
 import android.companion.AssociationInfo;
 import android.companion.CompanionDeviceManager;
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.util.Log;
 
 import org.json.JSONObject;
@@ -45,7 +47,13 @@ public final class RfcommClientService {
 
     private RfcommClientService() {}
 
+    static boolean hasBluetoothPermission(Context ctx) {
+        return ctx.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
     public static synchronized void startLink(Context ctx) {
+        if (!hasBluetoothPermission(ctx)) return;
         appCtx = ctx.getApplicationContext();
         FileLogger.init(appCtx);
         NowBarPublisher.ensureChannel(appCtx);
