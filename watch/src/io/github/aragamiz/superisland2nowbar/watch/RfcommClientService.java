@@ -42,6 +42,7 @@ public final class RfcommClientService {
     private static final ExecutorService sendPool = Executors.newSingleThreadExecutor();
     private static Context appCtx;
     private static volatile boolean preferInsecureFirst = false;
+    private static volatile boolean cdmObservedOnce = false;
 
     private RfcommClientService() {}
 
@@ -49,7 +50,10 @@ public final class RfcommClientService {
         appCtx = ctx.getApplicationContext();
         FileLogger.init(appCtx);
         NowBarPublisher.ensureChannel(appCtx);
-        ensureCompanionPresence(appCtx);
+        if (!cdmObservedOnce) {
+            cdmObservedOnce = true;
+            ensureCompanionPresence(appCtx);
+        }
         if (running && worker != null && worker.isAlive()) {
             synchronized (retryGate) { retryGate.notifyAll(); }
             return;
