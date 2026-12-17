@@ -1,0 +1,266 @@
+package io.github.aragamiz.superisland2nowbar.watch;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Color;
+import android.graphics.drawable.Icon;
+import android.util.Base64;
+import android.util.Log;
+import android.view.View;
+import android.widget.RemoteViews;
+
+import androidx.wear.ongoing.OngoingBridgeHelper;
+
+import org.json.JSONObject;
+
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+public final class NowBarPublisher {
+    private static final String TAG = "SI2NB_Watch";
+    private static final String CHANNEL_ID = "si2nb_nowbar";
+    private static final int BASE_ID = 2000;
+
+    private static final Map<String, Integer> keyToId = new ConcurrentHashMap<>();
+    private static int nextId = BASE_ID;
+
+    public static volatile String lastTitle = "-";
+    public static volatile String lastText = "-";
+    public static volatile String lastShort = "-";
+
+    private NowBarPublisher() {}
+
+    public static void ensureChannel(Context ctx) {
+        NotificationManager nm = ctx.getSystemService(NotificationManager.class);
+        if (nm == null) return;
+        NotificationChannel ch = new NotificationChannel(
+                CHANNEL_ID,
+                "Super Island Live",
+                NotificationManager.IMPORTANCE_DEFAULT
+        );
+        ch.setSound(null, null);
+        ch.enableVibration(false);
+        nm.createNotificationChannel(ch);
+    }
+
+    public static void post(Context ctx, JSONObject j) {
+        ensureChannel(ctx);
+        String key = j.optString("key", "default");
+        String appName = j.optString("app", "");
+        String title = j.optString("title", "超级岛");
+        String text = j.optString("text", "");
+        String shortText = j.optString("shortText", title);
+        int progress = j.optInt("progress", -1);
+        int progressMax = j.optInt("progressMax", 100);
+        int progressPoints = j.optInt("progressPoints", -1);
+        String progressType = j.optString("progressType", "");
+        if (progressType.isEmpty()) {
+            progressType = (progress >= 0 && progressMax > 0)
+                    ? (progressPoints >= 2 ? "multi_node" : "continuous")
+                    : "none";
+        }
+        String colorHex = j.optString("colorReach", "");
+        String iconB64 = j.optString("iconB64", "");
+        int timerMode = j.optInt("timerMode", 0);
+        long timerWallMs = j.optLong("timerWallMs", 0L);
+        long phoneNowMs = j.optLong("phoneNowMs", System.currentTimeMillis());
+        String category = j.optString("category", Notification.CATEGORY_EVENT);
+
+        boolean rawNative = j.optBoolean("rawNative", false);
+        boolean useBigText = j.optBoolean("bigText", false);
+        int notifId = keyToId.computeIfAbsent(key, k -> nextId++);
+
+        boolean hasProgress = progress >= 0 && progressMax > 0 && !"none".equals(progressType);
+        int pct = hasProgress ? Math.max(0, Math.min(100, (int) Math.round(progress * 100.0 / progressMax))) : -1;
+
+        String capsuleText = shortText;
+        if (!rawNative && timerMode == 0 && hasProgress && !capsuleText.contains("%")) {
+            if (capsuleText.length() <= 10) {
+                capsuleText = capsuleText + " " + pct + "%";
+            }
+        }
+
+        lastTitle = title;
+        lastText = text;
+        lastShort = capsuleText;
+
+        int accentColor = parseColorOrDefault(colorHex, 0xFF3482FF);
+
+        // Decode optional Base64 PNG logo
+        Bitmap logoBmp = decodeLogo(iconB64);
+        Icon fallbackIcon = Icon.createWithResource(ctx, android.R.drawable.ic_dialog_info);
+        Icon statusIcon = (logoBmp != null) ? Icon.createWithBitmap(logoBmp) : fallbackIcon;
+
+        // Open dedicated IslandDetailActivity (NOT MainActivity QA menu!)
+        Intent tapIntent = new Intent(ctx, IslandDetailActivity.class);
+        tapIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        tapIntent.putExtra("key", key);
+        tapIntent.putExtra("app", appName);
+        tapIntent.putExtra("title", title);
+        tapIntent.putExtra("text", text);
+        tapIntent.putExtra("shortText", capsuleText);
+        tapIntent.putExtra("pct", pct);
+        tapIntent.putExtra("progressPoints", progressPoints);
+        tapIntent.putExtra("progressType", progressType);
+        tapIntent.putExtra("accentColor", accentColor);
+        if (!iconB64.isEmpty()) tapIntent.putExtra("iconB64", iconB64);
+
+        PendingIntent pi = PendingIntent.getActivity(
+                ctx, notifId, tapIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+
+        Notification.Builder b = new Notification.Builder(ctx, CHANNEL_ID)
+                .setSmallIcon(statusIcon)
+                .setContentTitle(title)
+                .setContentText(text.isEmpty() ? capsuleText : text)
+                .setColor(accentColor)
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setLocalOnly(true)
+                .setCategory(category)
+                .setContentIntent(pi);
+
+        // Direct "关闭" action button on the notification card (no need to open detail activity)
+        Intent dismissIntent = new Intent(DebugReceiver.ACTION_DISMISS_ONE);
+        dismissIntent.setClass(ctx, DebugReceiver.class);
+        dismissIntent.putExtra("key", key);
+        PendingIntent dismissPi = PendingIntent.getBroadcast(
+                ctx, notifId + 10000, dismissIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+        b.addAction(new Notification.Action.Builder(null, "关闭", dismissPi).build());
+
+        if (logoBmp != null) {
+            b.setLargeIcon(logoBmp);
+        }
+
+        if (useBigText) {
+            b.setStyle(new Notification.BigTextStyle().bigText(text));
+        }
+
+        if (hasProgress) {
+            boolean indet = "indeterminate".equals(progressType);
+            b.setProgress(100, pct, indet);
+
+            if (!rawNative) {
+                RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.nowbar_progress_card);
+                rv.setTextViewText(R.id.card_title, title);
+                rv.setTextViewText(R.id.card_text, text.isEmpty() ? shortText : text);
+                rv.setTextViewText(R.id.card_badge, indet ? "进行中" : (pct + "%"));
+                rv.setTextColor(R.id.card_badge, accentColor);
+                rv.setProgressBar(R.id.card_progress, 100, pct, indet);
+                rv.setColorStateList(R.id.card_progress, "setProgressTintList", ColorStateList.valueOf(accentColor));
+
+                if (logoBmp != null) {
+                    rv.setViewVisibility(R.id.card_icon, View.VISIBLE);
+                    rv.setImageViewBitmap(R.id.card_icon, logoBmp);
+                } else {
+                    rv.setViewVisibility(R.id.card_icon, View.GONE);
+                }
+
+                if ("multi_node".equals(progressType) && progressPoints >= 2) {
+                    int nodes = Math.min(progressPoints, 5);
+                    rv.setViewVisibility(R.id.card_nodes, View.VISIBLE);
+                    rv.setTextViewText(R.id.card_nodes, buildNodeRail(nodes, pct));
+                    rv.setTextColor(R.id.card_nodes, accentColor);
+                } else {
+                    rv.setViewVisibility(R.id.card_nodes, View.GONE);
+                }
+                b.setCustomContentView(rv);
+                b.setCustomBigContentView(rv);
+            }
+        }
+
+        long timerDeltaMs = (timerMode != 0 && timerWallMs > 0) ? (timerWallMs - phoneNowMs) : 0L;
+        OngoingBridgeHelper.attach(
+                b,
+                statusIcon,
+                pi,
+                notifId,
+                category,
+                title,
+                capsuleText,
+                (timerWallMs > 0 ? timerMode : 0),
+                timerDeltaMs
+        );
+
+        NotificationManager nm = ctx.getSystemService(NotificationManager.class);
+        if (nm != null) {
+            nm.notify(notifId, b.build());
+            FileLogger.init(ctx);
+            FileLogger.i(TAG, "Posted NowBar id=" + notifId + " key=" + key
+                    + " capsule=" + capsuleText + " logo=" + (logoBmp != null)
+                    + " prog=" + pct + "% (" + progressType + ")");
+        }
+    }
+
+    static String buildNodeRail(int totalNodes, int pct) {
+        int activeIdx = (int) Math.round((pct / 100.0) * (totalNodes - 1));
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < totalNodes; i++) {
+            if (i > 0) {
+                sb.append(i <= activeIdx ? " ━━ " : " ── ");
+            }
+            sb.append(i <= activeIdx ? "●" : "○");
+        }
+        return sb.toString();
+    }
+
+    private static Bitmap decodeLogo(String b64) {
+        if (b64 == null || b64.isEmpty()) return null;
+        try {
+            byte[] raw = Base64.decode(b64, Base64.DEFAULT);
+            return BitmapFactory.decodeByteArray(raw, 0, raw.length);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static int parseColorOrDefault(String hex, int fallback) {
+        if (hex == null || hex.isEmpty()) return fallback;
+        try {
+            return Color.parseColor(hex);
+        } catch (Exception e) {
+            return fallback;
+        }
+    }
+
+    public static void remove(Context ctx, String key) {
+        Integer id = keyToId.remove(key);
+        if (id == null) return;
+        NotificationManager nm = ctx.getSystemService(NotificationManager.class);
+        if (nm != null) {
+            nm.cancel(id);
+            FileLogger.init(ctx);
+            FileLogger.i(TAG, "Removed NowBar id=" + id + " key=" + key);
+        }
+    }
+
+    /** Dismisses locally AND notifies the phone so active simulations stop immediately. */
+    public static void dismissByUser(Context ctx, String key) {
+        remove(ctx, key);
+        try {
+            JSONObject obj = new JSONObject();
+            obj.put("type", "island_dismiss");
+            obj.put("key", key);
+            RfcommClientService.sendJson(obj);
+        } catch (Exception ignored) {}
+    }
+
+    public static void clearAll(Context ctx) {
+        NotificationManager nm = ctx.getSystemService(NotificationManager.class);
+        for (Integer id : keyToId.values()) {
+            if (nm != null) nm.cancel(id);
+        }
+        keyToId.clear();
+        Log.i(TAG, "Cleared all NowBar items");
+    }
+}

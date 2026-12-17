@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="io.github.aragamiz.superisland2nowbar.watch"
+    android:versionCode="2"
+    android:versionName="0.2.0">
+
+    <uses-feature android:name="android.hardware.type.watch" />
+    <uses-feature android:name="android.software.companion_device_setup" android:required="false" />
+
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.REQUEST_COMPANION_RUN_IN_BACKGROUND" />
+    <uses-permission android:name="android.permission.REQUEST_COMPANION_USE_DATA_IN_BACKGROUND" />
+    <uses-permission android:name="android.permission.REQUEST_OBSERVE_COMPANION_DEVICE_PRESENCE" />
+
+    <application
+        android:label="SI2NowBar"
+        android:icon="@android:drawable/ic_dialog_info"
+        android:allowBackup="false">
+
+        <meta-data
+            android:name="com.google.android.wearable.standalone"
+            android:value="true" />
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".IslandDetailActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:launchMode="singleTop" />
+
+        <service
+            android:name=".LinkPresenceService"
+            android:exported="true"
+            android:permission="android.permission.BIND_COMPANION_DEVICE_SERVICE">
+            <intent-filter>
+                <action android:name="android.companion.CompanionDeviceService" />
+            </intent-filter>
+        </service>
+
+        <receiver
+            android:name=".DebugReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="io.github.aragamiz.superisland2nowbar.watch.TEST_NOWBAR" />
+                <action android:name="io.github.aragamiz.superisland2nowbar.watch.CLEAR_NOWBAR" />
+                <action android:name="io.github.aragamiz.superisland2nowbar.watch.PING" />
+                <action android:name="io.github.aragamiz.superisland2nowbar.watch.START_LINK" />
+                <action android:name="io.github.aragamiz.superisland2nowbar.watch.DISMISS_ONE" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

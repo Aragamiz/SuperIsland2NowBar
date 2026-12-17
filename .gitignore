@@ -1,0 +1,19 @@
+# Build outputs & binaries
+build/
+*.apk
+*.aab
+*.dex
+*.ap_
+
+# Signing keys & local secrets
+*.keystore
+*.jks
+keystore.properties
+
+# Proprietary watch reference APKs (local reverse-engineering only)
+watch_refs/*.apk
+
+# Logs & OS junk
+*.log
+.DS_Store
+Thumbs.db
