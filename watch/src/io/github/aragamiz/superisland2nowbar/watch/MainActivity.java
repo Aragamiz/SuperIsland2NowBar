@@ -1,11 +1,14 @@
 package io.github.aragamiz.superisland2nowbar.watch;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.Notification;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Gravity;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -17,6 +20,9 @@ import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private TextView info;
+    private Button startForegroundButton;
+    private Button stopForegroundButton;
+    private final Runnable foregroundStatusChanged = this::refresh;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,6 +50,12 @@ public class MainActivity extends Activity {
         info.setGravity(Gravity.CENTER);
         info.setPadding(0, 4, 0, 10);
         root.addView(info);
+
+        addSection(root, "── 蓝牙接收（可选） ──");
+        startForegroundButton =
+                addDemoButton(root, "开启蓝牙前台服务", this::startLinkForeground);
+        stopForegroundButton =
+                addDemoButton(root, "退出前台模式（保留原有接收）", this::stopLinkForeground);
 
         addSection(root, "── 原生 Wear OS / 三星样式 (无转译) ──");
         addDemoButton(root, "原生: TextPart (EVENT)", () -> triggerPreset("raw_text"));
@@ -75,6 +87,32 @@ public class MainActivity extends Activity {
         refresh();
     }
 
+    private void startLinkForeground() {
+        if (LinkForegroundService.state() == LinkForegroundService.State.STARTING
+                || LinkForegroundService.state() == LinkForegroundService.State.RUNNING) return;
+        if (checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)
+                != PackageManager.PERMISSION_GRANTED) {
+            LinkForegroundService.setState(LinkForegroundService.State.ERROR);
+            Toast.makeText(this, "请先在系统设置中允许附近设备", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        LinkForegroundService.setState(LinkForegroundService.State.STARTING);
+        try {
+            if (startForegroundService(new Intent(this, LinkForegroundService.class)) == null) {
+                LinkForegroundService.setState(LinkForegroundService.State.ERROR);
+            }
+        } catch (IllegalStateException | SecurityException e) {
+            Log.w(RfcommClientService.TAG, "Could not start foreground link", e);
+            LinkForegroundService.setState(LinkForegroundService.State.ERROR);
+        }
+    }
+
+    private void stopLinkForeground() {
+        if (!stopService(new Intent(this, LinkForegroundService.class))) {
+            LinkForegroundService.setState(LinkForegroundService.State.IDLE);
+        }
+    }
+
     private void addSection(LinearLayout parent, String text) {
         TextView tv = new TextView(this);
         tv.setText(text);
@@ -85,7 +123,7 @@ public class MainActivity extends Activity {
         parent.addView(tv);
     }
 
-    private void addDemoButton(LinearLayout parent, String label, Runnable action) {
+    private Button addDemoButton(LinearLayout parent, String label, Runnable action) {
         Button btn = new Button(this);
         btn.setText(label);
         btn.setTextSize(11);
@@ -101,6 +139,7 @@ public class MainActivity extends Activity {
             refresh();
         });
         parent.addView(btn);
+        return btn;
     }
 
     private void triggerPreset(String preset) {
@@ -238,10 +277,22 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        LinkForegroundService.observe(foregroundStatusChanged);
         refresh();
     }
 
+    @Override
+    protected void onPause() {
+        LinkForegroundService.unobserve(foregroundStatusChanged);
+        super.onPause();
+    }
+
     private void refresh() {
-        info.setText("BT: " + RfcommClientService.statusText + "\nLast: " + NowBarPublisher.lastShort);
+        LinkForegroundService.State state = LinkForegroundService.state();
+        info.setText("BT: " + RfcommClientService.statusText + "\nLast: " + NowBarPublisher.lastShort
+                + "\n蓝牙前台：" + state.label);
+        startForegroundButton.setEnabled(state == LinkForegroundService.State.IDLE
+                || state == LinkForegroundService.State.ERROR);
+        stopForegroundButton.setEnabled(state == LinkForegroundService.State.RUNNING);
     }
 }
