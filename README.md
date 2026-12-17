@@ -145,3 +145,4 @@ powershell -ExecutionPolicy Bypass -File .\scripts\setup_adb.ps1 -PhoneSerial <p
 - [ ] **参考三星原厂 Now Bar 样本优化 UI**：基于 `watch_refs/` 中提取的原厂应用特征，完善渐变色、展开卡片布局与 `IslandDetailActivity` 详情页交互。
 - [ ] **蓝牙重连与保活调优**：缩短 RFCOMM 断线退避上限并评估轻量心跳策略，进一步验证长时间挂机稳定性。
 - [ ] **小米真实闹钟修复联动**：评估在免 Root 桥接侧补充读取 `Settings.Global["next_alarm_clock_long"]`，解决 HyperOS 时钟提前 1 小时/15 分钟注册系统闹钟导致的误报问题。
+- [ ] **GitHub 软件更新检测**：在手机端（及可选手表端）增加针对 [Aragamiz/SuperIsland2NowBar Releases](https://github.com/Aragamiz/SuperIsland2NowBar/releases) 的版本更新检测与升级引导（当前双端尚未声明 `INTERNET` 权限，后续可按需接入最小只读请求做版本比对与 APK 下载引导）。
