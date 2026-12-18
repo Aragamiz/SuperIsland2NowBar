@@ -141,7 +141,7 @@ public class MainActivity extends Activity {
             String path = FileLogger.exportToDownload(this);
             toast(path != null ? getString(R.string.toast_log_saved, path) : getString(R.string.toast_no_log));
         });
-        addDebugBtn(debugBody, getString(R.string.btn_view_log), () -> new AlertDialog.Builder(this)
+        addDebugBtn(debugBody, getString(R.string.btn_view_log), () -> new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
                 .setTitle(R.string.dlg_log_title)
                 .setMessage(FileLogger.readRecentLines(this, 35))
                 .setPositiveButton(R.string.btn_close, null)
@@ -225,7 +225,7 @@ public class MainActivity extends Activity {
         for (int i = 0; i < WebSceneDemos.SCENES.length; i++) {
             items[i] = (i + 1) + ". " + WebSceneDemos.SCENES[i].label;
         }
-        new AlertDialog.Builder(this)
+        new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
                 .setTitle(R.string.dbg_web_demo_title)
                 .setSingleChoiceItems(items, selectedWebIdx, (d, which) -> {
                     selectedWebIdx = which;
@@ -258,7 +258,7 @@ public class MainActivity extends Activity {
         toast(getString(R.string.toast_checking_update));
         GitHubUpdater.checkAsync(this, res -> {
             if (!res.ok) {
-                new AlertDialog.Builder(this)
+                new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
                         .setTitle(R.string.dlg_update_fail)
                         .setMessage(res.error != null ? res.error : getString(R.string.err_watch_offline_update))
                         .setPositiveButton(R.string.btn_ok, null)
@@ -266,7 +266,7 @@ public class MainActivity extends Activity {
                 return;
             }
             String extraNotes = (res.notes == null || res.notes.isEmpty()) ? "" : ("\n\n" + res.notes);
-            new AlertDialog.Builder(this)
+            new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
                     .setTitle(res.hasUpdate
                             ? getString(R.string.dlg_update_new_fmt, res.latestVersion)
                             : getString(R.string.dlg_update_latest_fmt, res.currentVersion))
@@ -277,7 +277,7 @@ public class MainActivity extends Activity {
     }
 
     private void showAboutDialog() {
-        new AlertDialog.Builder(this)
+        new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
                 .setTitle(R.string.dlg_about_title)
                 .setMessage(getString(R.string.dlg_about_msg_fmt,
                         GitHubUpdater.getCurrentVersion(this), GitHubUpdater.REPO_URL))

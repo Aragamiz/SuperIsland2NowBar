@@ -6,6 +6,8 @@
 
 **双端免 Root · 将小米 HyperOS 超级岛与 Android 实况更新实时转发至三星 Galaxy Watch Now Bar**
 
+**简体中文 (当前)** | [English](./docs/README.en.md)
+
 Stage 1 表盘胶囊/纯图标 · Stage 2 二级展开列表（含专辑封面虚化垫底） · Stage 3 圆形白光拖尾进度环 & 多节点经典卡片 · 20 场景全交互网页调试器 · IM 聊天智能转岛 · 四语全球化 UI
 
 [**快速上手**](./docs/tester_quickstart.md) · [**手机端指南**](./docs/phone_guide.md) · [**手表端指南**](./docs/watch_guide.md) · [**三态 UI 原型**](./ui_prototype/README.md) · [**Releases**](https://github.com/Aragamiz/SuperIsland2NowBar/releases)

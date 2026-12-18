@@ -82,9 +82,10 @@ public final class NowBarPublisher {
         boolean hasProgress = progress >= 0 && progressMax > 0 && !"none".equals(progressType);
         int pct = hasProgress ? Math.max(0, Math.min(100, (int) Math.round(progress * 100.0 / progressMax))) : -1;
 
-        String capsuleText = shortText;
+        String capsuleText = shortText != null ? shortText : "";
         if (!rawNative && timerMode == 0 && hasProgress && !capsuleText.contains("%")) {
-            if (capsuleText.length() <= 10) {
+            boolean hasMetric = capsuleText.matches(".*\\d.*");
+            if (!hasMetric && capsuleText.length() <= 6) {
                 capsuleText = capsuleText + " " + pct + "%";
             }
         }
@@ -97,7 +98,7 @@ public final class NowBarPublisher {
 
         // Decode optional Base64 PNG logo
         Bitmap logoBmp = decodeLogo(iconB64);
-        Icon fallbackIcon = Icon.createWithResource(ctx, android.R.drawable.ic_dialog_info);
+        Icon fallbackIcon = Icon.createWithResource(ctx, R.mipmap.ic_launcher);
         Icon statusIcon = (logoBmp != null) ? Icon.createWithBitmap(logoBmp) : fallbackIcon;
 
         // Open dedicated IslandDetailActivity (NOT MainActivity QA menu!)
@@ -178,6 +179,16 @@ public final class NowBarPublisher {
                     rv.setViewVisibility(R.id.card_icon, View.GONE);
                 }
 
+                if ("media".equals(j.optString("scene", "")) && logoBmp != null) {
+                    Bitmap cardBg = makeCardCoverBackdrop(logoBmp);
+                    if (cardBg != null) {
+                        rv.setViewVisibility(R.id.card_cover_bg, View.VISIBLE);
+                        rv.setImageViewBitmap(R.id.card_cover_bg, cardBg);
+                    }
+                } else {
+                    rv.setViewVisibility(R.id.card_cover_bg, View.GONE);
+                }
+
                 if ("multi_node".equals(progressType) && progressPoints >= 2) {
                     int nodes = Math.min(progressPoints, 5);
                     rv.setViewVisibility(R.id.card_nodes, View.VISIBLE);
@@ -211,6 +222,29 @@ public final class NowBarPublisher {
             FileLogger.i(TAG, "Posted NowBar id=" + notifId + " key=" + key
                     + " capsule=" + capsuleText + " logo=" + (logoBmp != null)
                     + " prog=" + pct + "% (" + progressType + ")");
+        }
+    }
+
+    private static Bitmap makeCardCoverBackdrop(Bitmap src) {
+        try {
+            int w = 160, h = 96;
+            Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+            android.graphics.Canvas c = new android.graphics.Canvas(out);
+            android.graphics.Path clip = new android.graphics.Path();
+            clip.addRoundRect(new android.graphics.RectF(0, 0, w, h), 18f, 18f, android.graphics.Path.Direction.CW);
+            c.clipPath(clip);
+            android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG | android.graphics.Paint.FILTER_BITMAP_FLAG);
+            p.setAlpha(115);
+            c.drawBitmap(src, null, new android.graphics.RectF(0, 0, w, h), p);
+            android.graphics.Paint scrim = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            scrim.setShader(new android.graphics.LinearGradient(
+                    0, 0, w, 0,
+                    0x66090F1C, 0xDF090F1C,
+                    android.graphics.Shader.TileMode.CLAMP));
+            c.drawRect(0, 0, w, h, scrim);
+            return out;
+        } catch (Throwable t) {
+            return null;
         }
     }
 

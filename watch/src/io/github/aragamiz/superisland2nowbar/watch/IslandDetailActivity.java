@@ -110,7 +110,7 @@ public class IslandDetailActivity extends Activity {
         content.setOrientation(LinearLayout.VERTICAL);
         content.setGravity(Gravity.CENTER_HORIZONTAL);
         int padH = dp(circularMode ? 32 : 24);
-        content.setPadding(padH, dp(16), padH, dp(18));
+        content.setPadding(padH, dp(circularMode ? 22 : 16), padH, dp(16));
 
         // 1. Top clock + App pill badge
         TextClock clock = new TextClock(this);
@@ -132,19 +132,13 @@ public class IslandDetailActivity extends Activity {
         aplp.topMargin = dp(4);
         appPill.setLayoutParams(aplp);
 
-        if (iconB64 != null && !iconB64.isEmpty()) {
-            try {
-                byte[] raw = Base64.decode(iconB64, Base64.DEFAULT);
-                Bitmap bmp = BitmapFactory.decodeByteArray(raw, 0, raw.length);
-                if (bmp != null) {
-                    ImageView iv = new ImageView(this);
-                    LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(16), dp(16));
-                    ilp.rightMargin = dp(5);
-                    iv.setLayoutParams(ilp);
-                    iv.setImageBitmap(bmp);
-                    appPill.addView(iv);
-                }
-            } catch (Exception ignored) {}
+        if (iconBmp != null) {
+            ImageView iv = new ImageView(this);
+            LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(16), dp(16));
+            ilp.rightMargin = dp(5);
+            iv.setLayoutParams(ilp);
+            iv.setImageBitmap(iconBmp);
+            appPill.addView(iv);
         }
 
         TextView appTv = new TextView(this);
@@ -168,22 +162,31 @@ public class IslandDetailActivity extends Activity {
             cover.setImageBitmap(iconBmp);
             cover.setClipToOutline(true);
             GradientDrawable coverMask = new GradientDrawable();
-            coverMask.setCornerRadius(dp(12));
+            coverMask.setCornerRadius(dp(11));
             coverMask.setColor(0xFF111827);
             cover.setBackground(coverMask);
-            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(dp(56), dp(56));
-            clp.bottomMargin = dp(6);
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(dp(44), dp(44));
+            clp.bottomMargin = dp(4);
             center.addView(cover, clp);
         }
 
-        String heroStr = hasProgress ? (pct + "%") : (shortText != null && !shortText.isEmpty() ? shortText : "");
+        String cleanShort = shortText != null ? shortText.replaceFirst("\\s+\\d+%$", "").trim() : "";
+        String heroStr;
+        if (isMedia) {
+            heroStr = cleanShort.matches(".*\\d+:\\d+.*") ? cleanShort : "";
+        } else if (!cleanShort.isEmpty() && cleanShort.matches(".*\\d.*") && !cleanShort.contains("%") && cleanShort.length() <= 10) {
+            heroStr = cleanShort;
+        } else {
+            heroStr = hasProgress ? (pct + "%") : cleanShort;
+        }
         if (!heroStr.isEmpty() && circularMode) {
             TextView heroTv = new TextView(this);
             heroTv.setText(heroStr);
-            heroTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
+            heroTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, isMedia ? 16 : 24);
             heroTv.setTypeface(Typeface.DEFAULT_BOLD);
-            heroTv.setTextColor(Color.WHITE);
+            heroTv.setTextColor(isMedia ? 0xFFBAE6FD : Color.WHITE);
             heroTv.setGravity(Gravity.CENTER);
+            if (isMedia) heroTv.setPadding(0, 0, 0, dp(2));
             center.addView(heroTv);
         }
 
