@@ -642,9 +642,18 @@
   }
   .detail-glow {
     position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at 50% 14%, var(--detail-glow, rgba(255,209,0,0.22)), transparent 62%);
+    inset: -12px;
+    background: radial-gradient(circle at var(--glow-x, 50%) var(--glow-y, 16%), var(--detail-glow, rgba(255,209,0,0.28)), transparent 64%);
     pointer-events: none;
+    transition: background 0.6s ease;
+  }
+  .detail-glow.breathing {
+    animation: bannerGlowBreathe 5.2s ease-in-out infinite;
+  }
+  @keyframes bannerGlowBreathe {
+    0%   { transform: translate(-8px, -2px) scale(0.96); opacity: 0.72; }
+    50%  { transform: translate(8px, 6px) scale(1.06);  opacity: 1; }
+    100% { transform: translate(-8px, -2px) scale(0.96); opacity: 0.72; }
   }
   .detail-top {
     display: flex;
@@ -704,10 +713,20 @@
   .detail-hero-box {
     width: 100%;
     margin-top: 6px;
-    padding: 16px 18px;
+    padding: 14px 18px;
     border-radius: 28px;
-    background: rgba(30, 41, 59, 0.56);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.045);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .detail-hero-plain {
+    width: 100%;
+    margin-top: 4px;
+    padding: 6px 8px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -778,27 +797,31 @@
   }
 
   .hero-chrono {
-    font-size: 46px;
-    font-weight: 700;
+    font-size: 52px;
+    font-weight: 800;
     font-variant-numeric: tabular-nums;
     color: #fff;
     letter-spacing: 1px;
+    line-height: 1.04;
   }
   .wave-bars {
     display: flex;
     align-items: center;
     gap: 5px;
-    height: 38px;
+    height: 36px;
   }
   .wave-bar {
-    width: 5px;
+    width: 4px;
     border-radius: 3px;
     background: #ef4444;
-    animation: wave 1.1s ease-in-out infinite alternate;
+    transform-origin: center;
+    animation: pseudoWave 2.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate;
   }
-  @keyframes wave {
-    from { height: 8px; opacity: 0.5; }
-    to { height: 34px; opacity: 1; }
+  @keyframes pseudoWave {
+    0%   { transform: scaleY(var(--w-a, 0.4)); opacity: 0.55; }
+    35%  { transform: scaleY(var(--w-b, 0.85)); opacity: 0.92; }
+    70%  { transform: scaleY(var(--w-c, 0.5)); opacity: 0.68; }
+    100% { transform: scaleY(var(--w-d, 0.95)); opacity: 0.98; }
   }
 
   .detail-actions {
@@ -953,22 +976,22 @@ const SCENARIOS = {
     iconText: '美',
     iconFg: '#1F2937',
     appName: '美团外卖',
-    pillText: '送达中 68%',
+    pillText: '距 350m',
     expandType: 'general',
     expandPrimary: '美团外卖 · 骑手距您 350m',
-    expandSecondary: '预计 19:50 送达 · 已取餐 68%',
+    expandSecondary: '预计 19:50 送达 · 已取餐',
     expandGradient: ['rgba(120, 96, 20, 0.80)', 'rgba(28, 30, 35, 0.55)'],
-    detailTitle: '骑手正在赶来 · 350m',
+    detailTitle: '骑手正在赶来',
     detailSubtitle: '预计 19:50 送达 · 麻辣香锅等 2 件商品',
     kind: 'nodes',
     progress: 68,
     nodes: ['下单', '接单', '取餐', '配送中', '送达'],
     currentNode: 3,
-    heroValue: '68%',
+    heroValue: '350m',
     secondaryCardTitle: '滴滴出行 · 快车京A·8821X',
-    secondaryCardSub: '距您 1.1km · 预计 3 分钟到达',
+    secondaryCardSub: '距您 920m · 预计 3 分钟到达',
     sourceRef: 'SuperIsland2NowBar 手机模拟协议 / ExpandGeneralViewHolder',
-    toastHint: '点击表盘胶囊 → 进入 ExpandView2 卡片列表 → 再点击卡片 → 跳转到目标版 IslandDetailActivity。'
+    toastHint: '高亮显示距您的距离（350m），节点与进度同步，氛围光随进度分布移动。'
   },
   didi: {
     name: '滴滴出行（接驾进度）',
@@ -981,8 +1004,8 @@ const SCENARIOS = {
     expandPrimary: '快车 · 距您 920m 约3分钟',
     expandSecondary: '白色广汽埃安 · 京A·D8821',
     expandGradient: ['rgba(155, 76, 12, 0.82)', 'rgba(28, 30, 35, 0.55)'],
-    detailTitle: '司机正赶往起点 · 920m',
-    detailSubtitle: '白色广汽埃安 S · 京A·D8821 · 预计 3 分钟到达',
+    detailTitle: '距您 920m',
+    detailSubtitle: '白色广汽埃安 S · 京A·D8821',
     kind: 'nodes',
     progress: 55,
     nodes: ['呼叫', '接单', '赶往中', '上车', '行程中'],
@@ -991,10 +1014,10 @@ const SCENARIOS = {
     secondaryCardTitle: '美团外卖 · 配送中',
     secondaryCardSub: '骑手距您 350m · 预计 19:50 送达',
     sourceRef: 'SuperIsland progressInfo + colorReach #FF7D00',
-    toastHint: '连续进度 + 车牌识别信息展示在圆屏视觉中心，方便抬腕一瞥。'
+    toastHint: '外圈使用纯白高亮刻度区分进度节点，下方提示当前状态与即将进入的下一阶段。'
   },
   stopwatch: {
-    name: '原厂秒表（1:1 复刻）',
+    name: '原厂秒表（无进度环）',
     color: '#727FFF',
     iconText: '⏱',
     iconFg: '#FFFFFF',
@@ -1011,7 +1034,7 @@ const SCENARIOS = {
     secondaryCardTitle: '媒体控制器 · 晴天',
     secondaryCardSub: '周杰伦 · 正在播放',
     sourceRef: 'com.samsung.android.watch.stopwatch (stopwatch_now_bar_expanded.xml)',
-    toastHint: '原厂秒表通知卡尺寸固定 182dp × 132dp，圆角 66dp，40° 渐变 #cc727fff → #e6232335。'
+    toastHint: '无目标上限的秒表不强行绘制进度条/进度环，保持纯净字重层级与顶部呼吸光晕。'
   },
   timer: {
     name: '原厂计时器（倒计时）',
@@ -1180,6 +1203,47 @@ function buildStage2HTML(sc, interactive) {
   `;
 }
 
+const WAVE_SEED = [
+  [0.32, 0.76, 0.45, 0.88, 0.0],
+  [0.58, 0.34, 0.92, 0.50, 0.3],
+  [0.84, 0.52, 0.36, 0.78, 0.7],
+  [0.44, 0.94, 0.62, 0.38, 1.1],
+  [0.72, 0.40, 0.86, 0.54, 1.5],
+  [0.96, 0.60, 0.42, 0.90, 0.5],
+  [0.50, 0.88, 0.56, 0.34, 0.9],
+  [0.68, 0.36, 0.95, 0.62, 1.3],
+  [0.82, 0.48, 0.40, 0.84, 0.2],
+  [0.38, 0.74, 0.64, 0.46, 0.8],
+  [0.62, 0.44, 0.78, 0.52, 1.4],
+  [0.34, 0.66, 0.38, 0.58, 0.4]
+];
+
+function buildPseudoWaveHtml(color) {
+  const bars = WAVE_SEED.map(([a, b, c, d, delay]) =>
+    `<div class="wave-bar" style="height:28px; --w-a:${a}; --w-b:${b}; --w-c:${c}; --w-d:${d}; animation-delay:-${delay}s; background:${color}"></div>`
+  ).join('');
+  return `<div class="wave-bars">${bars}</div>`;
+}
+
+function buildNodeStatusText(sc) {
+  if (!sc.nodes || !sc.nodes.length) return '';
+  const cur = sc.nodes[sc.currentNode];
+  if (sc.currentNode < sc.nodes.length - 1) {
+    return `${cur} · 即将${sc.nodes[sc.currentNode + 1]}`;
+  }
+  return `已${cur}`;
+}
+
+function computeGlowPos(sc) {
+  if (typeof sc.progress === 'number' && sc.progress > 0) {
+    const startDeg = -132, endDeg = 132;
+    const deg = startDeg + ((endDeg - startDeg) * Math.max(0, Math.min(100, sc.progress))) / 100;
+    const [gx, gy] = polarToXY(50, 50, 34, deg);
+    return { x: `${gx.toFixed(1)}%`, y: `${gy.toFixed(1)}%`, breathing: false };
+  }
+  return { x: '50%', y: '14%', breathing: true };
+}
+
 function buildHeroZone(sc) {
   if (sc.kind === 'nodes') {
     const pct = Math.max(0, Math.min(100, sc.progress));
@@ -1187,7 +1251,7 @@ function buildHeroZone(sc) {
     const nodesHtml = sc.nodes.map((label, idx) => {
       const done = idx < sc.currentNode;
       const cur = idx === sc.currentNode;
-      const dotStyle = (done || cur) ? `background:${sc.color}; border-color:${sc.color};` : '';
+      const dotStyle = (done || cur) ? `background:${cur ? '#ffffff' : sc.color}; border-color:${cur ? '#ffffff' : sc.color};` : '';
       return `
         <div class="node-item">
           <div class="node-dot ${done ? 'done' : ''} ${cur ? 'current' : ''}" style="${dotStyle}"></div>
@@ -1197,6 +1261,7 @@ function buildHeroZone(sc) {
     }).join('');
     return `
       <div class="detail-hero-box">
+        <div style="font-size:32px;font-weight:800;color:#fff;line-height:1.05;">${sc.heroValue}</div>
         <div class="detail-bar-track">
           <div class="detail-bar-fill" style="width:${pct}%; background:${sc.color}"></div>
         </div>
@@ -1205,23 +1270,31 @@ function buildHeroZone(sc) {
           <div class="nodes-line-fill" style="width:${linePct}%; background:${sc.color}"></div>
           ${nodesHtml}
         </div>
+        <div style="font-size:12px;color:#cbd5e1;">${buildNodeStatusText(sc)}</div>
       </div>
     `;
   }
   if (sc.kind === 'wave') {
-    const heights = [14, 28, 22, 34, 18, 30, 26, 16, 24, 12];
-    const bars = heights.map((h, i) => `<div class="wave-bar" style="animation-delay:${i * 0.09}s; background:${sc.color}"></div>`).join('');
     return `
-      <div class="detail-hero-box">
+      <div class="detail-hero-plain">
         <div class="hero-chrono">${sc.heroValue}</div>
-        <div class="wave-bars">${bars}</div>
+        ${buildPseudoWaveHtml(sc.color)}
+      </div>
+    `;
+  }
+  if (typeof sc.progress === 'number' && sc.progress > 0) {
+    return `
+      <div class="detail-hero-plain">
+        <div class="hero-chrono" data-live-chrono="true">${sc.heroValue}</div>
+        <div class="detail-bar-track" style="width:76%; margin-top:4px;">
+          <div class="detail-bar-fill" style="width:${sc.progress}%; background:${sc.color}"></div>
+        </div>
       </div>
     `;
   }
   return `
-    <div class="detail-hero-box">
+    <div class="detail-hero-plain">
       <div class="hero-chrono" data-live-chrono="true">${sc.heroValue}</div>
-      ${sc.progress ? `<div class="detail-bar-track"><div class="detail-bar-fill" style="width:${sc.progress}%; background:${sc.color}"></div></div>` : ''}
     </div>
   `;
 }
@@ -1239,14 +1312,18 @@ function buildArcPath(cx, cy, r, startDeg, endDeg) {
 }
 
 function buildRadialRingSvg(sc) {
+  const hasProgress = typeof sc.progress === 'number' && sc.progress > 0;
+  if (!hasProgress) {
+    // 录音机 / 秒表等无进度上限场景不强行画进度环
+    return '';
+  }
   const cx = 225, cy = 225, r = 206;
   const startDeg = -132, endDeg = 132;
   const totalSpan = endDeg - startDeg;
-  const pct = sc.progress ? Math.max(4, Math.min(100, sc.progress)) : (sc.kind === 'chrono' ? 72 : 100);
+  const pct = Math.max(4, Math.min(100, sc.progress));
   const activeEndDeg = startDeg + (totalSpan * pct) / 100;
   const bgPath = buildArcPath(cx, cy, r, startDeg, endDeg);
   const fgPath = buildArcPath(cx, cy, r, startDeg, activeEndDeg);
-  const [tx, ty] = polarToXY(cx, cy, r, activeEndDeg);
 
   let nodesSvg = '';
   if (sc.kind === 'nodes' && sc.nodes && sc.nodes.length > 1) {
@@ -1255,18 +1332,23 @@ function buildRadialRingSvg(sc) {
       const [nx, ny] = polarToXY(cx, cy, r, deg);
       const done = idx < sc.currentNode;
       const cur = idx === sc.currentNode;
-      const fill = (done || cur) ? sc.color : '#1e293b';
-      const stroke = (done || cur) ? '#ffffff' : '#64748b';
-      const rad = cur ? 7.5 : 5;
-      return `<circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="${rad}" fill="${fill}" stroke="${stroke}" stroke-width="${cur ? 2.5 : 1.5}"/>`;
+      if (cur) {
+        return `<circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="8" fill="#ffffff" opacity="0.28"/><circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="5" fill="#ffffff"/>`;
+      }
+      if (done) {
+        return `<circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="4.5" fill="#ffffff"/>`;
+      }
+      return `<circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="3.5" fill="rgba(255,255,255,0.34)"/>`;
     }).join('');
+  } else {
+    const [tx, ty] = polarToXY(cx, cy, r, activeEndDeg);
+    nodesSvg = `<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="6" fill="#ffffff"/>`;
   }
 
   return `
     <svg class="radial-svg-ring" viewBox="0 0 450 450">
       <path d="${bgPath}" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="10" stroke-linecap="round"/>
       <path d="${fgPath}" fill="none" stroke="${sc.color}" stroke-width="10" stroke-linecap="round"/>
-      <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="9" fill="#ffffff" stroke="${sc.color}" stroke-width="3" opacity="0.95"/>
       ${nodesSvg}
     </svg>
   `;
@@ -1296,17 +1378,20 @@ function buildStage3HTML(sc, interactive, variantOverride = null) {
 
   const backAction = interactive ? `onclick="goStage(2)"` : '';
   const dismissAction = interactive ? `onclick="alert('触发回传手机端: {type: island_dismiss}'); goStage(1)"` : '';
+  const glow = computeGlowPos(sc);
+  const glowClass = glow.breathing ? 'detail-glow breathing' : 'detail-glow';
+  const glowStyle = `--detail-glow:${sc.color}42; --glow-x:${glow.x}; --glow-y:${glow.y};`;
 
   if (mode === 'circular') {
     const stepText = sc.nodes
-      ? `<div class="radial-node-pill"><span style="color:${sc.color}">●</span> ${sc.nodes[sc.currentNode]} · 第 ${sc.currentNode + 1}/${sc.nodes.length} 步</div>`
+      ? `<div class="radial-node-pill"><span style="color:#fff">●</span> ${buildNodeStatusText(sc)}</div>`
       : '';
     const waveMini = sc.kind === 'wave'
-      ? `<div class="wave-bars" style="margin-top:6px">${[12,24,18,28,16,26,20,14].map((h, i) => `<div class="wave-bar" style="animation-delay:${i * 0.09}s; background:${sc.color}"></div>`).join('')}</div>`
+      ? `<div style="margin-top:6px">${buildPseudoWaveHtml(sc.color)}</div>`
       : '';
     return `
-      <div class="layer detail-bg" style="--detail-glow:${sc.color}36; padding:34px 48px 34px;">
-        <div class="detail-glow"></div>
+      <div class="layer detail-bg" style="${glowStyle} padding:34px 48px 34px;">
+        <div class="${glowClass}"></div>
         ${buildRadialRingSvg(sc)}
         <div class="detail-top" style="margin-top:8px;">
           <div class="detail-clock">19:42</div>
@@ -1318,8 +1403,8 @@ function buildStage3HTML(sc, interactive, variantOverride = null) {
 
         <div class="detail-center" style="gap:6px;">
           <div class="radial-center-hero" ${sc.kind === 'chrono' ? 'data-live-chrono="true"' : ''}>${sc.heroValue}</div>
-          <div class="detail-title" style="font-size:21px;">${sc.detailTitle}</div>
-          <div class="detail-subtitle" style="font-size:13.5px; max-width:290px;">${sc.detailSubtitle}</div>
+          <div class="detail-title" style="font-size:21px; font-weight:700;">${sc.detailTitle}</div>
+          <div class="detail-subtitle" style="font-size:13.5px; font-weight:400; max-width:290px;">${sc.detailSubtitle}</div>
           ${stepText}
           ${waveMini}
         </div>
@@ -1339,8 +1424,8 @@ function buildStage3HTML(sc, interactive, variantOverride = null) {
   }
 
   return `
-    <div class="layer detail-bg" style="--detail-glow:${sc.color}36">
-      <div class="detail-glow"></div>
+    <div class="layer detail-bg" style="${glowStyle}">
+      <div class="${glowClass}"></div>
       <div class="detail-top">
         <div class="detail-clock">19:42</div>
         <div class="detail-app-badge" style="--badge-bg:${sc.color}24; --badge-border:${sc.color}55; --badge-text:${sc.color}">
