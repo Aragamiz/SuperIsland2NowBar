@@ -126,12 +126,21 @@ public final class NowBarPublisher {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
 
+        Intent dismissIntent = new Intent(DebugReceiver.ACTION_DISMISS_ONE);
+        dismissIntent.setClass(ctx, DebugReceiver.class);
+        dismissIntent.putExtra("key", key);
+        PendingIntent dismissPi = PendingIntent.getBroadcast(
+                ctx, notifId + 10000, dismissIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+
         Notification.Builder b = new Notification.Builder(ctx, CHANNEL_ID)
                 .setSmallIcon(statusIcon)
                 .setContentTitle(title)
                 .setContentText(text.isEmpty() ? capsuleText : text)
                 .setColor(accentColor)
                 .setOngoing(true)
+                .setDeleteIntent(dismissPi)
                 .setOnlyAlertOnce(true)
                 .setLocalOnly(true)
                 .setCategory(category)
@@ -141,14 +150,6 @@ public final class NowBarPublisher {
         extraTag.putString("si2nb_key", key);
         b.addExtras(extraTag);
 
-        // Direct "关闭" action button on the notification card (no need to open detail activity)
-        Intent dismissIntent = new Intent(DebugReceiver.ACTION_DISMISS_ONE);
-        dismissIntent.setClass(ctx, DebugReceiver.class);
-        dismissIntent.putExtra("key", key);
-        PendingIntent dismissPi = PendingIntent.getBroadcast(
-                ctx, notifId + 10000, dismissIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
-        );
         b.addAction(new Notification.Action.Builder(null, ctx.getString(R.string.notif_action_close), dismissPi).build());
 
         if (logoBmp != null) {
@@ -166,7 +167,7 @@ public final class NowBarPublisher {
             if (!rawNative) {
                 RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.nowbar_progress_card);
                 rv.setTextViewText(R.id.card_title, title);
-                rv.setTextViewText(R.id.card_text, text.isEmpty() ? shortText : text);
+                rv.setTextViewText(R.id.card_text, formatSegmentedText(text.isEmpty() ? shortText : text, 17));
                 rv.setTextViewText(R.id.card_badge, indet ? ctx.getString(R.string.notif_badge_indet) : (pct + "%"));
                 rv.setTextColor(R.id.card_badge, accentColor);
                 rv.setProgressBar(R.id.card_progress, 100, pct, indet);
@@ -236,16 +237,85 @@ public final class NowBarPublisher {
             android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG | android.graphics.Paint.FILTER_BITMAP_FLAG);
             p.setAlpha(115);
             c.drawBitmap(src, null, new android.graphics.RectF(0, 0, w, h), p);
-            android.graphics.Paint scrim = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            android.graphics.Paint scrim = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG | android.graphics.Paint.DITHER_FLAG);
             scrim.setShader(new android.graphics.LinearGradient(
                     0, 0, w, 0,
-                    0x66090F1C, 0xDF090F1C,
+                    new int[]{0x5C090F1C, 0x99090F1C, 0xDF090F1C},
+                    new float[]{0f, 0.48f, 1f},
                     android.graphics.Shader.TileMode.CLAMP));
             c.drawRect(0, 0, w, h, scrim);
             return out;
         } catch (Throwable t) {
             return null;
         }
+    }
+
+    /** Breaks long semantic notifications cleanly at delimiters without orphan single-character lines. */
+    public static String formatSegmentedText(String raw, int maxLineUnits) {
+        if (raw == null) return "";
+        String cleaned = raw.trim().replaceAll("\\s+", " ");
+        if (cleaned.isEmpty()) return "";
+        if (visualUnits(cleaned) <= maxLineUnits) return cleaned;
+
+        String[] parts = cleaned.split("\\s*(?:·|\\||/|—|，|,)\\s*");
+        if (parts.length > 1) {
+            StringBuilder out = new StringBuilder();
+            StringBuilder cur = new StringBuilder();
+            int lines = 1;
+            for (String part : parts) {
+                String p = part.trim();
+                if (p.isEmpty()) continue;
+                if (cur.length() == 0) {
+                    cur.append(p);
+                } else {
+                    String cand = cur + " · " + p;
+                    if (visualUnits(cand) <= maxLineUnits || lines >= 2) {
+                        cur.append(" · ").append(p);
+                    } else {
+                        out.append(cur).append('\n');
+                        cur = new StringBuilder(p);
+                        lines++;
+                    }
+                }
+            }
+            if (cur.length() > 0) out.append(cur);
+            if (out.indexOf("\n") > 0) return out.toString();
+        }
+
+        // Single long segment without helpful delimiter breaks cleanly avoiding 1-2 char orphans
+        StringBuilder res = new StringBuilder();
+        double acc = 0;
+        int lastBreak = -1;
+        int lineStart = 0;
+        for (int i = 0; i < cleaned.length(); i++) {
+            char ch = cleaned.charAt(i);
+            acc += (ch <= 0x7F) ? 0.55 : 1.0;
+            if (ch == ' ') lastBreak = i;
+            if (acc >= maxLineUnits && i < cleaned.length() - 2) {
+                int cut = (lastBreak > lineStart + 3) ? lastBreak : (i + 1);
+                String tail = cleaned.substring(cut).trim();
+                if (visualUnits(tail) <= 2.2 && cut - lineStart > 4) {
+                    cut = Math.max(lineStart + 4, cleaned.length() - 3);
+                }
+                res.append(cleaned, lineStart, cut).append('\n');
+                lineStart = cut;
+                while (lineStart < cleaned.length() && cleaned.charAt(lineStart) == ' ') lineStart++;
+                i = lineStart - 1;
+                acc = 0;
+                lastBreak = -1;
+                if (res.toString().split("\n").length >= 2) break;
+            }
+        }
+        if (lineStart < cleaned.length()) res.append(cleaned.substring(lineStart));
+        return res.toString().trim();
+    }
+
+    private static double visualUnits(String s) {
+        double u = 0;
+        for (int i = 0; i < s.length(); i++) {
+            u += (s.charAt(i) <= 0x7F) ? 0.55 : 1.0;
+        }
+        return u;
     }
 
     static String buildNodeRail(int totalNodes, int pct) {

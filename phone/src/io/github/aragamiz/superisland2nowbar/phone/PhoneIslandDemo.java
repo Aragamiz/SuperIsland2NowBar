@@ -3,7 +3,9 @@ package io.github.aragamiz.superisland2nowbar.phone;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.drawable.Icon;
@@ -282,6 +284,13 @@ public final class PhoneIslandDemo {
     ) {
         try {
             long now = System.currentTimeMillis();
+            Intent delIntent = new Intent(DebugReceiver.ACTION_CLEAR_TEST);
+            delIntent.setClass(ctx, DebugReceiver.class);
+            delIntent.putExtra("key", key);
+            PendingIntent delPi = PendingIntent.getBroadcast(
+                    ctx, notifId + 2000, delIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
             Notification.Builder b = new Notification.Builder(ctx, DEMO_CHANNEL)
                     .setSmallIcon(Icon.createWithBitmap(logo))
                     .setLargeIcon(logo)
@@ -289,7 +298,9 @@ public final class PhoneIslandDemo {
                     .setContentTitle(f.title)
                     .setContentText(f.text)
                     .setSubText(app)
-                    .setOngoing(true)
+                    .setOngoing(false)
+                    .setAutoCancel(false)
+                    .setDeleteIntent(delPi)
                     .setOnlyAlertOnce(true)
                     .setCategory(category);
 

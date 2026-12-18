@@ -4,12 +4,13 @@ import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
-import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
+import android.graphics.PixelFormat;
 import android.graphics.RadialGradient;
 import android.graphics.RectF;
 import android.graphics.Shader;
@@ -20,13 +21,14 @@ import android.text.TextUtils;
 import android.util.Base64;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.Window;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ProgressBar;
+import android.widget.ScrollView;
 import android.widget.TextClock;
 import android.widget.TextView;
 
@@ -44,6 +46,7 @@ public class IslandDetailActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
+        getWindow().setFormat(PixelFormat.RGBA_8888);
         render(getIntent());
     }
 
@@ -101,23 +104,28 @@ public class IslandDetailActivity extends Activity {
         FrameLayout screen = new FrameLayout(this);
         screen.setBackgroundColor(Color.BLACK);
 
-        // Background ambient glow + optional dimmed album cover backdrop + 264° radial ring
+        // Background ambient glow (TPDF-dithered) + blurred album cover backdrop + 264° radial ring
         RadialOverlayView backdrop = new RadialOverlayView(this, accent, pct, points, hasProgress, isMultiNode, circularMode, isMedia ? iconBmp : null);
         screen.addView(backdrop, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
+        ScrollView scroller = new ScrollView(this);
+        scroller.setFillViewport(true);
+        scroller.setVerticalScrollBarEnabled(false);
+        scroller.setOverScrollMode(View.OVER_SCROLL_NEVER);
+
         LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
         content.setGravity(Gravity.CENTER_HORIZONTAL);
-        int padH = dp(circularMode ? 32 : 24);
-        content.setPadding(padH, dp(circularMode ? 22 : 16), padH, dp(16));
+        int padH = dp(circularMode ? 32 : 20);
+        content.setPadding(padH, dp(circularMode ? 22 : 14), padH, dp(14));
 
-        // 1. Top clock + App pill badge
+        // 1. Top clock + compact App pill badge (high priority anchor)
         TextClock clock = new TextClock(this);
         clock.setFormat24Hour("HH:mm");
         clock.setFormat12Hour("HH:mm");
         clock.setTextColor(0xFF94A3B8);
-        clock.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        clock.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         clock.setTypeface(Typeface.DEFAULT_BOLD);
         clock.setGravity(Gravity.CENTER);
         content.addView(clock);
@@ -125,16 +133,16 @@ public class IslandDetailActivity extends Activity {
         LinearLayout appPill = new LinearLayout(this);
         appPill.setOrientation(LinearLayout.HORIZONTAL);
         appPill.setGravity(Gravity.CENTER_VERTICAL);
-        appPill.setPadding(dp(7), dp(3), dp(10), dp(3));
+        appPill.setPadding(dp(7), Math.round(dp(2.5f)), dp(9), Math.round(dp(2.5f)));
         appPill.setBackground(pillBg(withAlpha(accent, 0x26), withAlpha(accent, 0x55)));
         LinearLayout.LayoutParams aplp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        aplp.topMargin = dp(4);
+        aplp.topMargin = dp(3);
         appPill.setLayoutParams(aplp);
 
         if (iconBmp != null) {
             ImageView iv = new ImageView(this);
-            LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(16), dp(16));
+            LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(14), dp(14));
             ilp.rightMargin = dp(5);
             iv.setLayoutParams(ilp);
             iv.setImageBitmap(iconBmp);
@@ -143,18 +151,23 @@ public class IslandDetailActivity extends Activity {
 
         TextView appTv = new TextView(this);
         appTv.setText(appName != null && !appName.isEmpty() ? appName : getString(R.string.detail_default_title));
-        appTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+        appTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
         appTv.setTypeface(Typeface.DEFAULT_BOLD);
         appTv.setTextColor(accent);
         appPill.addView(appTv);
         content.addView(appPill);
 
-        // 2. Center Focus Zone (weight=1 so top/bottom sit safely in circular bezel)
+        // Top flexible spacer (never shrinks center content below wrapped size)
+        View topSpacer = new View(this);
+        LinearLayout.LayoutParams tslp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(4), 1f);
+        content.addView(topSpacer, tslp);
+
+        // 2. Center Primary Zone (WRAP_CONTENT so text & UI are never crushed on 480x480 Watch!)
         LinearLayout center = new LinearLayout(this);
         center.setOrientation(LinearLayout.VERTICAL);
-        center.setGravity(Gravity.CENTER);
+        center.setGravity(Gravity.CENTER_HORIZONTAL);
         center.setLayoutParams(new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         if (isMedia && iconBmp != null) {
             ImageView cover = new ImageView(this);
@@ -162,11 +175,11 @@ public class IslandDetailActivity extends Activity {
             cover.setImageBitmap(iconBmp);
             cover.setClipToOutline(true);
             GradientDrawable coverMask = new GradientDrawable();
-            coverMask.setCornerRadius(dp(11));
+            coverMask.setCornerRadius(dp(10));
             coverMask.setColor(0xFF111827);
             cover.setBackground(coverMask);
-            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(dp(44), dp(44));
-            clp.bottomMargin = dp(4);
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(dp(42), dp(42));
+            clp.bottomMargin = dp(3);
             center.addView(cover, clp);
         }
 
@@ -182,34 +195,38 @@ public class IslandDetailActivity extends Activity {
         if (!heroStr.isEmpty() && circularMode) {
             TextView heroTv = new TextView(this);
             heroTv.setText(heroStr);
-            heroTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, isMedia ? 16 : 24);
+            heroTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, isMedia ? 15 : 21);
             heroTv.setTypeface(Typeface.DEFAULT_BOLD);
             heroTv.setTextColor(isMedia ? 0xFFBAE6FD : Color.WHITE);
             heroTv.setGravity(Gravity.CENTER);
-            if (isMedia) heroTv.setPadding(0, 0, 0, dp(2));
+            if (isMedia) heroTv.setPadding(0, 0, 0, dp(1));
             center.addView(heroTv);
         }
 
+        String segTitle = NowBarPublisher.formatSegmentedText(
+                title != null ? title : getString(R.string.detail_default_title), circularMode ? 12 : 14);
         TextView titleTv = new TextView(this);
-        titleTv.setText(title != null ? title : getString(R.string.detail_default_title));
-        titleTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, circularMode ? 15 : 16);
+        titleTv.setText(segTitle);
+        titleTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, circularMode ? 14 : 15);
         titleTv.setTypeface(Typeface.DEFAULT_BOLD);
         titleTv.setTextColor(Color.WHITE);
         titleTv.setGravity(Gravity.CENTER);
         titleTv.setMaxLines(2);
         titleTv.setEllipsize(TextUtils.TruncateAt.END);
-        titleTv.setPadding(0, dp(2), 0, dp(3));
+        titleTv.setPadding(0, dp(1), 0, dp(2));
         center.addView(titleTv);
 
         if (text != null && !text.isEmpty()) {
+            String segBody = NowBarPublisher.formatSegmentedText(text, circularMode ? 14 : 17);
             TextView bodyTv = new TextView(this);
-            bodyTv.setText(text);
-            bodyTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            bodyTv.setText(segBody);
+            bodyTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+            bodyTv.setLineSpacing(dp(1), 1.08f);
             bodyTv.setTextColor(0xFFD1D5DB);
             bodyTv.setGravity(Gravity.CENTER);
             bodyTv.setMaxLines(3);
             bodyTv.setEllipsize(TextUtils.TruncateAt.END);
-            bodyTv.setPadding(0, 0, 0, dp(6));
+            bodyTv.setPadding(0, 0, 0, dp(5));
             center.addView(bodyTv);
         }
 
@@ -220,49 +237,56 @@ public class IslandDetailActivity extends Activity {
             LinearLayout glassBox = new LinearLayout(this);
             glassBox.setOrientation(LinearLayout.VERTICAL);
             glassBox.setGravity(Gravity.CENTER_HORIZONTAL);
-            glassBox.setPadding(dp(12), dp(10), dp(12), dp(10));
+            glassBox.setPadding(dp(10), dp(8), dp(10), dp(8));
             glassBox.setBackground(pillBg(0x0DFFFFFF, 0x1EFFFFFF));
-            ((GradientDrawable) glassBox.getBackground()).setCornerRadius(dp(18));
+            ((GradientDrawable) glassBox.getBackground()).setCornerRadius(dp(16));
 
             GlowingBarView pb = new GlowingBarView(this, accent, pct);
             LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, dp(10));
-            plp.bottomMargin = dp(8);
+                    LinearLayout.LayoutParams.MATCH_PARENT, dp(9));
+            plp.bottomMargin = dp(6);
             glassBox.addView(pb, plp);
 
             linearNodes = new LinearNodeRailView(this, accent, Math.min(points, 5), Math.max(0, pct));
             glassBox.addView(linearNodes, new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, dp(22)));
+                    LinearLayout.LayoutParams.MATCH_PARENT, dp(18)));
 
             center.addView(glassBox, new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         } else if (hasProgress && !circularMode) {
             GlowingBarView pb = new GlowingBarView(this, accent, pct);
-            LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(dp(156), dp(10));
-            plp.topMargin = dp(4);
+            LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(dp(148), dp(9));
+            plp.topMargin = dp(3);
             center.addView(pb, plp);
         }
 
-        // Accent dot + expanding ripple pill for active live status
-        if (shortText != null && !shortText.isEmpty() && !(circularMode && !hasProgress)) {
+        // Accent dot + expanding ripple pill shown only if distinct from heroStr & non-media
+        String pillLabel = cleanShort;
+        if (pillLabel.equals(heroStr) && isMultiNode) {
+            int n = Math.min(points, 5);
+            int idx = Math.min(n, Math.max(1, (int) Math.floor((pct + 0.01f) / (100f / (n - 1))) + 1));
+            pillLabel = idx + "/" + n;
+        }
+        boolean showPill = !isMedia && !pillLabel.isEmpty() && !pillLabel.equals(heroStr) && !(circularMode && !hasProgress);
+        if (showPill) {
             LinearLayout statusPill = new LinearLayout(this);
             statusPill.setOrientation(LinearLayout.HORIZONTAL);
             statusPill.setGravity(Gravity.CENTER_VERTICAL);
-            statusPill.setPadding(dp(10), dp(4), dp(12), dp(4));
-            statusPill.setBackground(pillBg(0x14FFFFFF, 0x26FFFFFF));
+            statusPill.setPadding(dp(8), dp(3), dp(10), dp(3));
+            statusPill.setBackground(pillBg(0x14FFFFFF, 0x24FFFFFF));
             LinearLayout.LayoutParams splp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            splp.topMargin = dp(6);
+            splp.topMargin = dp(4);
             statusPill.setLayoutParams(splp);
 
             pulseStatusDot = new PulseDotView(this, accent);
-            LinearLayout.LayoutParams pdlp = new LinearLayout.LayoutParams(dp(18), dp(18));
-            pdlp.rightMargin = dp(4);
+            LinearLayout.LayoutParams pdlp = new LinearLayout.LayoutParams(dp(16), dp(16));
+            pdlp.rightMargin = dp(3);
             statusPill.addView(pulseStatusDot, pdlp);
 
             TextView stTv = new TextView(this);
-            stTv.setText(shortText);
-            stTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+            stTv.setText(pillLabel);
+            stTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
             stTv.setTextColor(0xFFE2E8F0);
             stTv.setSingleLine(true);
             statusPill.addView(stTv);
@@ -271,12 +295,18 @@ public class IslandDetailActivity extends Activity {
 
         content.addView(center);
 
-        // 3. Bottom One UI Watch capsule / circular action buttons
+        // Bottom flexible spacer pushes action buttons to lowest layout priority
+        View botSpacer = new View(this);
+        LinearLayout.LayoutParams bslp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(6), 1f);
+        content.addView(botSpacer, bslp);
+
+        // 3. Bottom Action Buttons (LOWEST visual & vertical priority; compact & unobtrusive)
         LinearLayout actions = new LinearLayout(this);
         actions.setOrientation(LinearLayout.HORIZONTAL);
         actions.setGravity(Gravity.CENTER);
+        actions.setAlpha(0.84f);
 
-        TextView styleToggleBtn = makeBottomBtn(circularMode ? "▭" : "◎", 0x4D94A3B8, 0x33FFFFFF, Color.WHITE, circularMode);
+        TextView styleToggleBtn = makeBottomBtn(circularMode ? "▭" : "◎", 0x3A94A3B8, 0x26FFFFFF, Color.WHITE, circularMode);
         styleToggleBtn.setOnClickListener(v -> {
             String next = WatchSettings.STYLE_CARD.equals(WatchSettings.getDetailStyle(this))
                     ? WatchSettings.STYLE_CIRCULAR : WatchSettings.STYLE_CARD;
@@ -284,21 +314,50 @@ public class IslandDetailActivity extends Activity {
             render(getIntent());
         });
         LinearLayout.LayoutParams blp1 = new LinearLayout.LayoutParams(
-                dp(circularMode ? 44 : 74), dp(circularMode ? 44 : 34));
-        blp1.rightMargin = dp(10);
+                dp(circularMode ? 36 : 58), dp(28));
+        blp1.rightMargin = dp(8);
         actions.addView(styleToggleBtn, blp1);
 
-        TextView closeBtn = makeBottomBtn(circularMode ? "✕" : getString(R.string.detail_close_island), 0x47EF4444, 0x70F87171, 0xFFFECACA, circularMode);
+        TextView closeBtn = makeBottomBtn(circularMode ? "✕" : getString(R.string.detail_close_island), 0x3BEF4444, 0x55F87171, 0xFFFECACA, circularMode);
         closeBtn.setOnClickListener(v -> {
             if (currentKey != null) NowBarPublisher.dismissByUser(this, currentKey);
             finish();
         });
         LinearLayout.LayoutParams blp2 = new LinearLayout.LayoutParams(
-                dp(circularMode ? 44 : 88), dp(circularMode ? 44 : 34));
+                dp(circularMode ? 36 : 72), dp(28));
         actions.addView(closeBtn, blp2);
 
         content.addView(actions);
-        screen.addView(content, new FrameLayout.LayoutParams(
+        scroller.addView(content, new ScrollView.LayoutParams(
+                ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT));
+
+        // Swipe UP anywhere to dismiss this island (syncs island_dismiss back to phone)
+        final float[] touchStart = new float[2];
+        scroller.setOnTouchListener((v, ev) -> {
+            switch (ev.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    touchStart[0] = ev.getRawX();
+                    touchStart[1] = ev.getRawY();
+                    break;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    float dx = ev.getRawX() - touchStart[0];
+                    float dy = ev.getRawY() - touchStart[1];
+                    boolean atBottom = !scroller.canScrollVertically(1);
+                    if (atBottom && dy < -dp(60) && Math.abs(dy) > Math.abs(dx) * 1.3f) {
+                        content.animate().translationY(-dp(96)).alpha(0f).setDuration(170)
+                                .withEndAction(() -> {
+                                    if (currentKey != null) NowBarPublisher.dismissByUser(this, currentKey);
+                                    finish();
+                                }).start();
+                        return true;
+                    }
+                    break;
+            }
+            return false;
+        });
+
+        screen.addView(scroller, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
         setContentView(screen);
@@ -324,7 +383,7 @@ public class IslandDetailActivity extends Activity {
         tv.setGravity(Gravity.CENTER);
         tv.setTextColor(textColor);
         tv.setTypeface(Typeface.DEFAULT_BOLD);
-        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, roundIcon ? 15 : 12);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, roundIcon ? 13 : 11);
         tv.setBackground(pillBg(fill, stroke));
         return tv;
     }
@@ -356,14 +415,17 @@ public class IslandDetailActivity extends Activity {
         private final boolean hasProgress;
         private final boolean isMultiNode;
         private final boolean drawRing;
-        private final Bitmap albumBackdrop;
-        private final Paint glowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Bitmap ditheredGlowBmp;
+        private final Bitmap blurredCoverBmp;
+        private final Bitmap scrimBmp;
+        private final Paint imgPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
         private final Paint arcBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint arcFgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint arcHighlightPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint dotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint ripplePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF arcRect = new RectF();
+        private final RectF glowDest = new RectF();
 
         RadialOverlayView(Context ctx, int accent, int pct, int points, boolean hasProgress, boolean isMultiNode, boolean drawRing, Bitmap albumBackdrop) {
             super(ctx);
@@ -373,7 +435,9 @@ public class IslandDetailActivity extends Activity {
             this.hasProgress = hasProgress;
             this.isMultiNode = isMultiNode;
             this.drawRing = drawRing;
-            this.albumBackdrop = albumBackdrop;
+            this.ditheredGlowBmp = buildDitheredGlowBitmap(accent);
+            this.blurredCoverBmp = (albumBackdrop != null) ? blurBitmapFast(albumBackdrop, 88, 6) : null;
+            this.scrimBmp = (albumBackdrop != null) ? buildDitheredVignetteBitmap() : null;
 
             arcBgPaint.setStyle(Paint.Style.STROKE);
             arcBgPaint.setStrokeCap(Paint.Cap.ROUND);
@@ -393,6 +457,111 @@ public class IslandDetailActivity extends Activity {
             ripplePaint.setStrokeWidth(dp(2));
         }
 
+        private Bitmap buildDitheredGlowBitmap(int color) {
+            int sz = 160;
+            Bitmap bmp = Bitmap.createBitmap(sz, sz, Bitmap.Config.ARGB_8888);
+            int[] px = new int[sz * sz];
+            int rr = Color.red(color);
+            int gg = Color.green(color);
+            int bb = Color.blue(color);
+            float half = sz / 2f;
+            int seed = 0x9E3779B9 ^ color;
+            for (int y = 0; y < sz; y++) {
+                float dy = (y - half + 0.5f) / half;
+                for (int x = 0; x < sz; x++) {
+                    float dx = (x - half + 0.5f) / half;
+                    float d2 = dx * dx + dy * dy;
+                    if (d2 >= 0.98f) {
+                        px[y * sz + x] = 0;
+                        continue;
+                    }
+                    double f = Math.pow(1.0 - d2, 2.35);
+                    // Deterministic TPDF micro-dither removes 8-bit OLED concentric color banding
+                    seed = seed * 1664525 + 1013904223;
+                    int u1 = (seed >>> 16) & 0xFF;
+                    seed = seed * 1664525 + 1013904223;
+                    int u2 = (seed >>> 16) & 0xFF;
+                    double tpdf = (u1 - u2) / 255.0; // [-1, +1]
+                    int a = Math.max(0, Math.min(82, (int) Math.round(f * 76.0 + tpdf * 1.8)));
+                    int rOut = Math.max(0, Math.min(255, (int) Math.round(rr + tpdf * 2.0)));
+                    int gOut = Math.max(0, Math.min(255, (int) Math.round(gg + tpdf * 2.0)));
+                    int bOut = Math.max(0, Math.min(255, (int) Math.round(bb + tpdf * 2.0)));
+                    px[y * sz + x] = Color.argb(a, rOut, gOut, bOut);
+                }
+            }
+            bmp.setPixels(px, 0, sz, 0, 0, sz, sz);
+            return bmp;
+        }
+
+        private Bitmap buildDitheredVignetteBitmap() {
+            int sz = 160;
+            Bitmap bmp = Bitmap.createBitmap(sz, sz, Bitmap.Config.ARGB_8888);
+            int[] px = new int[sz * sz];
+            float half = sz / 2f;
+            int seed = 0x517CC1B7;
+            for (int y = 0; y < sz; y++) {
+                float dy = (y - half + 0.5f) / half;
+                for (int x = 0; x < sz; x++) {
+                    float dx = (x - half + 0.5f) / half;
+                    float d = Math.min(1f, (float) Math.hypot(dx, dy));
+                    double curve = Math.pow(d, 1.55);
+                    seed = seed * 1664525 + 1013904223;
+                    int u1 = (seed >>> 16) & 0xFF;
+                    seed = seed * 1664525 + 1013904223;
+                    int u2 = (seed >>> 16) & 0xFF;
+                    double tpdf = (u1 - u2) / 255.0;
+                    int a = Math.max(108, Math.min(244, (int) Math.round(118 + curve * 124 + tpdf * 1.8)));
+                    px[y * sz + x] = Color.argb(a, 4, 7, 14);
+                }
+            }
+            bmp.setPixels(px, 0, sz, 0, 0, sz, sz);
+            return bmp;
+        }
+
+        private Bitmap blurBitmapFast(Bitmap src, int targetSz, int radius) {
+            try {
+                Bitmap small = Bitmap.createScaledBitmap(src, targetSz, targetSz, true);
+                int w = small.getWidth();
+                int h = small.getHeight();
+                int[] pix = new int[w * h];
+                int[] tmp = new int[w * h];
+                small.getPixels(pix, 0, w, 0, 0, w, h);
+                int div = radius * 2 + 1;
+                for (int pass = 0; pass < 2; pass++) {
+                    for (int y = 0; y < h; y++) {
+                        int row = y * w;
+                        for (int x = 0; x < w; x++) {
+                            int rs = 0, gs = 0, bs = 0;
+                            for (int k = -radius; k <= radius; k++) {
+                                int c = pix[row + Math.max(0, Math.min(w - 1, x + k))];
+                                rs += (c >> 16) & 0xFF;
+                                gs += (c >> 8) & 0xFF;
+                                bs += c & 0xFF;
+                            }
+                            tmp[row + x] = 0xFF000000 | ((rs / div) << 16) | ((gs / div) << 8) | (bs / div);
+                        }
+                    }
+                    for (int x = 0; x < w; x++) {
+                        for (int y = 0; y < h; y++) {
+                            int rs = 0, gs = 0, bs = 0;
+                            for (int k = -radius; k <= radius; k++) {
+                                int c = tmp[Math.max(0, Math.min(h - 1, y + k)) * w + x];
+                                rs += (c >> 16) & 0xFF;
+                                gs += (c >> 8) & 0xFF;
+                                bs += c & 0xFF;
+                            }
+                            pix[y * w + x] = 0xFF000000 | ((rs / div) << 16) | ((gs / div) << 8) | (bs / div);
+                        }
+                    }
+                }
+                Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                out.setPixels(pix, 0, w, 0, 0, w, h);
+                return out;
+            } catch (Throwable t) {
+                return src;
+            }
+        }
+
         @Override
         protected void onDraw(Canvas canvas) {
             float w = getWidth();
@@ -401,16 +570,14 @@ public class IslandDetailActivity extends Activity {
             float cx = w / 2f;
             float cy = h / 2f;
 
-            if (albumBackdrop != null) {
-                Paint imgPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-                imgPaint.setAlpha(90);
-                canvas.drawBitmap(albumBackdrop, null, new RectF(0, 0, w, h), imgPaint);
-                Paint scrimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-                scrimPaint.setShader(new RadialGradient(cx, cy, w * 0.65f, 0x88040812, 0xEA000000, Shader.TileMode.CLAMP));
-                canvas.drawRect(0, 0, w, h, scrimPaint);
+            if (blurredCoverBmp != null && scrimBmp != null) {
+                imgPaint.setAlpha(135);
+                canvas.drawBitmap(blurredCoverBmp, null, new RectF(0, 0, w, h), imgPaint);
+                imgPaint.setAlpha(255);
+                canvas.drawBitmap(scrimBmp, null, new RectF(0, 0, w, h), imgPaint);
             }
 
-            // Background ambient glow follows progress along the circular arc or breathes subtly near top banner
+            // Smooth TPDF-dithered radial glow (zero OLED concentric banding)
             float gx = cx;
             float gy = h * 0.16f;
             if (hasProgress) {
@@ -421,9 +588,10 @@ public class IslandDetailActivity extends Activity {
             } else {
                 gx += (float) Math.sin(rippleFraction * Math.PI * 2.0) * dp(6);
             }
-            glowPaint.setShader(new RadialGradient(gx, gy, w * 0.58f,
-                    withAlpha(accent, 0x44), Color.TRANSPARENT, Shader.TileMode.CLAMP));
-            canvas.drawRect(0, 0, w, h, glowPaint);
+            float gr = w * 0.58f;
+            glowDest.set(gx - gr, gy - gr, gx + gr, gy + gr);
+            imgPaint.setAlpha(255);
+            canvas.drawBitmap(ditheredGlowBmp, null, glowDest, imgPaint);
 
             if (!drawRing || !hasProgress) return;
 
@@ -440,7 +608,7 @@ public class IslandDetailActivity extends Activity {
                 float tipStart = startAngle + activeSweep - tipLen;
                 double tipStartRad = Math.toRadians(tipStart);
                 double tipEndRad = Math.toRadians(startAngle + activeSweep);
-                arcHighlightPaint.setShader(new android.graphics.LinearGradient(
+                arcHighlightPaint.setShader(new LinearGradient(
                         cx + (float) ((cx - pad) * Math.cos(tipStartRad)),
                         cy + (float) ((cx - pad) * Math.sin(tipStartRad)),
                         cx + (float) ((cx - pad) * Math.cos(tipEndRad)),

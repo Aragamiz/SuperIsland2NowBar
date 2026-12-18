@@ -2,7 +2,9 @@ package io.github.aragamiz.superisland2nowbar.phone;
 
 import android.app.Notification;
 import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.drawable.Icon;
@@ -106,12 +108,22 @@ public final class WebSceneDemos {
 
         PhoneIslandDemo.ensureChannel(ctx);
         try {
+            String key = "web_demo_" + s.id;
+            Intent delIntent = new Intent(DebugReceiver.ACTION_CLEAR_TEST);
+            delIntent.setClass(ctx, DebugReceiver.class);
+            delIntent.putExtra("key", key);
+            PendingIntent delPi = PendingIntent.getBroadcast(
+                    ctx, 3002, delIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
             Notification.Builder b = new Notification.Builder(ctx, "si2nb_live_demo")
                     .setSmallIcon(Icon.createWithBitmap(LogoGenerator.drawMonogramLogo(s.appName, bgColor, Color.WHITE, 48)))
                     .setColor(bgColor)
                     .setContentTitle(s.appName + " · " + s.title)
                     .setContentText(s.subtitle)
-                    .setOngoing(true)
+                    .setOngoing(false)
+                    .setAutoCancel(false)
+                    .setDeleteIntent(delPi)
                     .setOnlyAlertOnce(true)
                     .setCategory(s.category);
             if (prog >= 0) b.setProgress(100, prog, false);

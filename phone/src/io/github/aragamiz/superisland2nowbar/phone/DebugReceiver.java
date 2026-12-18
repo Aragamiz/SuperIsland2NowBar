@@ -34,9 +34,11 @@ public class DebugReceiver extends BroadcastReceiver {
                 obj.put("progressMax", intent.getIntExtra("progressMax", 100));
                 RfcommServerService.sendJson(obj);
             } else if (ACTION_CLEAR_TEST.equals(action)) {
+                String key = intent.getStringExtra("key") != null ? intent.getStringExtra("key") : "test_1";
+                PhoneIslandDemo.stopSimulationByKey(context, key);
                 JSONObject obj = new JSONObject();
                 obj.put("type", "island_remove");
-                obj.put("key", intent.getStringExtra("key") != null ? intent.getStringExtra("key") : "test_1");
+                obj.put("key", key);
                 RfcommServerService.sendJson(obj);
             } else if (ACTION_SYNC_ALL.equals(action)) {
                 SuperIslandListenerService.syncAllToWatch();
