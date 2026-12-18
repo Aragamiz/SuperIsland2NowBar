@@ -142,6 +142,12 @@ public class IslandDetailActivity extends Activity {
 
         if (iconBmp != null) {
             ImageView iv = new ImageView(this);
+            iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            iv.setClipToOutline(true);
+            GradientDrawable ivMask = new GradientDrawable();
+            ivMask.setCornerRadius(dp(99));
+            ivMask.setColor(0xFF111827);
+            iv.setBackground(ivMask);
             LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(14), dp(14));
             ilp.rightMargin = dp(5);
             iv.setLayoutParams(ilp);
@@ -175,10 +181,10 @@ public class IslandDetailActivity extends Activity {
             cover.setImageBitmap(iconBmp);
             cover.setClipToOutline(true);
             GradientDrawable coverMask = new GradientDrawable();
-            coverMask.setCornerRadius(dp(10));
+            coverMask.setCornerRadius(dp(99));
             coverMask.setColor(0xFF111827);
             cover.setBackground(coverMask);
-            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(dp(42), dp(42));
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(dp(44), dp(44));
             clp.bottomMargin = dp(3);
             center.addView(cover, clp);
         }
@@ -187,6 +193,8 @@ public class IslandDetailActivity extends Activity {
         String heroStr;
         if (isMedia) {
             heroStr = cleanShort.matches(".*\\d+:\\d+.*") ? cleanShort : "";
+        } else if ("system".equals(scene) && hasProgress) {
+            heroStr = pct + "%";
         } else if (!cleanShort.isEmpty() && cleanShort.matches(".*\\d.*") && !cleanShort.contains("%") && cleanShort.length() <= 10) {
             heroStr = cleanShort;
         } else {
@@ -201,6 +209,14 @@ public class IslandDetailActivity extends Activity {
             heroTv.setGravity(Gravity.CENTER);
             if (isMedia) heroTv.setPadding(0, 0, 0, dp(1));
             center.addView(heroTv);
+        }
+
+        if ("recorder".equals(scene)) {
+            PseudoWaveView waveView = new PseudoWaveView(this, accent);
+            LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(dp(96), dp(22));
+            wlp.topMargin = dp(2);
+            wlp.bottomMargin = dp(2);
+            center.addView(waveView, wlp);
         }
 
         String segTitle = NowBarPublisher.formatSegmentedText(
@@ -267,7 +283,8 @@ public class IslandDetailActivity extends Activity {
             int idx = Math.min(n, Math.max(1, (int) Math.floor((pct + 0.01f) / (100f / (n - 1))) + 1));
             pillLabel = idx + "/" + n;
         }
-        boolean showPill = !isMedia && !pillLabel.isEmpty() && !pillLabel.equals(heroStr) && !(circularMode && !hasProgress);
+        boolean redundantTitle = title != null && !pillLabel.isEmpty() && title.contains(pillLabel) && !isMultiNode;
+        boolean showPill = !isMedia && !pillLabel.isEmpty() && !pillLabel.equals(heroStr) && !redundantTitle && !(circularMode && !hasProgress);
         if (showPill) {
             LinearLayout statusPill = new LinearLayout(this);
             statusPill.setOrientation(LinearLayout.HORIZONTAL);
@@ -684,6 +701,38 @@ public class IslandDetailActivity extends Activity {
             p.setShader(null);
             p.setColor(Color.WHITE);
             canvas.drawCircle(fillW - dp(1.5f), cy, barH * 0.48f, p);
+        }
+    }
+
+    /** Calm deterministic pseudo-random audio waveform bars for Recorder mode (no progress bar). */
+    private final class PseudoWaveView extends View {
+        private final int accent;
+        private final Paint barPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final float[] weights = {0.32f, 0.58f, 0.42f, 0.86f, 0.64f, 0.95f, 0.52f, 0.78f, 0.45f, 0.66f, 0.36f};
+        private final RectF barRect = new RectF();
+
+        PseudoWaveView(Context ctx, int accent) {
+            super(ctx);
+            this.accent = accent;
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            float w = getWidth();
+            float h = getHeight();
+            if (w <= 0 || h <= 0) return;
+            int n = weights.length;
+            float bw = dp(3.2f);
+            float step = w / n;
+            float cy = h / 2f;
+            barPaint.setStyle(Paint.Style.FILL);
+            barPaint.setColor(accent);
+            for (int i = 0; i < n; i++) {
+                float bh = Math.max(dp(4), (h - dp(2)) * weights[i]);
+                float cx = i * step + step / 2f;
+                barRect.set(cx - bw / 2f, cy - bh / 2f, cx + bw / 2f, cy + bh / 2f);
+                canvas.drawRoundRect(barRect, bw / 2f, bw / 2f, barPaint);
+            }
         }
     }
 

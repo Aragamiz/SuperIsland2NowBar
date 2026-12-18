@@ -127,7 +127,7 @@ public final class LogoGenerator {
                 break;
             }
         }
-        return bmp;
+        return clipToCircleBitmap(bmp);
     }
 
     /** Extracts a 48x48 PNG Base64 icon for any installed app package. */
@@ -199,12 +199,26 @@ public final class LogoGenerator {
     private static Bitmap drawableToBitmap(Drawable d, int size) {
         if (d instanceof BitmapDrawable) {
             Bitmap b = ((BitmapDrawable) d).getBitmap();
-            if (b != null) return Bitmap.createScaledBitmap(b, size, size, true);
+            if (b != null) return clipToCircleBitmap(Bitmap.createScaledBitmap(b, size, size, true));
         }
         Bitmap bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bmp);
         d.setBounds(0, 0, size, size);
         d.draw(c);
-        return bmp;
+        return clipToCircleBitmap(bmp);
+    }
+
+    private static Bitmap clipToCircleBitmap(Bitmap src) {
+        if (src == null) return null;
+        int sz = Math.min(src.getWidth(), src.getHeight());
+        Bitmap scaled = (src.getWidth() == sz && src.getHeight() == sz)
+                ? src : Bitmap.createScaledBitmap(src, sz, sz, true);
+        Bitmap out = Bitmap.createBitmap(sz, sz, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(out);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        c.drawCircle(sz / 2f, sz / 2f, sz / 2f - 0.5f, p);
+        p.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_IN));
+        c.drawBitmap(scaled, 0, 0, p);
+        return out;
     }
 }

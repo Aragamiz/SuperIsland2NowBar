@@ -65,7 +65,9 @@ public class DebugReceiver extends BroadcastReceiver {
                     try { ac = android.graphics.Color.parseColor(j.optString("colorReach", "#3482FF")); } catch (Exception ignored) {}
                     di.putExtra("accentColor", ac);
                     di.putExtra("scene", intent.getStringExtra("scene") != null ? intent.getStringExtra("scene") : "");
-                    if (intent.getStringExtra("iconB64") != null) di.putExtra("iconB64", intent.getStringExtra("iconB64"));
+                    String ib = intent.getStringExtra("iconB64");
+                    if (ib == null || ib.isEmpty()) ib = j.optString("_resolvedIconB64", "");
+                    if (!ib.isEmpty()) di.putExtra("iconB64", ib);
                     context.startActivity(di);
                 }
             } else if (ACTION_CLEAR_NOWBAR.equals(action)) {
