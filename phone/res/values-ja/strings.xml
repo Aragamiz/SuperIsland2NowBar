@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SuperIsland2NowBar</string>
+    <string name="subtitle_hero">非Root スーパー島 / IMルール → Galaxy Watch8 Now Bar</string>
+
+    <string name="perm_ready">通知リスナー有効 ✓</string>
+    <string name="perm_grant">通知アクセス許可 ↗</string>
+    <string name="status_connected_fmt">ウォッチ接続済み · %1$s</string>
+    <string name="status_sub_fmt">通知リスナー: %1$s  |  遅延: %2$s\n転送数: %3$d 回 · 最新: %4$s</string>
+    <string name="state_granted">許可済み</string>
+    <string name="state_ungranted">未許可</string>
+    <string name="btn_sync_now">🔄 今すぐ同期</string>
+    <string name="btn_bt_ping">📡 Bluetooth Ping</string>
+    <string name="toast_sync_triggered">ウォッチへ同期しました</string>
+    <string name="toast_ping_sent">Ping を送信しました</string>
+
+    <string name="sec_general_logo">基本転送とアプリアイコン</string>
+    <string name="sw_auto_forward">スーパー島 / Live Updates 自動転送</string>
+    <string name="sw_auto_forward_desc">配達・配車・ナビ・タイマー・録音・Android 16/17 ライブ更新に対応</string>
+    <string name="toast_auto_on">自動転送を有効にしました</string>
+    <string name="toast_auto_off">自動転送を一時停止しました</string>
+
+    <string name="sw_media_island">🎵 音楽再生メディア島 (曲名 / アーティスト / アルバム)</string>
+    <string name="sw_media_island_desc">MediaSession からメタデータとジャケットを取得</string>
+    <string name="toast_media_on">音楽メディア島を有効にしました</string>
+    <string name="toast_media_off">音楽メディア島を無効にしました</string>
+
+    <string name="lbl_logo_mode">ウォッチ側アプリロゴ表示</string>
+    <string name="btn_logo_extracted">🖼 ローカルアイコン抽出</string>
+    <string name="btn_logo_monogram">🅰 アクセント色 + 頭文字</string>
+    <string name="toast_logo_extracted">ロゴ設定: ローカルアイコン抽出</string>
+    <string name="toast_logo_monogram">ロゴ設定: アクセント色 + 頭文字</string>
+
+    <string name="sec_chat_rule">IM 通知 → ウォッチ島変換 (非Root)</string>
+    <string name="sw_chat_enable">チャットアプリ通知をウォッチ島へ変換</string>
+    <string name="sw_chat_enable_desc">Root不要で対象メッセンジャー通知を Now Bar へ転送</string>
+    <string name="lbl_chat_mode">フィルター設定（許可語と除外語の共存）</string>
+    <string name="btn_chat_kw">キーワード / 時間ルール</string>
+    <string name="btn_chat_all">すべて転送</string>
+    <string name="sw_chat_time">🌐 時間・予定を含むメッセージを自動転送</string>
+    <string name="sw_chat_time_desc">14:30 / 3pm / 明日 / 今日 / tomorrow / 明天 / 내일 などを認識</string>
+    <string name="btn_kw_allow">✏️ 許可キーワード</string>
+    <string name="btn_kw_block">🚫 除外ワード</string>
+    <string name="btn_target_apps">📱 対象チャットアプリ</string>
+    <string name="btn_auto_expire">⏳ 自動消去時間</string>
+
+    <string name="dlg_allow_title">許可キーワード（ホワイトリスト）</string>
+    <string name="dlg_allow_msg">カンマまたは改行区切り（大文字小文字区別なし）。\n除外ワードに一致せず、許可語または時間表現を含む場合に転送します。\n初期値: @, ok + 時間表現</string>
+    <string name="dlg_allow_hint">例: @, ok, 急ぎ, meeting</string>
+    <string name="dlg_block_title">除外キーワード（優先ブロック）</string>
+    <string name="dlg_block_msg">「すべて転送」モードでも、除外ワードを含む通知は転送されません。</string>
+    <string name="dlg_block_hint">例: 広告, 認証コード</string>
+    <string name="btn_save">保存</string>
+    <string name="btn_reset_default">初期値に戻す</string>
+    <string name="btn_cancel">キャンセル</string>
+    <string name="btn_close">閉じる</string>
+    <string name="btn_ok">OK</string>
+    <string name="toast_reset_default">初期値 (@, ok + 時間) に戻しました</string>
+
+    <string name="dlg_apps_title">対象チャットアプリ選択</string>
+    <string name="btn_add_installed">インストール済みから追加</string>
+    <string name="tag_installed">（導入済）</string>
+    <string name="tag_custom_app">カスタムアプリ</string>
+    <string name="dlg_pick_app">チャット監視へアプリ追加</string>
+    <string name="toast_no_apps">サードパーティアプリが見つかりません</string>
+    <string name="toast_added_app">追加済み: %1$s</string>
+
+    <string name="dlg_expire_title">チャット島の自動消去時間</string>
+    <string name="expire_60">60 秒後に自動消去</string>
+    <string name="expire_180">3 分後に自動消去（標準）</string>
+    <string name="expire_600">10 分後に自動消去</string>
+    <string name="expire_0">スマホ側で消去するまで維持</string>
+
+    <string name="debug_collapsed">🛠 デバッグ &amp; デモ (ログ出力 / テスト ▾)</string>
+    <string name="debug_expanded">🛠 デバッグ &amp; デモ (閉じる ▲)</string>
+    <string name="sw_demo_push">デモ通知をウォッチにも送信</string>
+    <string name="sw_demo_push_desc">OFF でスマホ側のみテスト通知を表示</string>
+    <string name="demo_meituan">🍔 配達デモ · 20秒</string>
+    <string name="demo_didi">🚕 配車デモ · 20秒</string>
+    <string name="demo_amap">🧭 ナビデモ · 20秒</string>
+    <string name="demo_jd">📦 配送デモ · 20秒</string>
+    <string name="demo_taobao">📮 宅配ロッカー · 20秒</string>
+    <string name="demo_countdown">⏱ タイマー同期 · 20秒</string>
+    <string name="demo_chat_test">💬 チャットルール一致テスト</string>
+    <string name="demo_stop_all">⏹ デモ停止とテスト島消去</string>
+    <string name="demo_export_log">📄 ログを Download に書き出す</string>
+    <string name="toast_stopped_clear">デモを停止しテスト島を消去しました</string>
+    <string name="toast_log_saved">ログ保存完了: %1$s</string>
+    <string name="toast_no_log">ログがまだありません</string>
+    <string name="toast_sim_started">20秒デモ開始 [%1$s]%2$s</string>
+    <string name="sim_scope_both">（端末+ウォッチ）</string>
+    <string name="sim_scope_phone">（端末のみ）</string>
+
+    <string name="dlg_chat_test_title">チャットルールテスト</string>
+    <string name="dlg_chat_test_msg">現在の許可・時間・除外ルールを確認し、ウォッチへ送信します。</string>
+    <string name="dlg_chat_test_sample">明日 14:30 ミーティング ok?</string>
+    <string name="btn_test_and_push">判定してウォッチへ送信</string>
+    <string name="toast_rule_no_match">一致しませんでした（除外または対象外）</string>
+    <string name="toast_rule_matched">一致 [%1$s] · ウォッチへ送信しました</string>
+
+    <string name="sec_update_about">アップデートとアプリ情報</string>
+    <string name="btn_check_update">⬆ GitHub 更新確認</string>
+    <string name="btn_about_fmt">ℹ バージョン情報 · v%1$s</string>
+    <string name="toast_checking_update">更新を確認中...</string>
+    <string name="dlg_update_fail">更新確認に失敗</string>
+    <string name="dlg_update_fail_net">GitHub API に接続できません</string>
+    <string name="dlg_update_new_fmt">新バージョン v%1$s が利用可能</string>
+    <string name="dlg_update_latest_fmt">最新バージョンです (v%1$s)</string>
+    <string name="dlg_update_msg_fmt">現在: v%1$s\n最新: v%2$s\n\n%3$s</string>
+    <string name="btn_download_release">Release ページへ</string>
+    <string name="btn_later">後で</string>
+    <string name="btn_view_repo">リポジトリ</string>
+    <string name="dlg_about_title">SuperIsland2NowBar について</string>
+    <string name="dlg_about_body_fmt">バージョン: v%1$s\n\n主な機能:\n• 非Rootでスマホのライブ通知を Galaxy Watch8 Now Bar へ転送\n• MediaSession 音楽再生島 (曲名/歌手/アルバム/進捗)\n• 多言語対応 IM メッセージ変換ルール (全体 / @ / OK / 時間認識)\n\nGitHub:\n%2$s</string>
+    <string name="btn_open_github">GitHub を開く</string>
+
+    <string name="chat_summary_off">無効 · システムスーパー島のみ転送</string>
+    <string name="chat_mode_all_short">全転送</string>
+    <string name="chat_mode_rule_short">ルール</string>
+    <string name="chat_time_short">+時間</string>
+    <string name="chat_summary_on_fmt">有効 (%1$s%2$s) · %3$d アプリ%4$s</string>
+    <string name="chat_summary_exclude_fmt"> · 除外:%1$s</string>
+    <string name="reason_all">全メッセージ</string>
+    <string name="reason_kw_fmt">キーワード「%1$s」</string>
+    <string name="reason_time">時間・予定認識</string>
+    <string name="notif_channel_link">ウォッチ接続維持</string>
+    <string name="notif_waiting">ウォッチ待機中…</string>
+    <string name="err_github_api">GitHub API に接続できません</string>
+    <string name="err_open_browser">ブラウザを開けません: %1$s</string>
+    <string name="dbg_web_demo_title">🎛 Web版 全20シーンデモ (進捗スライダー付)</string>
+    <string name="dbg_pick_scene">シーン選択: %1$s</string>
+    <string name="dbg_progress_fmt">進捗調整: %1$d%%</string>
+    <string name="dbg_progress_none">進捗調整: 進捗バーなしモード</string>
+    <string name="dbg_push_web_demo">▶ 選択シーンを送信</string>
+</resources>

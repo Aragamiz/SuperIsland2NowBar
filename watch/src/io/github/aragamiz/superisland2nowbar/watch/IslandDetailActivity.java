@@ -138,7 +138,7 @@ public class IslandDetailActivity extends Activity {
         }
 
         TextView appTv = new TextView(this);
-        appTv.setText(appName != null && !appName.isEmpty() ? appName : "实况窗");
+        appTv.setText(appName != null && !appName.isEmpty() ? appName : getString(R.string.detail_default_title));
         appTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
         appTv.setTypeface(Typeface.DEFAULT_BOLD);
         appTv.setTextColor(accent);
@@ -164,7 +164,7 @@ public class IslandDetailActivity extends Activity {
         }
 
         TextView titleTv = new TextView(this);
-        titleTv.setText(title != null ? title : "实况窗");
+        titleTv.setText(title != null ? title : getString(R.string.detail_default_title));
         titleTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, circularMode ? 15 : 16);
         titleTv.setTypeface(Typeface.DEFAULT_BOLD);
         titleTv.setTextColor(Color.WHITE);
@@ -197,16 +197,11 @@ public class IslandDetailActivity extends Activity {
             glassBox.setBackground(pillBg(0x0DFFFFFF, 0x1EFFFFFF));
             ((GradientDrawable) glassBox.getBackground()).setCornerRadius(dp(18));
 
-            ProgressBar pb = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+            GlowingBarView pb = new GlowingBarView(this, accent, pct);
             LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, dp(8));
+                    LinearLayout.LayoutParams.MATCH_PARENT, dp(10));
             plp.bottomMargin = dp(8);
-            pb.setLayoutParams(plp);
-            pb.setMax(100);
-            pb.setIndeterminate("indeterminate".equals(progressType));
-            if (!"indeterminate".equals(progressType)) pb.setProgress(pct);
-            pb.setProgressTintList(ColorStateList.valueOf(accent));
-            glassBox.addView(pb);
+            glassBox.addView(pb, plp);
 
             linearNodes = new LinearNodeRailView(this, accent, Math.min(points, 5), Math.max(0, pct));
             glassBox.addView(linearNodes, new LinearLayout.LayoutParams(
@@ -215,15 +210,10 @@ public class IslandDetailActivity extends Activity {
             center.addView(glassBox, new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         } else if (hasProgress && !circularMode) {
-            ProgressBar pb = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-            LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(dp(150), dp(8));
+            GlowingBarView pb = new GlowingBarView(this, accent, pct);
+            LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(dp(156), dp(10));
             plp.topMargin = dp(4);
-            pb.setLayoutParams(plp);
-            pb.setMax(100);
-            pb.setIndeterminate("indeterminate".equals(progressType));
-            if (!"indeterminate".equals(progressType)) pb.setProgress(pct);
-            pb.setProgressTintList(ColorStateList.valueOf(accent));
-            center.addView(pb);
+            center.addView(pb, plp);
         }
 
         // Accent dot + expanding ripple pill for active live status
@@ -271,7 +261,7 @@ public class IslandDetailActivity extends Activity {
         blp1.rightMargin = dp(10);
         actions.addView(styleToggleBtn, blp1);
 
-        TextView closeBtn = makeBottomBtn(circularMode ? "✕" : "关闭实况", 0x47EF4444, 0x70F87171, 0xFFFECACA, circularMode);
+        TextView closeBtn = makeBottomBtn(circularMode ? "✕" : getString(R.string.detail_close_island), 0x47EF4444, 0x70F87171, 0xFFFECACA, circularMode);
         closeBtn.setOnClickListener(v -> {
             if (currentKey != null) NowBarPublisher.dismissByUser(this, currentKey);
             finish();
@@ -427,6 +417,11 @@ public class IslandDetailActivity extends Activity {
                 double rad = Math.toRadians(-132f + 264f * (pct / 100f) - 90f);
                 float tx = cx + (float) (radius * Math.cos(rad));
                 float ty = cy + (float) (radius * Math.sin(rad));
+                // Leading-edge bright white + accent specular bloom (inspired by HyperOS Music Island)
+                dotPaint.setStyle(Paint.Style.FILL);
+                dotPaint.setShader(new RadialGradient(tx, ty, dp(10f), Color.WHITE, Color.TRANSPARENT, Shader.TileMode.CLAMP));
+                canvas.drawCircle(tx, ty, dp(10f), dotPaint);
+                dotPaint.setShader(null);
                 drawRippleAccentDot(canvas, tx, ty);
             }
         }
@@ -448,6 +443,46 @@ public class IslandDetailActivity extends Activity {
             dotPaint.setStrokeWidth(dp(1.2f));
             dotPaint.setColor(Color.WHITE);
             canvas.drawCircle(x, y, dp(3.8f), dotPaint);
+        }
+    }
+
+    private final class GlowingBarView extends View {
+        private final int accent;
+        private final int pct;
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF trackRect = new RectF();
+        private final RectF fillRect = new RectF();
+
+        GlowingBarView(Context ctx, int accent, int pct) {
+            super(ctx);
+            this.accent = accent;
+            this.pct = Math.max(0, Math.min(100, pct));
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            float w = getWidth();
+            float h = getHeight();
+            if (w <= 0 || h <= 0) return;
+            float cy = h / 2f;
+            float barH = dp(6f);
+            trackRect.set(0, cy - barH / 2f, w, cy + barH / 2f);
+            p.setShader(null);
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(0x28FFFFFF);
+            canvas.drawRoundRect(trackRect, barH / 2f, barH / 2f, p);
+
+            float fillW = Math.max(barH, w * (pct / 100f));
+            fillRect.set(0, cy - barH / 2f, fillW, cy + barH / 2f);
+            p.setColor(accent);
+            canvas.drawRoundRect(fillRect, barH / 2f, barH / 2f, p);
+
+            // Bright white + accent specular glow right at the leading edge
+            p.setShader(new RadialGradient(fillW, cy, dp(9f), Color.WHITE, withAlpha(accent, 0x00), Shader.TileMode.CLAMP));
+            canvas.drawCircle(fillW, cy, dp(9f), p);
+            p.setShader(null);
+            p.setColor(Color.WHITE);
+            canvas.drawCircle(fillW - dp(1.5f), cy, barH * 0.48f, p);
         }
     }
 

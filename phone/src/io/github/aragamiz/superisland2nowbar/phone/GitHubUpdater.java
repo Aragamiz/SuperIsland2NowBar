@@ -57,15 +57,16 @@ public final class GitHubUpdater {
     }
 
     public static void checkAsync(Context ctx, Callback cb) {
-        final String cur = getCurrentVersion(ctx);
+        final Context appCtx = ctx.getApplicationContext();
+        final String cur = getCurrentVersion(appCtx);
         final Handler main = new Handler(Looper.getMainLooper());
         new Thread(() -> {
-            CheckResult res = checkBlocking(cur);
+            CheckResult res = checkBlocking(appCtx, cur);
             main.post(() -> cb.onComplete(res));
         }, "si2nb-updater").start();
     }
 
-    private static CheckResult checkBlocking(String currentVer) {
+    private static CheckResult checkBlocking(Context ctx, String currentVer) {
         try {
             String raw = httpGet(API_LATEST);
             if (raw != null) {
@@ -83,11 +84,11 @@ public final class GitHubUpdater {
                 JSONArray arr = new JSONArray(tagsRaw);
                 if (arr.length() > 0) {
                     String tag = cleanVer(arr.getJSONObject(0).optString("name", ""));
-                    return new CheckResult(true, isNewer(tag, currentVer), currentVer, tag, "已从 GitHub Tag 获取最新版本。", REPO_URL + "/releases", null);
+                    return new CheckResult(true, isNewer(tag, currentVer), currentVer, tag, "", REPO_URL + "/releases", null);
                 }
-                return new CheckResult(true, false, currentVer, currentVer, "仓库尚无正式 Release，当前本地版本 v" + currentVer, REPO_URL + "/releases", null);
+                return new CheckResult(true, false, currentVer, currentVer, "", REPO_URL + "/releases", null);
             }
-            return new CheckResult(false, false, currentVer, currentVer, "", REPO_URL, "无法连接 GitHub API，请检查网络或代理设置");
+            return new CheckResult(false, false, currentVer, currentVer, "", REPO_URL, ctx.getString(R.string.err_github_api));
         } catch (Exception e) {
             return new CheckResult(false, false, currentVer, currentVer, "", REPO_URL, e.getMessage());
         }

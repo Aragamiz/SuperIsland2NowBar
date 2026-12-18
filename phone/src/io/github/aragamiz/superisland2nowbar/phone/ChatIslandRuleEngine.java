@@ -31,6 +31,7 @@ public final class ChatIslandRuleEngine {
     public static final String MODE_KEYWORD = "keyword";
 
     private static final String KEY_LOGO_MODE = "logo_mode";
+    private static final String KEY_MEDIA_ENABLED = "media_enabled";
     private static final String KEY_CHAT_ENABLED = "chat_enabled";
     private static final String KEY_CHAT_MODE = "chat_mode";
     private static final String KEY_INCLUDE_KW = "chat_include_kw";
@@ -103,6 +104,14 @@ public final class ChatIslandRuleEngine {
 
     public static void setLogoMode(Context ctx, String mode) {
         prefs(ctx).edit().putString(KEY_LOGO_MODE, "monogram".equals(mode) ? "monogram" : "extracted").apply();
+    }
+
+    public static boolean isMediaEnabled(Context ctx) {
+        return prefs(ctx).getBoolean(KEY_MEDIA_ENABLED, true);
+    }
+
+    public static void setMediaEnabled(Context ctx, boolean enabled) {
+        prefs(ctx).edit().putBoolean(KEY_MEDIA_ENABLED, enabled).apply();
     }
 
     public static boolean isChatEnabled(Context ctx) {
@@ -219,16 +228,16 @@ public final class ChatIslandRuleEngine {
         }
 
         if (MODE_ALL.equals(getChatMode(ctx))) {
-            return "全部消息转换";
+            return ctx.getString(R.string.reason_all);
         }
 
         for (String inc : parseKeywordList(getIncludeKeywordsRaw(ctx))) {
             if (matchesKeywordToken(combined, inc)) {
-                return "关键词「" + inc + "」";
+                return ctx.getString(R.string.reason_kw_fmt, inc);
             }
         }
         if (isMatchTimeEnabled(ctx) && containsTimeExpression(combined)) {
-            return "时间/日程识别";
+            return ctx.getString(R.string.reason_time);
         }
         return null;
     }
@@ -301,12 +310,13 @@ public final class ChatIslandRuleEngine {
     }
 
     public static String summaryLine(Context ctx) {
-        if (!isChatEnabled(ctx)) return "未开启 · 仅转发系统超级岛";
-        String modeStr = MODE_ALL.equals(getChatMode(ctx)) ? "全部转" : "规则过滤";
-        String timeStr = isMatchTimeEnabled(ctx) ? "+时间" : "";
+        if (!isChatEnabled(ctx)) return ctx.getString(R.string.chat_summary_off);
+        String modeStr = ctx.getString(MODE_ALL.equals(getChatMode(ctx))
+                ? R.string.chat_mode_all_short : R.string.chat_mode_rule_short);
+        String timeStr = isMatchTimeEnabled(ctx) ? ctx.getString(R.string.chat_time_short) : "";
         String exRaw = getExcludeKeywordsRaw(ctx);
-        String exStr = exRaw.isEmpty() ? "" : " · 排除:" + exRaw;
-        return "已启用(" + modeStr + timeStr + ") · 监控 " + getTargetPackages(ctx).size() + " 个应用" + exStr;
+        String exStr = exRaw.isEmpty() ? "" : ctx.getString(R.string.chat_summary_exclude_fmt, exRaw);
+        return ctx.getString(R.string.chat_summary_on_fmt, modeStr, timeStr, getTargetPackages(ctx).size(), exStr);
     }
 
     private static String compact(String s, int maxLen) {

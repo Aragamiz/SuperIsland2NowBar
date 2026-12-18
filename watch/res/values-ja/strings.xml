@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SI2NowBar</string>
+    <string name="btn_reconnect">🔄 スマホ再接続</string>
+    <string name="toast_reconnecting">スマホに再接続中…</string>
+    <string name="status_fmt">BT: %1$s\n最新: %2$s</string>
+
+    <string name="sec_detail_style">詳細画面のスタイル</string>
+    <string name="style_circular">◎ 円形リング</string>
+    <string name="style_card">▭ カード風</string>
+    <string name="toast_style_circular">円形リング UI に設定しました</string>
+    <string name="toast_style_card">クラシックカード UI に設定しました</string>
+
+    <string name="debug_collapsed">🛠 デバッグ &amp; QA (ログ / デモ ▾)</string>
+    <string name="debug_expanded">🛠 デバッグ &amp; QA (閉じる ▲)</string>
+    <string name="btn_export_log">📄 ログを書き出す</string>
+    <string name="btn_view_log">👁 最新ログを表示</string>
+    <string name="dlg_log_title">ウォッチログ (直近 35 行)</string>
+    <string name="toast_log_saved">書き出し完了: %1$s</string>
+    <string name="toast_no_log">ログがありません</string>
+
+    <string name="sec_demos">デモ &amp; ネイティブ QA</string>
+    <string name="demo_multinode">比較: 多段ノードカード</string>
+    <string name="demo_stack3">マルチ島スタック (3つ同時)</string>
+    <string name="demo_text">標準: TextPart</string>
+    <string name="demo_stopwatch">標準: StopwatchPart</string>
+    <string name="demo_timer">標準: TimerPart (5分)</string>
+    <string name="demo_prog">標準: setProgress (65%)</string>
+    <string name="demo_indet">標準: 不定進捗バー</string>
+    <string name="demo_bigtext">標準: BigTextStyle</string>
+    <string name="demo_nav">標準: NAVIGATION</string>
+    <string name="demo_transport">標準: TRANSPORT</string>
+    <string name="demo_call">標準: CALL</string>
+    <string name="demo_alarm">標準: ALARM</string>
+    <string name="demo_clear">🧹 すべて消去</string>
+    <string name="toast_cleared">すべての Now Bar を消去しました</string>
+    <string name="toast_activated_fmt">実行: %1$s</string>
+
+    <string name="btn_check_update">⬆ GitHub 更新確認</string>
+    <string name="btn_about_fmt">ℹ バージョン情報 · v%1$s</string>
+    <string name="toast_checking_update">更新を確認中…</string>
+    <string name="dlg_update_fail">確認失敗</string>
+    <string name="dlg_update_new_fmt">新バージョン v%1$s</string>
+    <string name="dlg_update_latest_fmt">最新です v%1$s</string>
+    <string name="dlg_update_msg_fmt">現在: v%1$s\n最新: v%2$s%3$s</string>
+
+    <string name="dlg_about_title">SI2NowBar について</string>
+    <string name="dlg_about_msg_fmt">バージョン: v%1$s\n対応: Galaxy Watch8 (One UI 8 Watch)\n\nウォッチの「設定 → Now Bar」で「カプセル＋テキスト」を選択してください。\n\n%2$s</string>
+    <string name="btn_ok">OK</string>
+    <string name="btn_close">閉じる</string>
+
+    <string name="detail_default_title">ライブ島</string>
+    <string name="detail_close_island">閉じる</string>
+    <string name="notif_channel_live">Super Island Live</string>
+    <string name="notif_action_close">閉じる</string>
+    <string name="notif_badge_indet">進行中</string>
+    <string name="log_empty">(ログはまだありません)</string>
+    <string name="log_blank">(ログは空です)</string>
+    <string name="log_read_err">ログ読み込みエラー: %1$s</string>
+    <string name="err_watch_offline_update">ウォッチがオフラインのためスマホ側で確認してください</string>
+    <string name="dbg_web_demo_title">🎛 Web版 全シーンデモ (進捗調整付)</string>
+    <string name="dbg_pick_scene">シーン: %1$s</string>
+    <string name="dbg_progress_fmt">進捗: %1$d%%</string>
+    <string name="dbg_progress_none">進捗: バーなしモード</string>
+    <string name="dbg_push_web_demo">▶ 選択シーンを起動</string>
+</resources>

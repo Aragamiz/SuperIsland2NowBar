@@ -44,7 +44,7 @@ public final class NowBarPublisher {
         if (nm == null) return;
         NotificationChannel ch = new NotificationChannel(
                 CHANNEL_ID,
-                "Super Island Live",
+                ctx.getString(R.string.notif_channel_live),
                 NotificationManager.IMPORTANCE_DEFAULT
         );
         ch.setSound(null, null);
@@ -146,7 +146,7 @@ public final class NowBarPublisher {
                 ctx, notifId + 10000, dismissIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
-        b.addAction(new Notification.Action.Builder(null, "关闭", dismissPi).build());
+        b.addAction(new Notification.Action.Builder(null, ctx.getString(R.string.notif_action_close), dismissPi).build());
 
         if (logoBmp != null) {
             b.setLargeIcon(logoBmp);
@@ -164,7 +164,7 @@ public final class NowBarPublisher {
                 RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.nowbar_progress_card);
                 rv.setTextViewText(R.id.card_title, title);
                 rv.setTextViewText(R.id.card_text, text.isEmpty() ? shortText : text);
-                rv.setTextViewText(R.id.card_badge, indet ? "进行中" : (pct + "%"));
+                rv.setTextViewText(R.id.card_badge, indet ? ctx.getString(R.string.notif_badge_indet) : (pct + "%"));
                 rv.setTextColor(R.id.card_badge, accentColor);
                 rv.setProgressBar(R.id.card_progress, 100, pct, indet);
                 rv.setColorStateList(R.id.card_progress, "setProgressTintList", ColorStateList.valueOf(accentColor));

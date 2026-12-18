@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SuperIsland2NowBar</string>
+    <string name="subtitle_hero">Non-root Super Island / IM Rules → Galaxy Watch8 Now Bar</string>
+
+    <string name="perm_ready">Listener Ready ✓</string>
+    <string name="perm_grant">Grant Access ↗</string>
+    <string name="status_connected_fmt">Watch Connected · %1$s</string>
+    <string name="status_sub_fmt">Notification Access: %1$s  |  RTT: %2$s\nForwarded: %3$d  ·  Latest: %4$s</string>
+    <string name="state_granted">Granted</string>
+    <string name="state_ungranted">Not Granted</string>
+    <string name="btn_sync_now">🔄 Sync Watch Now</string>
+    <string name="btn_bt_ping">📡 Bluetooth Ping</string>
+    <string name="toast_sync_triggered">Sync to Watch triggered</string>
+    <string name="toast_ping_sent">Bluetooth Ping sent</string>
+
+    <string name="sec_general_logo">Core Bridging &amp; Logo Style</string>
+    <string name="sw_auto_forward">Auto-forward Super Island &amp; Live Updates</string>
+    <string name="sw_auto_forward_desc">Supports delivery, ride-hailing, navigation, timer, recorder &amp; Android 16/17 Live Updates</string>
+    <string name="toast_auto_on">Auto-forward enabled</string>
+    <string name="toast_auto_off">Auto-forward paused</string>
+
+    <string name="sw_media_island">🎵 Music Media Island (Title / Artist / Album / Progress)</string>
+    <string name="sw_media_island_desc">Reads MediaSession metadata &amp; cover art (works for players without notifications)</string>
+    <string name="toast_media_on">Music Media Island enabled</string>
+    <string name="toast_media_off">Music Media Island disabled</string>
+
+    <string name="lbl_logo_mode">Watch App Logo Style</string>
+    <string name="btn_logo_extracted">🖼 Extracted App Icon</string>
+    <string name="btn_logo_monogram">🅰 Accent + First Char</string>
+    <string name="toast_logo_extracted">Logo switched to: Extracted App Icon</string>
+    <string name="toast_logo_monogram">Logo switched to: Accent + First Char</string>
+
+    <string name="sec_chat_rule">IM Notifications → Watch Island (Non-Root)</string>
+    <string name="sw_chat_enable">Bridge IM Chat Notifications to Watch</string>
+    <string name="sw_chat_enable_desc">Capture selected chat apps without root and convert to Watch Now Bar</string>
+    <string name="lbl_chat_mode">Filter Strategy (Allowlist &amp; Blocklist Coexist)</string>
+    <string name="btn_chat_kw">Keywords / Time Rules</string>
+    <string name="btn_chat_all">Convert All</string>
+    <string name="sw_chat_time">🌐 Auto-convert Messages with Time/Schedule</string>
+    <string name="sw_chat_time_desc">Matches 14:30 / 3pm / tomorrow / today / 8点半 / 明日 / 내일, etc.</string>
+    <string name="btn_kw_allow">✏️ Allow Keywords</string>
+    <string name="btn_kw_block">🚫 Exclude Words</string>
+    <string name="btn_target_apps">📱 Target Chat Apps</string>
+    <string name="btn_auto_expire">⏳ Auto Dismiss</string>
+
+    <string name="dlg_allow_title">Allowlist Keywords</string>
+    <string name="dlg_allow_msg">Comma or newline separated (case-insensitive).\nConverted when no excluded word hits and a keyword or time phrase matches.\nDefault: @, ok + Time phrases</string>
+    <string name="dlg_allow_hint">e.g. @, ok, urgent, meeting</string>
+    <string name="dlg_block_title">Exclude Keywords (Blocklist · Priority)</string>
+    <string name="dlg_block_msg">Coexists with allowlist &amp; all-message mode: any message matching these words will NOT be forwarded.</string>
+    <string name="dlg_block_hint">e.g. ad, promo, unsubscribe, OTP</string>
+    <string name="btn_save">Save</string>
+    <string name="btn_reset_default">Reset Default</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="btn_close">Close</string>
+    <string name="btn_ok">OK</string>
+    <string name="toast_reset_default">Restored default: @, ok + Time matcher</string>
+
+    <string name="dlg_apps_title">Select Target Messaging Apps</string>
+    <string name="btn_add_installed">Add Installed App</string>
+    <string name="tag_installed"> (Installed)</string>
+    <string name="tag_custom_app">Custom App</string>
+    <string name="dlg_pick_app">Add Installed App to IM Filter</string>
+    <string name="toast_no_apps">No third-party apps found</string>
+    <string name="toast_added_app">Added: %1$s</string>
+
+    <string name="dlg_expire_title">Chat Island Auto-Expire</string>
+    <string name="expire_60">Dismiss after 60s</string>
+    <string name="expire_180">Dismiss after 3 min (Default)</string>
+    <string name="expire_600">Dismiss after 10 min</string>
+    <string name="expire_0">Stay until cleared on phone</string>
+
+    <string name="debug_collapsed">🛠 Debug &amp; Demo Tools (Logs / Self-test ▾)</string>
+    <string name="debug_expanded">🛠 Debug &amp; Demo Tools (Collapse ▲)</string>
+    <string name="sw_demo_push">Push 20s Demo Simulation to Watch</string>
+    <string name="sw_demo_push_desc">Off = trigger local system notification only</string>
+    <string name="demo_meituan">🍔 Meituan Delivery · 20s Sim</string>
+    <string name="demo_didi">🚕 Didi Ride · 20s Sim</string>
+    <string name="demo_amap">🧭 Amap Navigation · 20s Sim</string>
+    <string name="demo_jd">📦 JD Express · 20s Sim</string>
+    <string name="demo_taobao">📮 Taobao/Cainiao · 20s Sim</string>
+    <string name="demo_countdown">⏱ Countdown Timer · 20s Sync</string>
+    <string name="demo_chat_test">💬 Test IM Rule Matcher</string>
+    <string name="demo_stop_all">⏹ Stop Sim &amp; Clear Test Islands</string>
+    <string name="demo_export_log">📄 Export Phone Log to Download</string>
+    <string name="toast_stopped_clear">Stopped simulation &amp; cleared islands</string>
+    <string name="toast_log_saved">Log saved: %1$s</string>
+    <string name="toast_no_log">No log file yet</string>
+    <string name="toast_sim_started">Started 20s [%1$s]%2$s</string>
+    <string name="sim_scope_both"> (Phone+Watch)</string>
+    <string name="sim_scope_phone"> (Phone Only)</string>
+
+    <string name="dlg_chat_test_title">IM Rule Matcher Test</string>
+    <string name="dlg_chat_test_msg">Test allowlist / time detector / blocklist and optionally push to Watch.</string>
+    <string name="dlg_chat_test_sample">Sync tomorrow at 14:30, reply ok</string>
+    <string name="btn_test_and_push">Test &amp; Push to Watch</string>
+    <string name="toast_rule_no_match">Did not match (excluded or target app unchecked)</string>
+    <string name="toast_rule_matched">Matched [%1$s], pushed to Watch!</string>
+
+    <string name="sec_update_about">Updates &amp; About</string>
+    <string name="btn_check_update">⬆ Check GitHub Updates</string>
+    <string name="btn_about_fmt">ℹ About · v%1$s</string>
+    <string name="toast_checking_update">Checking GitHub for updates...</string>
+    <string name="dlg_update_fail">Update Check Failed</string>
+    <string name="dlg_update_fail_net">Unable to reach GitHub API</string>
+    <string name="dlg_update_new_fmt">New Version v%1$s Available</string>
+    <string name="dlg_update_latest_fmt">Up to Date (v%1$s)</string>
+    <string name="dlg_update_msg_fmt">Current: v%1$s\nLatest: v%2$s\n\n%3$s</string>
+    <string name="btn_download_release">Open Release Page</string>
+    <string name="btn_later">Later</string>
+    <string name="btn_view_repo">View GitHub</string>
+    <string name="dlg_about_title">About SuperIsland2NowBar</string>
+    <string name="dlg_about_body_fmt">Version: v%1$s\n\nFeatures:\n• Non-root bridge from HyperOS Super Island &amp; Android 16/17 Live Updates to Galaxy Watch8 Now Bar\n• MediaSession bridge (title, artist, album, cover art &amp; progress)\n• Globalized IM chat rules (All / @ / OK / multilingual time phrases + blocklist)\n\nRepository:\n%2$s</string>
+    <string name="btn_open_github">Open GitHub</string>
+
+    <string name="chat_summary_off">Disabled · System Super Islands Only</string>
+    <string name="chat_mode_all_short">All</string>
+    <string name="chat_mode_rule_short">Rules</string>
+    <string name="chat_time_short">+Time</string>
+    <string name="chat_summary_on_fmt">Enabled (%1$s%2$s) · %3$d Apps%4$s</string>
+    <string name="chat_summary_exclude_fmt"> · Exclude: %1$s</string>
+    <string name="reason_all">All Messages</string>
+    <string name="reason_kw_fmt">Keyword "%1$s"</string>
+    <string name="reason_time">Time / Schedule</string>
+    <string name="notif_channel_link">Watch Link</string>
+    <string name="notif_waiting">Waiting for watch...</string>
+    <string name="err_github_api">Cannot reach GitHub API. Check network/proxy.</string>
+    <string name="err_open_browser">Cannot open browser: %1$s</string>
+    <string name="dbg_web_demo_title">🎛 Web Prototype Full Demos (Live Progress Tuner)</string>
+    <string name="dbg_pick_scene">Pick Scene: %1$s</string>
+    <string name="dbg_progress_fmt">Live Progress: %1$d%%</string>
+    <string name="dbg_progress_none">Live Progress: No progress bar (Non-bounded)</string>
+    <string name="dbg_push_web_demo">▶ Push Selected Web Scene</string>
+</resources>

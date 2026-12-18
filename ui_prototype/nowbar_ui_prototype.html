@@ -348,8 +348,27 @@
     width: 100%; margin-top: 4px; padding: 4px 8px;
     display: flex; flex-direction: column; align-items: center; gap: 10px;
   }
-  .detail-bar-track { width: 100%; height: 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
-  .detail-bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+  .detail-bar-track { width: 100%; height: 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); position: relative; }
+  .detail-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.25s ease;
+    position: relative;
+    background: linear-gradient(90deg, var(--bar-accent, #3b82f6) 0%, var(--bar-accent, #3b82f6) 80%, #ffffff 100%);
+  }
+  .detail-bar-fill::after {
+    content: "";
+    position: absolute;
+    right: -3px;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    transform: translateY(-50%);
+    background: #ffffff;
+    box-shadow: 0 0 10px 3px rgba(255, 255, 255, 0.85), 0 0 18px 5px var(--bar-accent, #3b82f6);
+    pointer-events: none;
+  }
 
   /* Grid-locked Linear Nodes (Zero Text-Width Offset) */
   .nodes-grid-wrap { position: relative; width: 100%; padding-top: 2px; }
@@ -729,16 +748,17 @@ const SCENARIOS = {
     sourceRef: 'continuous progressInfo (0..100)', toastHint: '单条平滑连续进度模式：有明确百分比上限，背景氛围光随 68% 弧线位置移动。'
   },
   media: {
-    name: '媒体播放控制', category: '媒体控制', color: '#EC4899', iconText: '音', iconFg: '#FFFFFF', iconKey: 'music',
+    name: '音乐播放岛 (MediaSession)', category: '媒体控制', color: '#38BDF8', iconText: '音', iconFg: '#0B1220', iconKey: 'music',
     appName: '网易云音乐', pkg: 'com.netease.cloudmusic',
-    pillText: '晴天 · 周杰伦', miLeft: '♫ 晴天', miRight: '02:41',
-    expandType: 'rich_stopwatch', expandPrimary: '晴天 · 02:41 / 04:29', expandSecondary: '周杰伦 · 叶惠美',
-    expandGradient: ['rgba(190, 24, 93, 0.82)', 'rgba(32, 16, 28, 0.88)'],
-    detailTitle: '晴天', detailSubtitle: '周杰伦 · 叶惠美 (无损音质)',
-    kind: 'media', progress: 60, heroValue: '02:41',
-    aospStyle: 'MediaStyle (Lockscreen Player)', miTemplate: '小米音乐/媒体胶囊 (频谱+封面)', samPhoneMode: 'Now Bar 原生媒体控制卡',
-    actions: ['⏮ 上一首', '⏸ 暂停', '⏭ 下一首'], secondaryCardTitle: '户外跑步 · 4.28km', secondaryCardSub: '心率 152 bpm',
-    sourceRef: 'com.samsung.android.wearable.media.sessions', toastHint: '媒体模式兼顾专辑色调光晕与播放进度，在手机/手表 Now Bar 均为第一梯队原厂支持场景。'
+    pillText: '♫ Twinkle World', miLeft: '♫ Twinkle', miRight: '03:47',
+    expandType: 'rich_stopwatch', expandPrimary: 'Twinkle World · 03:47 / 04:10', expandSecondary: 'P*Light / 初音ミク · Miku Album',
+    expandGradient: ['rgba(18, 68, 86, 0.86)', 'rgba(14, 24, 34, 0.92)'],
+    detailTitle: 'Twinkle World', detailSubtitle: 'P*Light / 初音ミク · Miku Album · 03:47 / 04:10',
+    kind: 'media', progress: 90, heroValue: '03:47',
+    metrics: [{ k: 'P*Light/初音ミク', v: '作者' }, { k: '04:10', v: '总时长' }],
+    aospStyle: 'MediaSession + Promoted Media', miTemplate: '小米音乐大岛 (封面/作者/高光进度头)', samPhoneMode: 'Now Bar 原生媒体控制卡',
+    actions: ['♥ 收藏', '⏮ 上一首', '▶ 播放', '⏭ 下一首'], secondaryCardTitle: '户外跑步 · 4.28km', secondaryCardSub: '心率 152 bpm',
+    sourceRef: '17u MediaSession + Screenshot 实拍还原', toastHint: '通过 MediaSession 桥接歌名、作者、专辑与封面，进度条头部加入小米同款白色高光点。'
   },
   call: {
     name: '语音通话 / 会议', category: '实时通话', color: '#22C55E', iconText: '话', iconFg: '#FFFFFF', iconKey: 'call',
@@ -837,7 +857,70 @@ const SCENARIOS = {
     metrics: [{ k: '4K HDR', v: '投屏画质' }, { k: '已开启', v: '隐私遮罩' }],
     aospStyle: 'isScreenShareLiveUpdate (API 36/37)', miTemplate: 'BigIsland(投屏/音频共享) + SmallIsland', samPhoneMode: 'Smart View 投屏状态胶囊',
     actions: ['暂停画面', '断开投屏'], secondaryCardTitle: '双岛副卡 · 秒表', secondaryCardSub: '01:24.68',
-    sourceRef: '17u MiuiSystemUI (isScreenShareLiveUpdate)', toastHint: '来自 17u 系统反编译补漏：Android 17 专门为屏幕共享/录制提供高亮 LiveUpdate 芯片与断开控件。'
+    sourceRef: '17u MiuiSystemUI (isScreenShareLiveUpdate)', toastHint: '来自 17u 系统反编译补漏：Android 17 为屏幕共享/录制提供高亮 LiveUpdate 芯片。'
+  },
+  mcdonald: {
+    name: '麦当劳点餐', category: '快餐履约', color: '#FFC72C', iconText: '麦', iconFg: '#DA291C', iconKey: 'mcdonald',
+    appName: '麦当劳', pkg: 'com.mcdonalds.gma.cn',
+    pillText: '备餐中 A082', miLeft: '麦当劳', miRight: 'A082',
+    expandType: 'general', expandPrimary: '取餐码 A082 · 正在为您制作', expandSecondary: '科技园万象餐厅 · 预计 3 分钟可取',
+    expandGradient: ['rgba(180, 122, 12, 0.82)', 'rgba(34, 24, 16, 0.65)'],
+    detailTitle: '请凭码取餐 A082', detailSubtitle: '巨无霸套餐(大薯/零度) · 科技园店',
+    kind: 'nodes', progress: 67, nodes: ['下单', '制作中', '请取餐', '已取餐'], heroValue: 'A082',
+    aospStyle: 'ProgressStyle (Order Pickup)', miTemplate: 'multiProgressInfo + highlightInfo(取餐码)', samPhoneMode: 'Now Bar 外卖点餐卡片',
+    actions: ['亮出取餐码', '导航到店'], secondaryCardTitle: '菜鸟驿站 · 3-2-1048', secondaryCardSub: '包裹已入库待取件',
+    sourceRef: 'HyperOS 餐饮点餐焦点模板', toastHint: '麦当劳高频四节点履约流 + 超大取餐码 A082，适合在点餐排队场景直投表盘。'
+  },
+  cainiao: {
+    name: '菜鸟驿站快递', category: '物流履约', color: '#008CFF', iconText: '菜', iconFg: '#FFFFFF', iconKey: 'cainiao',
+    appName: '菜鸟驿站', pkg: 'com.cainiao.wireless',
+    pillText: '码 3-2-1048', miLeft: '已入站', miRight: '3-2-1048',
+    expandType: 'general', expandPrimary: '取件码 3-2-1048 · 科技园驿站', expandSecondary: '快递已上架 · 21:00 前可取',
+    expandGradient: ['rgba(0, 120, 220, 0.80)', 'rgba(16, 26, 44, 0.65)'],
+    detailTitle: '取件码 3-2-1048', detailSubtitle: '深圳南山科技园菜鸟驿站 · 21:00 营业结束',
+    kind: 'nodes', progress: 100, nodes: ['揽收', '干线', '派件', '已入库'], heroValue: '3-2-1048',
+    aospStyle: 'ProgressStyle + BigTextStyle', miTemplate: 'multiProgressInfo(物流4段) + 取件码高亮', samPhoneMode: '通知中心包裹进度卡',
+    actions: ['身份码', '驿站地图'], secondaryCardTitle: '麦当劳 · A082', secondaryCardSub: '正在备餐中',
+    sourceRef: 'com.cainiao.wireless 17u 实机通知分析', toastHint: '到达最后一个物流节点并突出货架取件码 3-2-1048。'
+  },
+  calendar: {
+    name: '小米日历日程', category: '日程倒数', color: '#2563EB', iconText: '历', iconFg: '#FFFFFF', iconKey: 'calendar',
+    appName: '小米日历', pkg: 'com.xiaomi.calendar',
+    pillText: '15分 · 评审会', miLeft: '产品评审', miRight: '15m',
+    expandType: 'general', expandPrimary: '14:30 产品版本评审会', expandSecondary: '3 号会议室 · 距开始还有 15 分钟',
+    expandGradient: ['rgba(37, 99, 235, 0.82)', 'rgba(16, 24, 48, 0.72)'],
+    detailTitle: '产品版本评审会', detailSubtitle: '14:30 – 15:30 · 深圳研发中心 3 号会议室',
+    kind: 'chrono', progress: 72, heroValue: '15:00',
+    metrics: [{ k: '14:30', v: '开始时间' }, { k: '3号室', v: '会议地点' }],
+    aospStyle: 'CATEGORY_EVENT + CountDown', miTemplate: 'xiaomi.calendar 焦点日程卡', samPhoneMode: 'Now Brief 日程即将开始',
+    actions: ['推迟5分', '进入会议'], secondaryCardTitle: '天气预警 · 阵雨', secondaryCardSub: '25分钟后有雨',
+    sourceRef: 'MiuiSystemUI com.xiaomi.calendar', toastHint: '扫描自 17u MiuiSystemUI：日历会议开始前自动弹出倒计时胶囊与会议室地点。'
+  },
+  weather: {
+    name: '小米天气预警', category: '气象提醒', color: '#0284C7', iconText: '天', iconFg: '#FFFFFF', iconKey: 'weather',
+    appName: '小米天气', pkg: 'com.miui.weather2',
+    pillText: '25分后有雨', miLeft: '强降雨', miRight: '25分',
+    expandType: 'general', expandPrimary: '短时强降水预警 · 约 25 分钟到达', expandSecondary: '未来两小时将持续中到大雨 · 注意带伞',
+    expandGradient: ['rgba(2, 132, 199, 0.82)', 'rgba(12, 26, 44, 0.72)'],
+    detailTitle: '短时强降水预警', detailSubtitle: '南山区 · 预计 25 分钟后开始降雨，持续约 50 分钟',
+    kind: 'transit', heroValue: '25 min',
+    metrics: [{ k: '24°C', v: '体感微凉' }, { k: '90%', v: '降水概率' }],
+    aospStyle: 'BigTextStyle (Weather Alert)', miTemplate: 'com.miui.weather2 气象灾害岛', samPhoneMode: 'Now Brief 降雨出行提示',
+    actions: ['查看雷达', '忽略预警'], secondaryCardTitle: '小米日历 · 14:30', secondaryCardSub: '产品评审会',
+    sourceRef: 'MiuiSystemUI com.miui.weather2', toastHint: '天气突变预警不绘制百分比环，仅通过顶部蔚蓝呼吸光与清晰时间指标提醒带伞。'
+  },
+  qq: {
+    name: 'QQ 消息 / 语音', category: '聊天摘要', color: '#12B7F5', iconText: 'Q', iconFg: '#FFFFFF', iconKey: 'qq',
+    appName: 'QQ', pkg: 'com.tencent.mobileqq',
+    pillText: '技术群 @你 19:00', miLeft: 'QQ技术群', miRight: '@你',
+    expandType: 'general', expandPrimary: '阿杰：@你 晚上 19:00 发版检查 OK 吗？', expandSecondary: '极客技术交流群 · 命中 @ 与时间规则',
+    expandGradient: ['rgba(18, 183, 245, 0.78)', 'rgba(15, 28, 46, 0.68)'],
+    detailTitle: '阿杰 @ 极客技术群', detailSubtitle: '“@你 晚上 19:00 发版检查 OK 吗？”',
+    kind: 'chat', heroValue: '@你 · 19:00',
+    metrics: [{ k: '规则命中', v: '@ + 19:00' }, { k: '技术群', v: '来源会话' }],
+    aospStyle: 'MessagingStyle (Bridged Rule)', miTemplate: 'QQ 规则转岛卡片', samPhoneMode: '手表实时消息卡片',
+    actions: ['快捷回复 OK', '标为已读'], secondaryCardTitle: '微信 · 林敏', secondaryCardSub: '明天下午 14:30',
+    sourceRef: 'ChatIslandRuleEngine (com.tencent.mobileqq)', toastHint: 'QQ 即时通知通过免 Root 规则（命中 @ 与 19:00 时间）自动转换为手表实况岛。'
   }
 };
 
@@ -895,6 +978,16 @@ function getExtractedGlyphSvg(iconKey, fg) {
       return `<svg viewBox="0 0 64 64"><ellipse cx="26" cy="29" rx="13" ry="11" fill="${fg}"/><ellipse cx="40" cy="37" rx="10" ry="8.5" fill="#d1fae5"/><circle cx="22" cy="28" r="1.8" fill="#07C160"/><circle cx="30" cy="28" r="1.8" fill="#07C160"/></svg>`;
     case 'cast':
       return `<svg viewBox="0 0 64 64"><rect x="14" y="16" width="36" height="24" rx="5" fill="none" stroke="${fg}" stroke-width="4.2"/><path d="M16 46a4 4 0 014 4M16 39a11 11 0 0111 11M34 46h16" fill="none" stroke="${fg}" stroke-width="4" stroke-linecap="round"/></svg>`;
+    case 'mcdonald':
+      return `<svg viewBox="0 0 64 64"><path d="M16 48V28c0-9 6-14 9-14s7 6 7 18c0-12 4-18 7-18s9 5 9 14v20" fill="none" stroke="${fg}" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    case 'cainiao':
+      return `<svg viewBox="0 0 64 64"><rect x="16" y="18" width="32" height="28" rx="6" fill="none" stroke="${fg}" stroke-width="4.6"/><path d="M16 28h32M27 18v10M37 18v10" fill="none" stroke="${fg}" stroke-width="4.2"/></svg>`;
+    case 'calendar':
+      return `<svg viewBox="0 0 64 64"><rect x="15" y="18" width="34" height="30" rx="6" fill="none" stroke="${fg}" stroke-width="4.2"/><path d="M23 13v8M41 13v8M15 28h34" fill="none" stroke="${fg}" stroke-width="4.2" stroke-linecap="round"/><text x="32" y="43" text-anchor="middle" font-size="14" font-weight="800" fill="${fg}">18</text></svg>`;
+    case 'weather':
+      return `<svg viewBox="0 0 64 64"><circle cx="25" cy="24" r="8" fill="#FDE047"/><path d="M22 40h22a8 8 0 000-16 10 10 0 00-19-2 7 7 0 00-3 18z" fill="${fg}"/></svg>`;
+    case 'qq':
+      return `<svg viewBox="0 0 64 64"><ellipse cx="32" cy="30" rx="13" ry="15" fill="${fg}"/><path d="M20 27c2 0 24 0 24 0" stroke="#EF4444" stroke-width="4" stroke-linecap="round"/><circle cx="27" cy="23" r="2.2" fill="#0F172A"/><circle cx="37" cy="23" r="2.2" fill="#0F172A"/></svg>`;
     default:
       return `<svg viewBox="0 0 64 64"><path d="M35 13L20 35h11l-3 16 16-22H33z" fill="${fg}"/></svg>`;
   }
@@ -991,7 +1084,7 @@ function buildRadialRingSvg(sc) {
     }
   } else {
     const [tx, ty] = polarToXY(cx, cy, r, activeEndDeg);
-    nodesSvg = `<circle class="svg-dot-ripple" cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="6.5" fill="none" stroke="rgba(255,255,255,0.78)" stroke-width="1.8"/><circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="8.5" fill="#fff" opacity="0.22"/><circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="5.2" fill="${sc.color}" stroke="#fff" stroke-width="1.6"/>`;
+    nodesSvg = `<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="12" fill="#fff" opacity="0.24"/><circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="8" fill="${sc.color}" opacity="0.55"/><circle class="svg-dot-ripple" cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="6.5" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.8"/><circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="5" fill="#fff" stroke="${sc.color}" stroke-width="1.5"/>`;
   }
 
   return `
@@ -1109,7 +1202,7 @@ function buildHeroZoneCard(sc) {
     return `
       <div class="detail-hero-box">
         <div style="font-size:32px;font-weight:800;color:#fff;line-height:1.05;">${sc.heroValue}</div>
-        <div class="detail-bar-track"><div class="detail-bar-fill" style="width:${pct}%;background:${sc.color}"></div></div>
+        <div class="detail-bar-track"><div class="detail-bar-fill" style="width:${pct}%;--bar-accent:${sc.color}"></div></div>
         <div class="nodes-grid-wrap" style="--node-count:${n};--edge-pct:${edgePct};--fill-track-w:${fillTrackW};">
           <div class="nodes-track-bg"></div>
           <div class="nodes-track-fill" style="background:${sc.color}"></div>
@@ -1123,7 +1216,7 @@ function buildHeroZoneCard(sc) {
     return `<div class="detail-hero-plain"><div class="hero-chrono">${sc.heroValue}</div>${buildPseudoWaveHtml(sc.color)}</div>`;
   }
   const barHtml = (typeof sc.progress === 'number' && sc.progress > 0)
-    ? `<div class="detail-bar-track" style="width:76%;"><div class="detail-bar-fill" style="width:${sc.progress}%;background:${sc.color}"></div></div>`
+    ? `<div class="detail-bar-track" style="width:76%;"><div class="detail-bar-fill" style="width:${sc.progress}%;--bar-accent:${sc.color}"></div></div>`
     : '';
   return `
     <div class="detail-hero-plain">
@@ -1254,7 +1347,7 @@ function buildEcosystemHTML(sc) {
         return `<div class="node-item"><div class="node-dot ${done?'done':''} ${cur?'current':''}" style="${cur?`background:${sc.color};border-color:rgba(255,255,255,0.85);`:done?`background:${sc.color};border-color:${sc.color};`:''}width:12px;height:12px;"></div><div class="node-label ${cur?'active':''}" style="font-size:10px;">${lbl}</div></div>`;
       }).join('')}</div>
     </div>
-  ` : (showBar ? `<div class="detail-bar-track" style="height:8px;"><div class="detail-bar-fill" style="width:${pct}%;background:${sc.color}"></div></div>` : (sc.kind === 'wave' ? buildPseudoWaveHtml(sc.color) : ''));
+  ` : (showBar ? `<div class="detail-bar-track" style="height:8px;"><div class="detail-bar-fill" style="width:${pct}%;--bar-accent:${sc.color}"></div></div>` : (sc.kind === 'wave' ? buildPseudoWaveHtml(sc.color) : ''));
 
   const actionsBtns = (sc.actions || ['查看', '关闭']).slice(0, 3).map(a => `<button class="mi-btn">${a}</button>`).join('');
 
@@ -1331,7 +1424,7 @@ function buildEcosystemHTML(sc) {
           </div>
           <div class="card-main-h">${sc.detailTitle}</div>
           <div class="card-sub-p">${sc.detailSubtitle}</div>
-          ${showBar ? `<div class="detail-bar-track" style="height:8px;"><div class="detail-bar-fill" style="width:${pct}%;background:${sc.color}"></div></div>` : ''}
+          ${showBar ? `<div class="detail-bar-track" style="height:8px;"><div class="detail-bar-fill" style="width:${pct}%;--bar-accent:${sc.color}"></div></div>` : ''}
           <div class="mi-action-row">${actionsBtns}</div>
         </div>
         <div class="eco-notes">特点：锁屏位于底部双快捷键正中（单手拇指热区），支持上下滑切换堆叠卡片。</div>
@@ -1389,7 +1482,7 @@ function renderScenarioBar() {
   const bar = document.getElementById('scenarioBar');
   const sc = SCENARIOS[currentScenarioKey];
   const hasProgress = typeof sc.progress === 'number';
-  bar.innerHTML = '<span class="scenario-label">全模式场景 (14)：</span>';
+  bar.innerHTML = '<span class="scenario-label">全模式场景 (20)：</span>';
   Object.entries(SCENARIOS).forEach(([key, item]) => {
     const btn = document.createElement('button');
     btn.className = 'scene-chip' + (key === currentScenarioKey ? ' active' : '');

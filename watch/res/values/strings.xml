@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SI2NowBar</string>
+    <string name="btn_reconnect">🔄 Reconnect Phone</string>
+    <string name="toast_reconnecting">Reconnecting to phone…</string>
+    <string name="status_fmt">BT: %1$s\nLatest: %2$s</string>
+
+    <string name="sec_detail_style">Detail Layout Style</string>
+    <string name="style_circular">◎ Radial Ring</string>
+    <string name="style_card">▭ Classic Card</string>
+    <string name="toast_style_circular">Set to Radial Watch UI</string>
+    <string name="toast_style_card">Set to Classic Card UI</string>
+
+    <string name="debug_collapsed">🛠 Debug &amp; QA (Logs / Demo ▾)</string>
+    <string name="debug_expanded">🛠 Debug &amp; QA (Collapse ▲)</string>
+    <string name="btn_export_log">📄 Export Watch Log</string>
+    <string name="btn_view_log">👁 View Recent Log</string>
+    <string name="dlg_log_title">Watch Log (Last 35 Lines)</string>
+    <string name="toast_log_saved">Exported: %1$s</string>
+    <string name="toast_no_log">No log file yet</string>
+
+    <string name="sec_demos">Demo &amp; Native QA Presets</string>
+    <string name="demo_multinode">Compare: Multi-Node Card</string>
+    <string name="demo_stack3">Multi-Island Stack (3x)</string>
+    <string name="demo_text">Native: TextPart</string>
+    <string name="demo_stopwatch">Native: StopwatchPart</string>
+    <string name="demo_timer">Native: TimerPart (5m)</string>
+    <string name="demo_prog">Native: setProgress (65%)</string>
+    <string name="demo_indet">Native: Indeterminate</string>
+    <string name="demo_bigtext">Native: BigTextStyle</string>
+    <string name="demo_nav">Native: NAVIGATION</string>
+    <string name="demo_transport">Native: TRANSPORT</string>
+    <string name="demo_call">Native: CALL</string>
+    <string name="demo_alarm">Native: ALARM</string>
+    <string name="demo_clear">🧹 Clear All Now Bars</string>
+    <string name="toast_cleared">All Now Bars cleared</string>
+    <string name="toast_activated_fmt">Activated: %1$s</string>
+
+    <string name="btn_check_update">⬆ Check GitHub Updates</string>
+    <string name="btn_about_fmt">ℹ About · v%1$s</string>
+    <string name="toast_checking_update">Checking updates…</string>
+    <string name="dlg_update_fail">Update Check Failed</string>
+    <string name="dlg_update_new_fmt">New Version v%1$s</string>
+    <string name="dlg_update_latest_fmt">Up to Date v%1$s</string>
+    <string name="dlg_update_msg_fmt">Current: v%1$s\nLatest: v%2$s%3$s</string>
+
+    <string name="dlg_about_title">About SI2NowBar</string>
+    <string name="dlg_about_msg_fmt">Version: v%1$s\nTarget: Galaxy Watch8 (One UI 8 Watch)\n\nEnable &quot;Capsule &amp; Text&quot; in Watch Settings → Now Bar for full live card previews.\n\n%2$s</string>
+    <string name="btn_ok">OK</string>
+    <string name="btn_close">Close</string>
+
+    <string name="detail_default_title">Live Island</string>
+    <string name="detail_close_island">Dismiss</string>
+    <string name="notif_channel_live">Super Island Live</string>
+    <string name="notif_action_close">Close</string>
+    <string name="notif_badge_indet">Active</string>
+    <string name="log_empty">(No watch log yet)</string>
+    <string name="log_blank">(Log file empty)</string>
+    <string name="log_read_err">Log read error: %1$s</string>
+    <string name="err_watch_offline_update">Watch offline or GitHub unreachable. Check on phone.</string>
+    <string name="dbg_web_demo_title">🎛 Web Full Demos (Progress Slider)</string>
+    <string name="dbg_pick_scene">Scene: %1$s</string>
+    <string name="dbg_progress_fmt">Progress: %1$d%%</string>
+    <string name="dbg_progress_none">Progress: Unbounded</string>
+    <string name="dbg_push_web_demo">▶ Activate Selected Scene</string>
+</resources>

@@ -48,7 +48,7 @@ public class RfcommServerService extends Service {
         FileLogger.init(this);
         instance = this;
         createChannel();
-        startForeground(1001, buildNotification("Waiting for watch..."));
+        startForeground(1001, buildNotification(getString(R.string.notif_waiting)));
         running = true;
         acceptThread = new Thread(this::serverLoop, "si2nb-rfcomm-server");
         acceptThread.start();
@@ -76,7 +76,7 @@ public class RfcommServerService extends Service {
     }
 
     private void createChannel() {
-        NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "Watch Link", NotificationManager.IMPORTANCE_LOW);
+        NotificationChannel ch = new NotificationChannel(CHANNEL_ID, getString(R.string.notif_channel_link), NotificationManager.IMPORTANCE_LOW);
         NotificationManager nm = getSystemService(NotificationManager.class);
         if (nm != null) nm.createNotificationChannel(ch);
     }

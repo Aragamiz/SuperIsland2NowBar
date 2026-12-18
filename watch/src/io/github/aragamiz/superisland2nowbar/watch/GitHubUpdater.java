@@ -52,15 +52,16 @@ public final class GitHubUpdater {
     }
 
     public static void checkAsync(Context ctx, Callback cb) {
-        final String cur = getCurrentVersion(ctx);
+        final Context appCtx = ctx.getApplicationContext();
+        final String cur = getCurrentVersion(appCtx);
         final Handler main = new Handler(Looper.getMainLooper());
         new Thread(() -> {
-            CheckResult res = checkBlocking(cur);
+            CheckResult res = checkBlocking(appCtx, cur);
             main.post(() -> cb.onComplete(res));
         }, "si2nb-watch-updater").start();
     }
 
-    private static CheckResult checkBlocking(String currentVer) {
+    private static CheckResult checkBlocking(Context ctx, String currentVer) {
         try {
             String raw = httpGet(API_LATEST);
             if (raw != null) {
@@ -76,11 +77,11 @@ public final class GitHubUpdater {
                 JSONArray arr = new JSONArray(tagsRaw);
                 if (arr.length() > 0) {
                     String tag = cleanVer(arr.getJSONObject(0).optString("name", ""));
-                    return new CheckResult(true, isNewer(tag, currentVer), currentVer, tag, "已从 GitHub Tag 获取最新版本。", null);
+                    return new CheckResult(true, isNewer(tag, currentVer), currentVer, tag, "", null);
                 }
-                return new CheckResult(true, false, currentVer, currentVer, "暂无 Release，当前版本 v" + currentVer, null);
+                return new CheckResult(true, false, currentVer, currentVer, "", null);
             }
-            return new CheckResult(false, false, currentVer, currentVer, "", "手表无公网或 GitHub 不可达，请在手机端检查更新");
+            return new CheckResult(false, false, currentVer, currentVer, "", ctx.getString(R.string.err_watch_offline_update));
         } catch (Exception e) {
             return new CheckResult(false, false, currentVer, currentVer, "", e.getMessage());
         }

@@ -68,7 +68,7 @@ public final class FileLogger {
     public static synchronized String readRecentLines(Context ctx, int maxLines) {
         init(ctx);
         File f = logFile;
-        if (f == null || !f.exists()) return "(暂无手表端日志)";
+        if (f == null || !f.exists()) return ctx.getString(R.string.log_empty);
         ArrayDeque<String> lines = new ArrayDeque<>();
         try (BufferedReader br = new BufferedReader(new FileReader(f))) {
             String line;
@@ -77,9 +77,9 @@ public final class FileLogger {
                 if (lines.size() > maxLines) lines.removeFirst();
             }
         } catch (Exception e) {
-            return "读取日志失败: " + e.getMessage();
+            return ctx.getString(R.string.log_read_err, e.getMessage());
         }
-        if (lines.isEmpty()) return "(日志文件为空)";
+        if (lines.isEmpty()) return ctx.getString(R.string.log_blank);
         StringBuilder sb = new StringBuilder();
         for (String l : lines) sb.append(l).append('\n');
         return sb.toString();

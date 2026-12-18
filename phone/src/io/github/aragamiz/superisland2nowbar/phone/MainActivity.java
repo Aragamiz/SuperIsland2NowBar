@@ -20,6 +20,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -56,6 +57,13 @@ public class MainActivity extends Activity {
     private LinearLayout debugBody;
     private Switch pushWatchSwitch;
     private boolean debugExpanded = false;
+
+    private int selectedWebSceneIdx = 0;
+    private int webDemoProgress = 75;
+    private Button webPickBtn;
+    private TextView webProgLabel;
+    private SeekBar webProgSeek;
+    private long lastSeekPushMs = 0L;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -99,7 +107,7 @@ public class MainActivity extends Activity {
         titleRow.setGravity(Gravity.CENTER_VERTICAL);
 
         TextView title = new TextView(this);
-        title.setText("SuperIsland2NowBar");
+        title.setText(R.string.app_name);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         title.setTextColor(Color.WHITE);
@@ -120,7 +128,7 @@ public class MainActivity extends Activity {
         left.addView(titleRow);
 
         TextView sub = new TextView(this);
-        sub.setText("非 Root 超级岛 / 即时聊天规则 → Galaxy Watch8 Now Bar");
+        sub.setText(R.string.subtitle_hero);
         sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         sub.setTextColor(C_SUB);
         sub.setPadding(0, dp(3), 0, 0);
@@ -164,18 +172,18 @@ public class MainActivity extends Activity {
 
         LinearLayout btns = new LinearLayout(this);
         btns.setOrientation(LinearLayout.HORIZONTAL);
-        btns.addView(makeActionBtn("🔄 立即同步手表", true, () -> {
+        btns.addView(makeActionBtn(getString(R.string.btn_sync_now), true, () -> {
             SuperIslandListenerService.syncAllToWatch();
-            toast("已触发同步到手表");
+            toast(getString(R.string.toast_sync_triggered));
         }), rowWeightLp(0, dp(6)));
 
-        btns.addView(makeActionBtn("📡 蓝牙 Ping", false, () -> {
+        btns.addView(makeActionBtn(getString(R.string.btn_bt_ping), false, () -> {
             try {
                 JSONObject obj = new JSONObject();
                 obj.put("type", "ping");
                 obj.put("ts", System.currentTimeMillis());
                 RfcommServerService.sendJson(obj);
-                toast("已发送 Ping");
+                toast(getString(R.string.toast_ping_sent));
             } catch (Exception ignored) {}
         }), rowWeightLp(dp(6), 0));
 
@@ -185,19 +193,27 @@ public class MainActivity extends Activity {
 
     private void buildGeneralAndLogoCard(LinearLayout root) {
         LinearLayout card = makeCard();
-        card.addView(sectionHeader("基础转发与图标外观"));
+        card.addView(sectionHeader(getString(R.string.sec_general_logo)));
 
-        Switch autoSwitch = makeSwitchRow(card, "自动转发原厂超级岛 & Live Updates",
-                "涵盖外卖、打车、导航、计时器、录音、Android 16/17 实况通知",
+        makeSwitchRow(card, getString(R.string.sw_auto_forward),
+                getString(R.string.sw_auto_forward_desc),
                 SuperIslandListenerService.isAutoForwardEnabled(this), (btn, checked) -> {
                     SuperIslandListenerService.setAutoForwardEnabled(this, checked);
-                    toast(checked ? "已开启自动转发" : "已暂停自动转发");
+                    toast(getString(checked ? R.string.toast_auto_on : R.string.toast_auto_off));
                     refresh();
                 });
-        autoSwitch.setEnabled(true);
+
+        makeSwitchRow(card, getString(R.string.sw_media_island),
+                getString(R.string.sw_media_island_desc),
+                ChatIslandRuleEngine.isMediaEnabled(this), (btn, checked) -> {
+                    ChatIslandRuleEngine.setMediaEnabled(this, checked);
+                    MediaIslandBridge.refreshNow(true);
+                    toast(getString(checked ? R.string.toast_media_on : R.string.toast_media_off));
+                    refresh();
+                });
 
         TextView logoLbl = new TextView(this);
-        logoLbl.setText("手表端 App Logo 渲染方式");
+        logoLbl.setText(R.string.lbl_logo_mode);
         logoLbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         logoLbl.setTextColor(0xFFE2E8F0);
         logoLbl.setPadding(0, dp(10), 0, dp(6));
@@ -208,15 +224,15 @@ public class MainActivity extends Activity {
         seg.setPadding(dp(3), dp(3), dp(3), dp(3));
         seg.setBackground(roundBg(0xFF0B101B, C_CARD_BORDER, dp(99)));
 
-        logoExtBtn = makeSegBtn("🖼 提取本地图标", () -> {
+        logoExtBtn = makeSegBtn(getString(R.string.btn_logo_extracted), () -> {
             ChatIslandRuleEngine.setLogoMode(this, "extracted");
-            toast("Logo 已切换为：提取本地图标");
+            toast(getString(R.string.toast_logo_extracted));
             SuperIslandListenerService.syncAllToWatch();
             refresh();
         });
-        logoMonoBtn = makeSegBtn("🅰 强调色 + 首字", () -> {
+        logoMonoBtn = makeSegBtn(getString(R.string.btn_logo_monogram), () -> {
             ChatIslandRuleEngine.setLogoMode(this, "monogram");
-            toast("Logo 已切换为：强调色 + 首字");
+            toast(getString(R.string.toast_logo_monogram));
             SuperIslandListenerService.syncAllToWatch();
             refresh();
         });
@@ -229,7 +245,7 @@ public class MainActivity extends Activity {
 
     private void buildChatRuleCard(LinearLayout root) {
         LinearLayout card = makeCard();
-        card.addView(sectionHeader("即时聊天通知 → 手表实况岛 (免 Root)"));
+        card.addView(sectionHeader(getString(R.string.sec_chat_rule)));
 
         chatSummaryView = new TextView(this);
         chatSummaryView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
@@ -237,15 +253,15 @@ public class MainActivity extends Activity {
         chatSummaryView.setPadding(0, 0, 0, dp(6));
         card.addView(chatSummaryView);
 
-        makeSwitchRow(card, "启用聊天软件通知转手表岛",
-                "非 Root 环境下截取指定 IM 通知并转为手表 Now Bar",
+        makeSwitchRow(card, getString(R.string.sw_chat_enable),
+                getString(R.string.sw_chat_enable_desc),
                 ChatIslandRuleEngine.isChatEnabled(this), (btn, checked) -> {
                     ChatIslandRuleEngine.setChatEnabled(this, checked);
                     refresh();
                 });
 
         TextView modeLbl = new TextView(this);
-        modeLbl.setText("转换过滤模式（白名单与排除黑名单双策略共存）");
+        modeLbl.setText(R.string.lbl_chat_mode);
         modeLbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
         modeLbl.setTextColor(0xFFE2E8F0);
         modeLbl.setPadding(0, dp(10), 0, dp(6));
@@ -255,11 +271,11 @@ public class MainActivity extends Activity {
         seg.setOrientation(LinearLayout.HORIZONTAL);
         seg.setPadding(dp(3), dp(3), dp(3), dp(3));
         seg.setBackground(roundBg(0xFF0B101B, C_CARD_BORDER, dp(99)));
-        chatModeKeywordBtn = makeSegBtn("关键词 / 时间规则", () -> {
+        chatModeKeywordBtn = makeSegBtn(getString(R.string.btn_chat_kw), () -> {
             ChatIslandRuleEngine.setChatMode(this, ChatIslandRuleEngine.MODE_KEYWORD);
             refresh();
         });
-        chatModeAllBtn = makeSegBtn("全部消息转换", () -> {
+        chatModeAllBtn = makeSegBtn(getString(R.string.btn_chat_all), () -> {
             ChatIslandRuleEngine.setChatMode(this, ChatIslandRuleEngine.MODE_ALL);
             refresh();
         });
@@ -267,8 +283,8 @@ public class MainActivity extends Activity {
         seg.addView(chatModeAllBtn, rowWeightLp(dp(2), 0));
         card.addView(seg);
 
-        chatTimeSwitch = makeSwitchRow(card, "🌐 全球化带时间消息自动转",
-                "匹配 14:30 / 3pm / 8点半 / 今天 / 明天 / tomorrow / 明日 / 내일 等",
+        chatTimeSwitch = makeSwitchRow(card, getString(R.string.sw_chat_time),
+                getString(R.string.sw_chat_time_desc),
                 ChatIslandRuleEngine.isMatchTimeEnabled(this), (btn, checked) -> {
                     ChatIslandRuleEngine.setMatchTimeEnabled(this, checked);
                     refresh();
@@ -277,15 +293,15 @@ public class MainActivity extends Activity {
         LinearLayout row1 = new LinearLayout(this);
         row1.setOrientation(LinearLayout.HORIZONTAL);
         row1.setPadding(0, dp(10), 0, 0);
-        row1.addView(makeActionBtn("✏️ 命中关键词", false, this::showKeywordConfigDialog), rowWeightLp(0, dp(6)));
-        row1.addView(makeActionBtn("🚫 排除词(不转)", false, this::showExcludeConfigDialog), rowWeightLp(dp(6), 0));
+        row1.addView(makeActionBtn(getString(R.string.btn_kw_allow), false, this::showKeywordConfigDialog), rowWeightLp(0, dp(6)));
+        row1.addView(makeActionBtn(getString(R.string.btn_kw_block), false, this::showExcludeConfigDialog), rowWeightLp(dp(6), 0));
         card.addView(row1);
 
         LinearLayout row2 = new LinearLayout(this);
         row2.setOrientation(LinearLayout.HORIZONTAL);
         row2.setPadding(0, dp(8), 0, 0);
-        row2.addView(makeActionBtn("📱 目标聊天软件", false, this::showTargetAppsDialog), rowWeightLp(0, dp(6)));
-        row2.addView(makeActionBtn("⏳ 自动消隐时长", false, this::showExpireDialog), rowWeightLp(dp(6), 0));
+        row2.addView(makeActionBtn(getString(R.string.btn_target_apps), false, this::showTargetAppsDialog), rowWeightLp(0, dp(6)));
+        row2.addView(makeActionBtn(getString(R.string.btn_auto_expire), false, this::showExpireDialog), rowWeightLp(dp(6), 0));
         card.addView(row2);
 
         root.addView(card);
@@ -308,83 +324,176 @@ public class MainActivity extends Activity {
         debugBody.setOrientation(LinearLayout.VERTICAL);
         debugBody.setPadding(0, dp(10), 0, 0);
 
-        pushWatchSwitch = makeSwitchRow(debugBody, "Demo 模拟同时推送到手表",
-                "关闭则仅在手机端触发系统实时通知", true, null);
+        pushWatchSwitch = makeSwitchRow(debugBody, getString(R.string.sw_demo_push),
+                getString(R.string.sw_demo_push_desc), true, null);
 
-        addDebugDemoBtn(debugBody, "🍔 美团外卖 · 20s 模拟", () -> startSim("meituan"));
-        addDebugDemoBtn(debugBody, "🚕 滴滴出行 · 20s 模拟", () -> startSim("didi"));
-        addDebugDemoBtn(debugBody, "🧭 高德导航 · 20s 模拟", () -> startSim("amap"));
-        addDebugDemoBtn(debugBody, "📦 京东快递 · 20s 模拟", () -> startSim("jd"));
-        addDebugDemoBtn(debugBody, "📮 淘宝/菜鸟 · 20s 模拟", () -> startSim("taobao"));
-        addDebugDemoBtn(debugBody, "⏱ 时钟倒计时 · 20s 原生跳秒", () -> startSim("countdown"));
-        addDebugDemoBtn(debugBody, "💬 测试聊天规则匹配（弹窗输入一句话）", this::showChatRuleTesterDialog);
+        // Full 20-Scenario Web Prototype Demo Picker + Live SeekBar Progress Tuner
+        LinearLayout webBox = new LinearLayout(this);
+        webBox.setOrientation(LinearLayout.VERTICAL);
+        webBox.setPadding(dp(12), dp(10), dp(12), dp(10));
+        webBox.setBackground(roundBg(0xFF0E1522, 0xFF283854, dp(14)));
+        LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        wlp.bottomMargin = dp(8);
+        webBox.setLayoutParams(wlp);
 
-        addDebugDemoBtn(debugBody, "⏹ 停止模拟并清除测试岛", () -> {
+        TextView webHdr = new TextView(this);
+        webHdr.setText(R.string.dbg_web_demo_title);
+        webHdr.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+        webHdr.setTypeface(Typeface.DEFAULT_BOLD);
+        webHdr.setTextColor(0xFF93C5FD);
+        webHdr.setPadding(0, 0, 0, dp(6));
+        webBox.addView(webHdr);
+
+        webPickBtn = makeActionBtn("", false, this::showWebScenePicker);
+        webBox.addView(webPickBtn);
+
+        webProgLabel = new TextView(this);
+        webProgLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        webProgLabel.setTextColor(0xFFCBD5E1);
+        webProgLabel.setPadding(0, dp(8), 0, dp(2));
+        webBox.addView(webProgLabel);
+
+        webProgSeek = new SeekBar(this);
+        webProgSeek.setMax(100);
+        webProgSeek.setProgress(webDemoProgress);
+        webProgSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar sb, int progress, boolean fromUser) {
+                webDemoProgress = progress;
+                updateWebDemoLabels();
+                long now = System.currentTimeMillis();
+                if (fromUser && (now - lastSeekPushMs) >= 180L) {
+                    lastSeekPushMs = now;
+                    WebSceneDemos.pushScene(MainActivity.this, selectedWebSceneIdx, webDemoProgress, pushWatchSwitch.isChecked());
+                }
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar sb) {}
+
+            @Override
+            public void onStopTrackingTouch(SeekBar sb) {
+                WebSceneDemos.pushScene(MainActivity.this, selectedWebSceneIdx, webDemoProgress, pushWatchSwitch.isChecked());
+            }
+        });
+        webBox.addView(webProgSeek);
+
+        Button pushWebBtn = makeActionBtn(getString(R.string.dbg_push_web_demo), true, () ->
+                WebSceneDemos.pushScene(this, selectedWebSceneIdx, webDemoProgress, pushWatchSwitch.isChecked()));
+        LinearLayout.LayoutParams pwlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        pwlp.topMargin = dp(6);
+        webBox.addView(pushWebBtn, pwlp);
+        debugBody.addView(webBox);
+
+        addDebugDemoBtn(debugBody, getString(R.string.demo_meituan), () -> startSim("meituan"));
+        addDebugDemoBtn(debugBody, getString(R.string.demo_didi), () -> startSim("didi"));
+        addDebugDemoBtn(debugBody, getString(R.string.demo_amap), () -> startSim("amap"));
+        addDebugDemoBtn(debugBody, getString(R.string.demo_jd), () -> startSim("jd"));
+        addDebugDemoBtn(debugBody, getString(R.string.demo_taobao), () -> startSim("taobao"));
+        addDebugDemoBtn(debugBody, getString(R.string.demo_countdown), () -> startSim("countdown"));
+        addDebugDemoBtn(debugBody, getString(R.string.demo_chat_test), this::showChatRuleTesterDialog);
+
+        addDebugDemoBtn(debugBody, getString(R.string.demo_stop_all), () -> {
             PhoneIslandDemo.stopAllAndClear(this, true);
-            toast("已停止模拟并清除双端测试岛");
+            toast(getString(R.string.toast_stopped_clear));
         });
 
-        addDebugDemoBtn(debugBody, "📄 导出手机日志到 Download", () -> {
+        addDebugDemoBtn(debugBody, getString(R.string.demo_export_log), () -> {
             String path = FileLogger.exportToDownload(this);
-            toast(path != null ? ("日志已保存: " + path) : "暂无日志");
+            toast(path != null ? getString(R.string.toast_log_saved, path) : getString(R.string.toast_no_log));
         });
 
         card.addView(debugBody);
         root.addView(card);
         updateDebugVisibility();
+        updateWebDemoLabels();
+    }
+
+    private void showWebScenePicker() {
+        CharSequence[] items = new CharSequence[WebSceneDemos.SCENES.length];
+        for (int i = 0; i < WebSceneDemos.SCENES.length; i++) {
+            WebSceneDemos.Scene s = WebSceneDemos.SCENES[i];
+            items[i] = (i + 1) + ". " + s.label;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.dbg_web_demo_title)
+                .setSingleChoiceItems(items, selectedWebSceneIdx, (d, which) -> {
+                    selectedWebSceneIdx = which;
+                    WebSceneDemos.Scene s = WebSceneDemos.SCENES[which];
+                    webDemoProgress = s.defaultProgress >= 0 ? s.defaultProgress : 50;
+                    webProgSeek.setProgress(webDemoProgress);
+                    updateWebDemoLabels();
+                    WebSceneDemos.pushScene(this, selectedWebSceneIdx, webDemoProgress, pushWatchSwitch.isChecked());
+                    d.dismiss();
+                })
+                .setNegativeButton(R.string.btn_cancel, null)
+                .show();
+    }
+
+    private void updateWebDemoLabels() {
+        WebSceneDemos.Scene s = WebSceneDemos.SCENES[selectedWebSceneIdx];
+        webPickBtn.setText(getString(R.string.dbg_pick_scene, s.label));
+        boolean bounded = s.defaultProgress >= 0;
+        webProgSeek.setEnabled(bounded);
+        webProgLabel.setText(bounded
+                ? getString(R.string.dbg_progress_fmt, webDemoProgress)
+                : getString(R.string.dbg_progress_none));
     }
 
     private void buildUpdateAndAboutCard(LinearLayout root) {
         LinearLayout card = makeCard();
-        card.addView(sectionHeader("更新检测与关于"));
+        card.addView(sectionHeader(getString(R.string.sec_update_about)));
 
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        row.addView(makeActionBtn("⬆ 检查 GitHub 更新", true, this::runUpdateCheck), rowWeightLp(0, dp(6)));
-        row.addView(makeActionBtn("ℹ 关于 · v" + GitHubUpdater.getCurrentVersion(this), false, this::showAboutDialog), rowWeightLp(dp(6), 0));
+        row.addView(makeActionBtn(getString(R.string.btn_check_update), true, this::runUpdateCheck), rowWeightLp(0, dp(6)));
+        row.addView(makeActionBtn(getString(R.string.btn_about_fmt, GitHubUpdater.getCurrentVersion(this)),
+                false, this::showAboutDialog), rowWeightLp(dp(6), 0));
         card.addView(row);
 
         root.addView(card);
     }
 
     private void updateDebugVisibility() {
-        debugHeaderToggle.setText(debugExpanded ? "🛠 调试与 Demo 测试（点击收起 ▲）" : "🛠 调试与 Demo 测试（日志导出 / 模拟测试 ▾）");
+        debugHeaderToggle.setText(debugExpanded ? R.string.debug_expanded : R.string.debug_collapsed);
         debugBody.setVisibility(debugExpanded ? View.VISIBLE : View.GONE);
     }
 
     private void showKeywordConfigDialog() {
         EditText input = makeDialogEditText(ChatIslandRuleEngine.getIncludeKeywordsRaw(this),
-                "例如: @, ok, 紧急, meeting");
+                getString(R.string.dlg_allow_hint));
         new AlertDialog.Builder(this)
-                .setTitle("命中转换关键词（白名单）")
-                .setMessage("用逗号或换行分隔（不区分大小写）。\n说明：当排除黑名单未命中，且消息包含任意命中词或全球化时间词时将转为手表岛。\n默认：@, ok + 带时间消息")
+                .setTitle(R.string.dlg_allow_title)
+                .setMessage(R.string.dlg_allow_msg)
                 .setView(wrapDialogPadding(input))
-                .setPositiveButton("保存", (d, w) -> {
+                .setPositiveButton(R.string.btn_save, (d, w) -> {
                     ChatIslandRuleEngine.setIncludeKeywordsRaw(this, input.getText().toString());
                     refresh();
                 })
-                .setNeutralButton("恢复默认", (d, w) -> {
+                .setNeutralButton(R.string.btn_reset_default, (d, w) -> {
                     ChatIslandRuleEngine.setIncludeKeywordsRaw(this, ChatIslandRuleEngine.DEFAULT_INCLUDE_KEYWORDS);
                     ChatIslandRuleEngine.setMatchTimeEnabled(this, true);
                     refresh();
-                    toast("已恢复默认：@, ok + 时间识别");
+                    toast(getString(R.string.toast_reset_default));
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(R.string.btn_cancel, null)
                 .show();
     }
 
     private void showExcludeConfigDialog() {
         EditText input = makeDialogEditText(ChatIslandRuleEngine.getExcludeKeywordsRaw(this),
-                "例如: 广告, 退订, 红包, [语音]");
+                getString(R.string.dlg_block_hint));
         new AlertDialog.Builder(this)
-                .setTitle("排除关键词（黑名单 · 优先拦截）")
-                .setMessage("与白名单/时间规则共存：无论处于“规则过滤”还是“全部消息转换”模式，只要消息命中任意排除词均不会转换上岛。")
+                .setTitle(R.string.dlg_block_title)
+                .setMessage(R.string.dlg_block_msg)
                 .setView(wrapDialogPadding(input))
-                .setPositiveButton("保存", (d, w) -> {
+                .setPositiveButton(R.string.btn_save, (d, w) -> {
                     ChatIslandRuleEngine.setExcludeKeywordsRaw(this, input.getText().toString());
                     refresh();
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(R.string.btn_cancel, null)
                 .show();
     }
 
@@ -395,13 +504,12 @@ public class MainActivity extends Activity {
         PackageManager pm = getPackageManager();
         for (ChatIslandRuleEngine.AppPreset p : ChatIslandRuleEngine.BUILTIN_PRESETS) {
             boolean installed = isInstalled(pm, p.pkg);
-            labels.add(p.label + (installed ? "（已安装）" : "") + "\n" + p.pkg);
+            labels.add(p.label + (installed ? getString(R.string.tag_installed) : "") + "\n" + p.pkg);
             pkgs.add(p.pkg);
         }
-        // Include any extra custom packages already saved
         for (String saved : selected) {
             if (!pkgs.contains(saved)) {
-                labels.add("自定义应用\n" + saved);
+                labels.add(getString(R.string.tag_custom_app) + "\n" + saved);
                 pkgs.add(saved);
             }
         }
@@ -409,9 +517,9 @@ public class MainActivity extends Activity {
         for (int i = 0; i < pkgs.size(); i++) checked[i] = selected.contains(pkgs.get(i));
 
         new AlertDialog.Builder(this)
-                .setTitle("选择要转换的即时通讯应用")
+                .setTitle(R.string.dlg_apps_title)
                 .setMultiChoiceItems(labels.toArray(new CharSequence[0]), checked, (d, idx, isChecked) -> checked[idx] = isChecked)
-                .setPositiveButton("保存", (d, w) -> {
+                .setPositiveButton(R.string.btn_save, (d, w) -> {
                     Set<String> next = new LinkedHashSet<>();
                     for (int i = 0; i < pkgs.size(); i++) {
                         if (checked[i]) next.add(pkgs.get(i));
@@ -419,8 +527,8 @@ public class MainActivity extends Activity {
                     ChatIslandRuleEngine.setTargetPackages(this, next);
                     refresh();
                 })
-                .setNeutralButton("从已安装应用添加", (d, w) -> showInstalledAppPicker(selected))
-                .setNegativeButton("取消", null)
+                .setNeutralButton(R.string.btn_add_installed, (d, w) -> showInstalledAppPicker(selected))
+                .setNegativeButton(R.string.btn_cancel, null)
                 .show();
     }
 
@@ -439,97 +547,103 @@ public class MainActivity extends Activity {
             pkgs.add(ai.packageName);
         }
         if (pkgs.isEmpty()) {
-            toast("未扫描到第三方应用");
+            toast(getString(R.string.toast_no_apps));
             return;
         }
         new AlertDialog.Builder(this)
-                .setTitle("添加已安装应用到聊天监控")
+                .setTitle(R.string.dlg_pick_app)
                 .setItems(names.toArray(new CharSequence[0]), (d, which) -> {
                     currentSelected.add(pkgs.get(which));
                     ChatIslandRuleEngine.setTargetPackages(this, currentSelected);
                     refresh();
-                    toast("已添加: " + pkgs.get(which));
+                    toast(getString(R.string.toast_added_app, pkgs.get(which)));
                 })
                 .show();
     }
 
     private void showExpireDialog() {
-        String[] labels = {"60 秒后自动收起", "3 分钟后自动收起（默认）", "10 分钟后自动收起", "一直保持直到手机端清除"};
+        String[] labels = {
+                getString(R.string.expire_60),
+                getString(R.string.expire_180),
+                getString(R.string.expire_600),
+                getString(R.string.expire_0)
+        };
         int[] values = {60, 180, 600, 0};
         int cur = ChatIslandRuleEngine.getAutoExpireSec(this);
         int curIdx = 1;
         for (int i = 0; i < values.length; i++) if (values[i] == cur) curIdx = i;
         new AlertDialog.Builder(this)
-                .setTitle("聊天转岛自动消隐时长")
+                .setTitle(R.string.dlg_expire_title)
                 .setSingleChoiceItems(labels, curIdx, (d, which) -> {
                     ChatIslandRuleEngine.setAutoExpireSec(this, values[which]);
                     refresh();
                     d.dismiss();
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(R.string.btn_cancel, null)
                 .show();
     }
 
     private void showChatRuleTesterDialog() {
-        EditText input = makeDialogEditText("明天下午 14:30 产品群对齐，看到回 ok", "输入模拟消息正文");
+        EditText input = makeDialogEditText(getString(R.string.dlg_chat_test_sample), "");
         new AlertDialog.Builder(this)
-                .setTitle("聊天规则即时测试")
-                .setMessage("测试当前启用的白名单 / 全球化时间 / 黑名单拦截效果，可选直接发往手表预览。")
+                .setTitle(R.string.dlg_chat_test_title)
+                .setMessage(R.string.dlg_chat_test_msg)
                 .setView(wrapDialogPadding(input))
-                .setPositiveButton("检测并推送到手表", (d, w) -> {
+                .setPositiveButton(R.string.btn_test_and_push, (d, w) -> {
                     String msg = input.getText().toString().trim();
                     android.app.Notification dummy = new android.app.Notification.Builder(this, "si2nb_link").build();
                     String pkg = "com.tencent.mm";
                     Set<String> t = ChatIslandRuleEngine.getTargetPackages(this);
                     if (!t.isEmpty()) pkg = t.iterator().next();
-                    String reason = ChatIslandRuleEngine.matchReason(this, pkg, dummy, "测试联系人", msg);
+                    String reason = ChatIslandRuleEngine.matchReason(this, pkg, dummy, "Test", msg);
                     if (reason == null) {
-                        toast("未命中规则（或被排除词拦截 / 该测试包未勾选）");
+                        toast(getString(R.string.toast_rule_no_match));
                         return;
                     }
                     try {
                         JSONObject j = new JSONObject();
                         j.put("type", "island_post");
                         j.put("key", "debug_chat_test");
-                        j.put("app", "微信测试");
-                        j.put("title", "林敏");
+                        j.put("app", "IM Test");
+                        j.put("title", "Lin Min");
                         j.put("text", msg + " · [" + reason + "]");
-                        j.put("shortText", "林敏: " + (msg.length() > 8 ? msg.substring(0, 7) + "…" : msg));
+                        j.put("shortText", msg.length() > 12 ? msg.substring(0, 11) + "…" : msg);
                         j.put("progress", -1);
                         j.put("progressType", "none");
                         j.put("colorReach", "#07C160");
-                        j.put("iconB64", LogoGenerator.resolveBadgeIconBase64(this, pkg, "微信", "#07C160", ChatIslandRuleEngine.getLogoMode(this)));
+                        j.put("iconB64", LogoGenerator.resolveBadgeIconBase64(this, pkg, "Chat", "#07C160", ChatIslandRuleEngine.getLogoMode(this)));
                         j.put("category", android.app.Notification.CATEGORY_MESSAGE);
                         RfcommServerService.sendJson(j);
-                        toast("命中规则 [" + reason + "]，已发往手表！");
+                        toast(getString(R.string.toast_rule_matched, reason));
                     } catch (Exception ignored) {}
                 })
-                .setNegativeButton("关闭", null)
+                .setNegativeButton(R.string.btn_close, null)
                 .show();
     }
 
     private void runUpdateCheck() {
-        toast("正在检查 GitHub 更新...");
+        toast(getString(R.string.toast_checking_update));
         GitHubUpdater.checkAsync(this, res -> {
             if (!res.ok) {
                 new AlertDialog.Builder(this)
-                        .setTitle("检查更新失败")
-                        .setMessage(res.error != null ? res.error : "网络请求失败")
-                        .setPositiveButton("确定", null)
+                        .setTitle(R.string.dlg_update_fail)
+                        .setMessage(res.error != null ? res.error : getString(R.string.dlg_update_fail_net))
+                        .setPositiveButton(R.string.btn_ok, null)
                         .show();
                 return;
             }
             AlertDialog.Builder ab = new AlertDialog.Builder(this);
+            String notes = res.notes == null ? "" : res.notes;
             if (res.hasUpdate) {
-                ab.setTitle("发现新版本 v" + res.latestVersion)
-                        .setMessage("当前版本：v" + res.currentVersion + "\n最新版本：v" + res.latestVersion + "\n\n" + res.notes)
-                        .setPositiveButton("前往下载 Release", (d, w) -> openUrl(res.htmlUrl))
-                        .setNegativeButton("稍后", null);
+                ab.setTitle(getString(R.string.dlg_update_new_fmt, res.latestVersion))
+                        .setMessage(getString(R.string.dlg_update_msg_fmt, res.currentVersion, res.latestVersion, notes))
+                        .setPositiveButton(R.string.btn_download_release, (d, w) -> openUrl(res.htmlUrl))
+                        .setNegativeButton(R.string.btn_later, null);
             } else {
-                ab.setTitle("已是最新版本 (v" + res.currentVersion + ")")
-                        .setMessage("远端最新版本：v" + res.latestVersion + "\n\n" + (res.notes == null ? "" : res.notes))
-                        .setPositiveButton("确定", null)
-                        .setNeutralButton("查看仓库", (d, w) -> openUrl(GitHubUpdater.REPO_URL));
+                ab.setTitle(getString(R.string.dlg_update_latest_fmt, res.currentVersion))
+                        .setMessage(getString(R.string.dlg_update_msg_fmt, res.currentVersion, res.latestVersion, notes))
+                        .setPositiveButton(R.string.btn_ok, null)
+                        .setNeutralButton(R.string.btn_view_repo, (d, w) -> openUrl(GitHubUpdater.REPO_URL));
             }
             ab.show();
         });
@@ -537,15 +651,11 @@ public class MainActivity extends Activity {
 
     private void showAboutDialog() {
         new AlertDialog.Builder(this)
-                .setTitle("关于 SuperIsland2NowBar")
-                .setMessage("版本：v" + GitHubUpdater.getCurrentVersion(this)
-                        + "\n\n核心能力：\n"
-                        + "• 非 Root 抓取澎湃 HyperOS 超级岛与 Android 16/17 Promoted 实况通知\n"
-                        + "• 蓝牙 RFCOMM 同步至 Galaxy Watch8 原生 Now Bar 胶囊与详情页\n"
-                        + "• 内置全球化即时聊天筛选引擎（支持全部 / @ / OK / 多语言时间表达 + 排除词共存）\n\n"
-                        + "项目主页：\n" + GitHubUpdater.REPO_URL)
-                .setPositiveButton("打开 GitHub", (d, w) -> openUrl(GitHubUpdater.REPO_URL))
-                .setNegativeButton("关闭", null)
+                .setTitle(R.string.dlg_about_title)
+                .setMessage(getString(R.string.dlg_about_body_fmt,
+                        GitHubUpdater.getCurrentVersion(this), GitHubUpdater.REPO_URL))
+                .setPositiveButton(R.string.btn_open_github, (d, w) -> openUrl(GitHubUpdater.REPO_URL))
+                .setNegativeButton(R.string.btn_close, null)
                 .show();
     }
 
@@ -553,7 +663,7 @@ public class MainActivity extends Activity {
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
         } catch (Exception e) {
-            toast("无法打开浏览器: " + url);
+            toast(getString(R.string.err_open_browser, url));
         }
     }
 
@@ -569,7 +679,8 @@ public class MainActivity extends Activity {
     private void startSim(String preset) {
         boolean pushWatch = pushWatchSwitch.isChecked();
         PhoneIslandDemo.startSimulation(this, preset, pushWatch);
-        toast("已启动 20s 模拟 [" + preset + "]" + (pushWatch ? "（手机+手表同步）" : "（仅手机端）"));
+        String scope = getString(pushWatch ? R.string.sim_scope_both : R.string.sim_scope_phone);
+        toast(getString(R.string.toast_sim_started, preset, scope));
     }
 
     @Override
@@ -583,12 +694,15 @@ public class MainActivity extends Activity {
         boolean nlsOk = SuperIslandListenerService.nlsConnected;
 
         statusDot.setBackground(roundBg(connected ? C_GREEN : (nlsOk ? C_AMBER : 0xFFEF4444), 0, dp(99)));
-        statusTitleView.setText(connected ? "手表已连接 · " + RfcommServerService.statusText : RfcommServerService.statusText);
-        statusSubView.setText("通知监听: " + (nlsOk ? "已授权" : "未授权")
-                + "  |  蓝牙延迟: " + RfcommServerService.lastRttText
-                + "\n累计转发: " + SuperIslandListenerService.forwardCount + " 次 · 最近: " + SuperIslandListenerService.lastForwardedSummary);
+        statusTitleView.setText(connected
+                ? getString(R.string.status_connected_fmt, RfcommServerService.statusText)
+                : RfcommServerService.statusText);
+        String permText = getString(nlsOk ? R.string.state_granted : R.string.state_ungranted);
+        statusSubView.setText(getString(R.string.status_sub_fmt,
+                permText, RfcommServerService.lastRttText,
+                SuperIslandListenerService.forwardCount, SuperIslandListenerService.lastForwardedSummary));
 
-        nlsPermBtn.setText(nlsOk ? "监听已就绪 ✓" : "授权通知监听 ↗");
+        nlsPermBtn.setText(nlsOk ? R.string.perm_ready : R.string.perm_grant);
         nlsPermBtn.setTextColor(nlsOk ? 0xFF86EFAC : 0xFFFDE68A);
         nlsPermBtn.setBackground(roundBg(nlsOk ? 0x2222C55E : 0x28F59E0B, nlsOk ? 0x4422C55E : 0x55F59E0B, dp(99)));
 
@@ -603,7 +717,6 @@ public class MainActivity extends Activity {
         chatSummaryView.setText(ChatIslandRuleEngine.summaryLine(this));
     }
 
-    // ==================== UI BUILDER HELPERS ====================
     private LinearLayout makeCard() {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);

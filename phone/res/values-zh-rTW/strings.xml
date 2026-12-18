@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SuperIsland2NowBar</string>
+    <string name="subtitle_hero">免 Root 超級島 / 聊天規則 → Galaxy Watch8 Now Bar</string>
+
+    <string name="perm_ready">監聽已就緒 ✓</string>
+    <string name="perm_grant">授權通知監聽 ↗</string>
+    <string name="status_connected_fmt">手錶已連線 · %1$s</string>
+    <string name="status_sub_fmt">通知監聽: %1$s  |  藍牙延遲: %2$s\n累計轉發: %3$d 次 · 最近: %4$s</string>
+    <string name="state_granted">已授權</string>
+    <string name="state_ungranted">未授權</string>
+    <string name="btn_sync_now">🔄 立即同步手錶</string>
+    <string name="btn_bt_ping">📡 藍牙 Ping</string>
+    <string name="toast_sync_triggered">已觸發同步到手錶</string>
+    <string name="toast_ping_sent">已傳送 Ping</string>
+
+    <string name="sec_general_logo">基礎轉發與圖示外觀</string>
+    <string name="sw_auto_forward">自動轉發原廠超級島 &amp; Live Updates</string>
+    <string name="sw_auto_forward_desc">涵蓋外送、叫車、導航、計時器、錄音、Android 16/17 即時通知</string>
+    <string name="toast_auto_on">已開啟自動轉發</string>
+    <string name="toast_auto_off">已暫停自動轉發</string>
+
+    <string name="sw_media_island">🎵 音樂播放媒體島轉發 (歌名 / 作者 / 專輯 / 進度)</string>
+    <string name="sw_media_island_desc">直接讀取 MediaSession 中繼資料與封面</string>
+    <string name="toast_media_on">已開啟音樂媒體島轉發</string>
+    <string name="toast_media_off">已關閉音樂媒體島轉發</string>
+
+    <string name="lbl_logo_mode">手錶端 App Logo 顯示風格</string>
+    <string name="btn_logo_extracted">🖼 提取本地圖示</string>
+    <string name="btn_logo_monogram">🅰 強調色 + 首字</string>
+    <string name="toast_logo_extracted">Logo 已切換為：提取本地圖示</string>
+    <string name="toast_logo_monogram">Logo 已切換為：強調色 + 首字</string>
+
+    <string name="sec_chat_rule">即時通訊通知 → 手錶實況島 (免 Root)</string>
+    <string name="sw_chat_enable">啟用聊天軟體通知轉手錶島</string>
+    <string name="sw_chat_enable_desc">免 Root 擷取指定通訊軟體通知並轉為手錶 Now Bar</string>
+    <string name="lbl_chat_mode">過濾模式（白名單與排除黑名單雙策略共存）</string>
+    <string name="btn_chat_kw">關鍵詞 / 時間規則</string>
+    <string name="btn_chat_all">全部訊息轉換</string>
+    <string name="sw_chat_time">🌐 全球化含時間訊息自動轉</string>
+    <string name="sw_chat_time_desc">比對 14:30 / 3pm / 8點半 / 今天 / 明天 / tomorrow / 明日 / 내일 等</string>
+    <string name="btn_kw_allow">✏️ 命中關鍵詞</string>
+    <string name="btn_kw_block">🚫 排除詞(不轉)</string>
+    <string name="btn_target_apps">📱 目標聊天應用</string>
+    <string name="btn_auto_expire">⏳ 自動消隱時長</string>
+
+    <string name="dlg_allow_title">命中轉換關鍵詞（白名單）</string>
+    <string name="dlg_allow_msg">以逗號或換行分隔（不分大小寫）。\n當排除黑名單未命中，且訊息包含命中詞或時間詞時將轉為手錶島。\n預設：@, ok + 含時間訊息</string>
+    <string name="dlg_allow_hint">例如: @, ok, 緊急, meeting</string>
+    <string name="dlg_block_title">排除關鍵詞（黑名單 · 優先攔截）</string>
+    <string name="dlg_block_msg">與白名單及全部轉換共存：只要訊息命中任意排除詞均不會轉換上島。</string>
+    <string name="dlg_block_hint">例如: 廣告, 退訂, 驗證碼</string>
+    <string name="btn_save">儲存</string>
+    <string name="btn_reset_default">恢復預設</string>
+    <string name="btn_cancel">取消</string>
+    <string name="btn_close">關閉</string>
+    <string name="btn_ok">確定</string>
+    <string name="toast_reset_default">已恢復預設：@, ok + 時間識別</string>
+
+    <string name="dlg_apps_title">選擇要轉換的通訊應用</string>
+    <string name="btn_add_installed">從已安裝應用新增</string>
+    <string name="tag_installed">（已安裝）</string>
+    <string name="tag_custom_app">自訂應用</string>
+    <string name="dlg_pick_app">新增已安裝應用到聊天監控</string>
+    <string name="toast_no_apps">未掃描到第三方應用</string>
+    <string name="toast_added_app">已新增: %1$s</string>
+
+    <string name="dlg_expire_title">聊天轉島自動消隱時長</string>
+    <string name="expire_60">60 秒後自動收起</string>
+    <string name="expire_180">3 分鐘後自動收起（預設）</string>
+    <string name="expire_600">10 分鐘後自動收起</string>
+    <string name="expire_0">持續顯示直到手機端清除</string>
+
+    <string name="debug_collapsed">🛠 偵錯與 Demo 測試（日誌匯出 / 模擬 ▾）</string>
+    <string name="debug_expanded">🛠 偵錯與 Demo 測試（收起 ▲）</string>
+    <string name="sw_demo_push">Demo 模擬同時推送到手錶</string>
+    <string name="sw_demo_push_desc">關閉則僅於手機端觸發即時通知</string>
+    <string name="demo_meituan">🍔 外送配送 · 20s 模擬</string>
+    <string name="demo_didi">🚕 叫車接駕 · 20s 模擬</string>
+    <string name="demo_amap">🧭 即時導航 · 20s 模擬</string>
+    <string name="demo_jd">📦 快遞物流 · 20s 模擬</string>
+    <string name="demo_taobao">📮 驛站取件 · 20s 模擬</string>
+    <string name="demo_countdown">⏱ 倒數計時 · 20s 原生同步</string>
+    <string name="demo_chat_test">💬 測試聊天規則匹配</string>
+    <string name="demo_stop_all">⏹ 停止模擬並清除測試島</string>
+    <string name="demo_export_log">📄 匯出手機日誌到 Download</string>
+    <string name="toast_stopped_clear">已停止模擬並清除雙端測試島</string>
+    <string name="toast_log_saved">日誌已儲存: %1$s</string>
+    <string name="toast_no_log">暫無日誌</string>
+    <string name="toast_sim_started">已啟動 20s 模擬 [%1$s]%2$s</string>
+    <string name="sim_scope_both">（手機+手錶）</string>
+    <string name="sim_scope_phone">（僅手機端）</string>
+
+    <string name="dlg_chat_test_title">聊天規則即時測試</string>
+    <string name="dlg_chat_test_msg">測試目前白名單 / 時間識別 / 黑名單攔截效果，可選發往手錶預覽。</string>
+    <string name="dlg_chat_test_sample">明天下午 14:30 開會對齊，看到回 ok</string>
+    <string name="btn_test_and_push">檢測並推送到手錶</string>
+    <string name="toast_rule_no_match">未命中規則（或被排除詞攔截）</string>
+    <string name="toast_rule_matched">命中規則 [%1$s]，已發往手錶！</string>
+
+    <string name="sec_update_about">更新檢查與關於</string>
+    <string name="btn_check_update">⬆ 檢查 GitHub 更新</string>
+    <string name="btn_about_fmt">ℹ 關於 · v%1$s</string>
+    <string name="toast_checking_update">正在檢查 GitHub 更新…</string>
+    <string name="dlg_update_fail">檢查更新失敗</string>
+    <string name="dlg_update_fail_net">網路連線失敗</string>
+    <string name="dlg_update_new_fmt">發現新版本 v%1$s</string>
+    <string name="dlg_update_latest_fmt">已是最新版本 (v%1$s)</string>
+    <string name="dlg_update_msg_fmt">目前版本：v%1$s\n最新版本：v%2$s\n\n%3$s</string>
+    <string name="btn_download_release">前往下載 Release</string>
+    <string name="btn_later">稍後</string>
+    <string name="btn_view_repo">檢視儲存庫</string>
+    <string name="dlg_about_title">關於 SuperIsland2NowBar</string>
+    <string name="dlg_about_body_fmt">版本：v%1$s\n\n核心功能：\n• 免 Root 同步超級島與 Android 16/17 實況通知到 Galaxy Watch8 Now Bar\n• MediaSession 音樂播放島轉發（歌名/歌手/專輯/封面進度）\n• 全球化通訊過濾引擎（支援全部 / @ / OK / 多語言時間表達）\n\nGitHub 首頁：\n%2$s</string>
+    <string name="btn_open_github">開啟 GitHub</string>
+
+    <string name="chat_summary_off">未開啟 · 僅轉發系統超級島</string>
+    <string name="chat_mode_all_short">全部轉</string>
+    <string name="chat_mode_rule_short">規則過濾</string>
+    <string name="chat_time_short">+時間</string>
+    <string name="chat_summary_on_fmt">已啟用(%1$s%2$s) · 監控 %3$d 個應用%4$s</string>
+    <string name="chat_summary_exclude_fmt"> · 排除:%1$s</string>
+    <string name="reason_all">全部訊息轉換</string>
+    <string name="reason_kw_fmt">關鍵詞「%1$s」</string>
+    <string name="reason_time">時間/行程識別</string>
+    <string name="notif_channel_link">手錶連線保活</string>
+    <string name="notif_waiting">等待手錶連線…</string>
+    <string name="err_github_api">無法連線 GitHub API，請檢查網路</string>
+    <string name="err_open_browser">無法開啟瀏覽器: %1$s</string>
+    <string name="dbg_web_demo_title">🎛 網頁版全套 20 場景 Demo (支援滑動調進度)</string>
+    <string name="dbg_pick_scene">選擇場景: %1$s</string>
+    <string name="dbg_progress_fmt">即時進度調整: %1$d%%</string>
+    <string name="dbg_progress_none">即時進度調整: 此場景無進度條</string>
+    <string name="dbg_push_web_demo">▶ 傳送所選網頁版場景</string>
+</resources>

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SI2NowBar</string>
+    <string name="btn_reconnect">🔄 重連手機藍牙鏈路</string>
+    <string name="toast_reconnecting">正在嘗試重連手機</string>
+    <string name="status_fmt">BT: %1$s\n最近實況: %2$s</string>
+
+    <string name="sec_detail_style">詳情頁版面風格</string>
+    <string name="style_circular">◎ 環形圓錶</string>
+    <string name="style_card">▭ 經典卡片</string>
+    <string name="toast_style_circular">已設為：官方環形圓錶風</string>
+    <string name="toast_style_card">已設為：經典卡片風</string>
+
+    <string name="debug_collapsed">🛠 偵錯與 Demo（日誌/測試 ▾）</string>
+    <string name="debug_expanded">🛠 偵錯與 Demo（收起 ▲）</string>
+    <string name="btn_export_log">📄 匯出手錶日誌</string>
+    <string name="btn_view_log">👁 檢視最近日誌</string>
+    <string name="dlg_log_title">手錶端日誌 (最近 35 行)</string>
+    <string name="toast_log_saved">已匯出: %1$s</string>
+    <string name="toast_no_log">暫無日誌檔案</string>
+
+    <string name="sec_demos">Demo 與原生類型測試</string>
+    <string name="demo_multinode">對比: 多節點進度 RV 卡片</string>
+    <string name="demo_stack3">多島堆疊 (3個同時彈出)</string>
+    <string name="demo_text">原生: TextPart (純文字)</string>
+    <string name="demo_stopwatch">原生: StopwatchPart (碼錶)</string>
+    <string name="demo_timer">原生: TimerPart (倒數5m)</string>
+    <string name="demo_prog">原生: setProgress(65%)</string>
+    <string name="demo_indet">原生: setProgress(不定長)</string>
+    <string name="demo_bigtext">原生: BigTextStyle</string>
+    <string name="demo_nav">原生: NAVIGATION (導航)</string>
+    <string name="demo_transport">原生: TRANSPORT (出行)</string>
+    <string name="demo_call">原生: CALL (語音通話)</string>
+    <string name="demo_alarm">原生: ALARM (鬧鐘類)</string>
+    <string name="demo_clear">🧹 清除全部測試島</string>
+    <string name="toast_cleared">已清除全部 Now Bar</string>
+    <string name="toast_activated_fmt">已啟用: %1$s</string>
+
+    <string name="btn_check_update">⬆ 檢查 GitHub 更新</string>
+    <string name="btn_about_fmt">ℹ 關於 · v%1$s</string>
+    <string name="toast_checking_update">正在檢查更新…</string>
+    <string name="dlg_update_fail">檢查失敗</string>
+    <string name="dlg_update_new_fmt">發現新版本 v%1$s</string>
+    <string name="dlg_update_latest_fmt">已最新 v%1$s</string>
+    <string name="dlg_update_msg_fmt">目前：v%1$s\n最新：v%2$s%3$s</string>
+
+    <string name="dlg_about_title">關於 SI2NowBar</string>
+    <string name="dlg_about_msg_fmt">版本：v%1$s\n適配：Galaxy Watch8 (One UI 8 Watch)\n\n請在手錶「設定 → Now Bar」開啟並選擇「膠囊與文字」樣式以顯示完整實況內容。\n\n%2$s</string>
+    <string name="btn_ok">確定</string>
+    <string name="btn_close">關閉</string>
+
+    <string name="detail_default_title">實況窗</string>
+    <string name="detail_close_island">關閉實況</string>
+    <string name="notif_channel_live">超級島實況</string>
+    <string name="notif_action_close">關閉</string>
+    <string name="notif_badge_indet">進行中</string>
+    <string name="log_empty">(暫無手錶端日誌)</string>
+    <string name="log_blank">(日誌檔案為空)</string>
+    <string name="log_read_err">讀取日誌失敗: %1$s</string>
+    <string name="err_watch_offline_update">手錶無法連線 GitHub，請在手機端檢查更新</string>
+    <string name="dbg_web_demo_title">🎛 網頁版全場景 Demo (可調進度)</string>
+    <string name="dbg_pick_scene">場景: %1$s</string>
+    <string name="dbg_progress_fmt">進度: %1$d%%</string>
+    <string name="dbg_progress_none">進度: 無進度環場景</string>
+    <string name="dbg_push_web_demo">▶ 啟用所選網頁場景</string>
+</resources>

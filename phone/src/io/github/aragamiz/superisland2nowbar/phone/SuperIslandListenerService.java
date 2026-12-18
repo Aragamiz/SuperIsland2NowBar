@@ -50,6 +50,7 @@ public class SuperIslandListenerService extends NotificationListenerService {
         instance = this;
         nlsConnected = true;
         FileLogger.i(TAG, "NotificationListener connected");
+        MediaIslandBridge.start(this, new android.content.ComponentName(this, SuperIslandListenerService.class));
         try {
             startForegroundService(new Intent(this, RfcommServerService.class));
         } catch (Exception e) {
@@ -62,6 +63,7 @@ public class SuperIslandListenerService extends NotificationListenerService {
     public void onListenerDisconnected() {
         if (instance == this) instance = null;
         nlsConnected = false;
+        MediaIslandBridge.stop();
         for (Runnable r : expiryTasksByKey.values()) {
             mainHandler.removeCallbacks(r);
         }
@@ -108,6 +110,7 @@ public class SuperIslandListenerService extends NotificationListenerService {
             return;
         }
         svc.scanAndSyncActive(true, fromUser);
+        MediaIslandBridge.refreshNow(fromUser);
     }
 
     public static void onWatchDismissed(String key) {

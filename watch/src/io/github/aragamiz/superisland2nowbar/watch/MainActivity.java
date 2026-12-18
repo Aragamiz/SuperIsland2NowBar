@@ -15,6 +15,7 @@ import android.view.Window;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -32,6 +33,13 @@ public class MainActivity extends Activity {
     private TextView debugToggle;
     private LinearLayout debugBody;
     private boolean debugExpanded = false;
+
+    private int selectedWebIdx = 0;
+    private int webProgress = 75;
+    private Button webPickBtn;
+    private TextView webProgTv;
+    private SeekBar webSeek;
+    private long lastWatchSeekMs = 0L;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,7 +62,7 @@ public class MainActivity extends Activity {
         headRow.setGravity(Gravity.CENTER);
 
         TextView title = new TextView(this);
-        title.setText("SI2NowBar");
+        title.setText(R.string.app_name);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         title.setTextColor(Color.WHITE);
@@ -81,30 +89,30 @@ public class MainActivity extends Activity {
         statusInfo.setPadding(0, dp(5), 0, dp(8));
         heroCard.addView(statusInfo);
 
-        heroCard.addView(makeActionBtn("🔄 重连手机蓝牙链路", true, () -> {
+        heroCard.addView(makeActionBtn(getString(R.string.btn_reconnect), true, () -> {
             RfcommClientService.startLink(this);
-            toast("正在尝试重连手机");
+            toast(getString(R.string.toast_reconnecting));
         }));
         root.addView(heroCard);
 
         // 2. Detail Style Settings Card
         LinearLayout uiCard = makeCard();
-        uiCard.addView(sectionLabel("详情页布局风格"));
+        uiCard.addView(sectionLabel(getString(R.string.sec_detail_style)));
 
         LinearLayout seg = new LinearLayout(this);
         seg.setOrientation(LinearLayout.HORIZONTAL);
         seg.setPadding(dp(3), dp(3), dp(3), dp(3));
         seg.setBackground(roundBg(0xFF0A0E17, C_BORDER, dp(99)));
 
-        styleCircBtn = makeSegBtn("◎ 环形圆表", () -> {
+        styleCircBtn = makeSegBtn(getString(R.string.style_circular), () -> {
             WatchSettings.setDetailStyle(this, WatchSettings.STYLE_CIRCULAR);
             refresh();
-            toast("已设为：官方环形圆表风");
+            toast(getString(R.string.toast_style_circular));
         });
-        styleCardBtn = makeSegBtn("▭ 经典卡片", () -> {
+        styleCardBtn = makeSegBtn(getString(R.string.style_card), () -> {
             WatchSettings.setDetailStyle(this, WatchSettings.STYLE_CARD);
             refresh();
-            toast("已设为：经典卡片风");
+            toast(getString(R.string.toast_style_card));
         });
         seg.addView(styleCircBtn, weightLp(0, dp(2)));
         seg.addView(styleCardBtn, weightLp(dp(2), 0));
@@ -129,46 +137,82 @@ public class MainActivity extends Activity {
         debugBody.setOrientation(LinearLayout.VERTICAL);
         debugBody.setPadding(0, dp(8), 0, 0);
 
-        addDebugBtn(debugBody, "📄 导出手表日志", () -> {
+        addDebugBtn(debugBody, getString(R.string.btn_export_log), () -> {
             String path = FileLogger.exportToDownload(this);
-            toast(path != null ? ("已导出: " + path) : "暂无日志文件");
+            toast(path != null ? getString(R.string.toast_log_saved, path) : getString(R.string.toast_no_log));
         });
-        addDebugBtn(debugBody, "👁 查看最近日志", () -> new AlertDialog.Builder(this)
-                .setTitle("手表端日志 (最近 35 行)")
+        addDebugBtn(debugBody, getString(R.string.btn_view_log), () -> new AlertDialog.Builder(this)
+                .setTitle(R.string.dlg_log_title)
                 .setMessage(FileLogger.readRecentLines(this, 35))
-                .setPositiveButton("关闭", null)
+                .setPositiveButton(R.string.btn_close, null)
                 .show());
 
-        debugBody.addView(sectionLabel("Demo 与原生类型测试"));
-        addDebugBtn(debugBody, "对比: 多节点进度 RV 卡片", () -> triggerPreset("multi_node"));
-        addDebugBtn(debugBody, "多岛堆叠 (3个同时弹出)", () -> {
+        // Web Prototype Full 20-Scene Picker + Live Progress Slider
+        debugBody.addView(sectionLabel(getString(R.string.dbg_web_demo_title)));
+        webPickBtn = makeActionBtn("", false, this::showWebScenePicker);
+        debugBody.addView(webPickBtn);
+
+        webProgTv = new TextView(this);
+        webProgTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
+        webProgTv.setTextColor(0xFFCBD5E1);
+        webProgTv.setGravity(Gravity.CENTER);
+        webProgTv.setPadding(0, dp(6), 0, dp(2));
+        debugBody.addView(webProgTv);
+
+        webSeek = new SeekBar(this);
+        webSeek.setMax(100);
+        webSeek.setProgress(webProgress);
+        webSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar sb, int progress, boolean fromUser) {
+                webProgress = progress;
+                updateWebLabels();
+                long now = System.currentTimeMillis();
+                if (fromUser && (now - lastWatchSeekMs) >= 180L) {
+                    lastWatchSeekMs = now;
+                    WebSceneDemos.postScene(MainActivity.this, selectedWebIdx, webProgress);
+                }
+            }
+            @Override public void onStartTrackingTouch(SeekBar sb) {}
+            @Override public void onStopTrackingTouch(SeekBar sb) {
+                WebSceneDemos.postScene(MainActivity.this, selectedWebIdx, webProgress);
+            }
+        });
+        debugBody.addView(webSeek);
+        addDebugBtn(debugBody, getString(R.string.dbg_push_web_demo), () ->
+                WebSceneDemos.postScene(this, selectedWebIdx, webProgress));
+
+        debugBody.addView(sectionLabel(getString(R.string.sec_demos)));
+        addDebugBtn(debugBody, getString(R.string.demo_multinode), () -> triggerPreset("multi_node"));
+        addDebugBtn(debugBody, getString(R.string.demo_stack3), () -> {
             triggerPreset("raw_stopwatch");
             triggerPreset("raw_progress");
             triggerPreset("raw_nav");
         });
-        addDebugBtn(debugBody, "原生: TextPart (纯文本)", () -> triggerPreset("raw_text"));
-        addDebugBtn(debugBody, "原生: StopwatchPart (秒表)", () -> triggerPreset("raw_stopwatch"));
-        addDebugBtn(debugBody, "原生: TimerPart (倒计时5m)", () -> triggerPreset("raw_timer"));
-        addDebugBtn(debugBody, "原生: setProgress(65%)", () -> triggerPreset("raw_progress"));
-        addDebugBtn(debugBody, "原生: setProgress(不定长)", () -> triggerPreset("raw_indet"));
-        addDebugBtn(debugBody, "原生: BigTextStyle", () -> triggerPreset("raw_bigtext"));
-        addDebugBtn(debugBody, "原生: NAVIGATION (导航)", () -> triggerPreset("raw_nav"));
-        addDebugBtn(debugBody, "原生: TRANSPORT (出行)", () -> triggerPreset("raw_transport"));
-        addDebugBtn(debugBody, "原生: CALL (语音通话)", () -> triggerPreset("raw_call"));
-        addDebugBtn(debugBody, "原生: ALARM (闹钟类)", () -> triggerPreset("raw_alarm"));
-        addDebugBtn(debugBody, "🧹 清除全部测试岛", () -> {
+        addDebugBtn(debugBody, getString(R.string.demo_text), () -> triggerPreset("raw_text"));
+        addDebugBtn(debugBody, getString(R.string.demo_stopwatch), () -> triggerPreset("raw_stopwatch"));
+        addDebugBtn(debugBody, getString(R.string.demo_timer), () -> triggerPreset("raw_timer"));
+        addDebugBtn(debugBody, getString(R.string.demo_prog), () -> triggerPreset("raw_progress"));
+        addDebugBtn(debugBody, getString(R.string.demo_indet), () -> triggerPreset("raw_indet"));
+        addDebugBtn(debugBody, getString(R.string.demo_bigtext), () -> triggerPreset("raw_bigtext"));
+        addDebugBtn(debugBody, getString(R.string.demo_nav), () -> triggerPreset("raw_nav"));
+        addDebugBtn(debugBody, getString(R.string.demo_transport), () -> triggerPreset("raw_transport"));
+        addDebugBtn(debugBody, getString(R.string.demo_call), () -> triggerPreset("raw_call"));
+        addDebugBtn(debugBody, getString(R.string.demo_alarm), () -> triggerPreset("raw_alarm"));
+        addDebugBtn(debugBody, getString(R.string.demo_clear), () -> {
             NowBarPublisher.clearAll(this);
-            toast("已清除全部 Now Bar");
+            toast(getString(R.string.toast_cleared));
         });
 
         dbgCard.addView(debugBody);
         root.addView(dbgCard);
         updateDebugVisibility();
+        updateWebLabels();
 
         // 4. Update Checker & About Card
         LinearLayout metaCard = makeCard();
-        addDebugBtn(metaCard, "⬆ 检查 GitHub 更新", this::runUpdateCheck);
-        addDebugBtn(metaCard, "ℹ 关于 SI2NowBar · v" + GitHubUpdater.getCurrentVersion(this), this::showAboutDialog);
+        addDebugBtn(metaCard, getString(R.string.btn_check_update), this::runUpdateCheck);
+        addDebugBtn(metaCard, getString(R.string.btn_about_fmt, GitHubUpdater.getCurrentVersion(this)), this::showAboutDialog);
         root.addView(metaCard);
 
         scroll.addView(root);
@@ -176,45 +220,74 @@ public class MainActivity extends Activity {
         refresh();
     }
 
+    private void showWebScenePicker() {
+        CharSequence[] items = new CharSequence[WebSceneDemos.SCENES.length];
+        for (int i = 0; i < WebSceneDemos.SCENES.length; i++) {
+            items[i] = (i + 1) + ". " + WebSceneDemos.SCENES[i].label;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.dbg_web_demo_title)
+                .setSingleChoiceItems(items, selectedWebIdx, (d, which) -> {
+                    selectedWebIdx = which;
+                    WebSceneDemos.Scene s = WebSceneDemos.SCENES[which];
+                    webProgress = s.defaultProgress >= 0 ? s.defaultProgress : 50;
+                    webSeek.setProgress(webProgress);
+                    updateWebLabels();
+                    WebSceneDemos.postScene(this, selectedWebIdx, webProgress);
+                    d.dismiss();
+                })
+                .show();
+    }
+
+    private void updateWebLabels() {
+        WebSceneDemos.Scene s = WebSceneDemos.SCENES[selectedWebIdx];
+        webPickBtn.setText(getString(R.string.dbg_pick_scene, s.label));
+        boolean bounded = s.defaultProgress >= 0;
+        webSeek.setEnabled(bounded);
+        webProgTv.setText(bounded
+                ? getString(R.string.dbg_progress_fmt, webProgress)
+                : getString(R.string.dbg_progress_none));
+    }
+
     private void updateDebugVisibility() {
-        debugToggle.setText(debugExpanded ? "🛠 调试与 Demo（收起 ▲）" : "🛠 调试与 Demo（日志/测试 ▾）");
+        debugToggle.setText(debugExpanded ? R.string.debug_expanded : R.string.debug_collapsed);
         debugBody.setVisibility(debugExpanded ? View.VISIBLE : View.GONE);
     }
 
     private void runUpdateCheck() {
-        toast("正在检查更新...");
+        toast(getString(R.string.toast_checking_update));
         GitHubUpdater.checkAsync(this, res -> {
             if (!res.ok) {
                 new AlertDialog.Builder(this)
-                        .setTitle("检查失败")
-                        .setMessage(res.error != null ? res.error : "无法访问 GitHub")
-                        .setPositiveButton("确定", null)
+                        .setTitle(R.string.dlg_update_fail)
+                        .setMessage(res.error != null ? res.error : getString(R.string.err_watch_offline_update))
+                        .setPositiveButton(R.string.btn_ok, null)
                         .show();
                 return;
             }
+            String extraNotes = (res.notes == null || res.notes.isEmpty()) ? "" : ("\n\n" + res.notes);
             new AlertDialog.Builder(this)
-                    .setTitle(res.hasUpdate ? ("发现新版本 v" + res.latestVersion) : ("已最新 v" + res.currentVersion))
-                    .setMessage("当前：v" + res.currentVersion + "\n最新：v" + res.latestVersion
-                            + (res.notes == null || res.notes.isEmpty() ? "" : ("\n\n" + res.notes)))
-                    .setPositiveButton("确定", null)
+                    .setTitle(res.hasUpdate
+                            ? getString(R.string.dlg_update_new_fmt, res.latestVersion)
+                            : getString(R.string.dlg_update_latest_fmt, res.currentVersion))
+                    .setMessage(getString(R.string.dlg_update_msg_fmt, res.currentVersion, res.latestVersion, extraNotes))
+                    .setPositiveButton(R.string.btn_ok, null)
                     .show();
         });
     }
 
     private void showAboutDialog() {
         new AlertDialog.Builder(this)
-                .setTitle("关于 SI2NowBar")
-                .setMessage("版本：v" + GitHubUpdater.getCurrentVersion(this)
-                        + "\n适配：Galaxy Watch8 (One UI 8 Watch)\n\n"
-                        + "请在手表「设置 → Now Bar」开启并选择「胶囊与文本」样式以显示完整实况内容。\n\n"
-                        + GitHubUpdater.REPO_URL)
-                .setPositiveButton("关闭", null)
+                .setTitle(R.string.dlg_about_title)
+                .setMessage(getString(R.string.dlg_about_msg_fmt,
+                        GitHubUpdater.getCurrentVersion(this), GitHubUpdater.REPO_URL))
+                .setPositiveButton(R.string.btn_close, null)
                 .show();
     }
 
     private void triggerPreset(String preset) {
         firePreset(this, preset);
-        toast("已激活: " + preset);
+        toast(getString(R.string.toast_activated_fmt, preset));
     }
 
     public static void firePreset(Context ctx, String preset) {
@@ -224,119 +297,65 @@ public class MainActivity extends Activity {
             j.put("phoneNowMs", now);
             switch (preset) {
                 case "raw_text":
-                    j.put("key", "raw_text");
-                    j.put("rawNative", true);
-                    j.put("title", "Native TextPart");
-                    j.put("shortText", "纯文本胶囊");
-                    j.put("text", "标准 OngoingActivity TextPart，无 RemoteViews");
-                    j.put("progressType", "none");
-                    j.put("category", Notification.CATEGORY_EVENT);
-                    break;
+                    j.put("key", "raw_text"); j.put("rawNative", true);
+                    j.put("title", "Native TextPart"); j.put("shortText", "Live Text");
+                    j.put("text", "OngoingActivity TextPart"); j.put("progressType", "none");
+                    j.put("category", Notification.CATEGORY_EVENT); break;
                 case "raw_stopwatch":
-                    j.put("key", "raw_stopwatch");
-                    j.put("rawNative", true);
-                    j.put("title", "Native Stopwatch");
-                    j.put("shortText", "秒表");
-                    j.put("text", "标准 Status.StopwatchPart");
-                    j.put("progressType", "none");
-                    j.put("timerMode", 1);
-                    j.put("timerWallMs", now - 30_000L);
-                    j.put("category", Notification.CATEGORY_STOPWATCH);
-                    break;
+                    j.put("key", "raw_stopwatch"); j.put("rawNative", true);
+                    j.put("title", "Native Stopwatch"); j.put("shortText", "Stopwatch");
+                    j.put("text", "Status.StopwatchPart"); j.put("progressType", "none");
+                    j.put("timerMode", 1); j.put("timerWallMs", now - 30_000L);
+                    j.put("category", Notification.CATEGORY_STOPWATCH); break;
                 case "raw_timer":
-                    j.put("key", "raw_timer");
-                    j.put("rawNative", true);
-                    j.put("title", "Native Timer");
-                    j.put("shortText", "倒计时");
-                    j.put("text", "标准 Status.TimerPart (5分钟)");
-                    j.put("progressType", "none");
-                    j.put("timerMode", -1);
-                    j.put("timerWallMs", now + 300_000L);
-                    j.put("category", Notification.CATEGORY_STOPWATCH);
-                    break;
+                    j.put("key", "raw_timer"); j.put("rawNative", true);
+                    j.put("title", "Native Timer"); j.put("shortText", "Timer 5m");
+                    j.put("text", "Status.TimerPart (5m)"); j.put("progressType", "none");
+                    j.put("timerMode", -1); j.put("timerWallMs", now + 300_000L);
+                    j.put("category", Notification.CATEGORY_STOPWATCH); break;
                 case "raw_progress":
-                    j.put("key", "raw_progress");
-                    j.put("rawNative", true);
-                    j.put("title", "Native setProgress");
-                    j.put("shortText", "系统进度");
-                    j.put("text", "仅调用 Notification.Builder.setProgress(100, 65, false)");
-                    j.put("progress", 65);
-                    j.put("progressMax", 100);
-                    j.put("progressType", "continuous");
-                    j.put("category", Notification.CATEGORY_PROGRESS);
-                    break;
+                    j.put("key", "raw_progress"); j.put("rawNative", true);
+                    j.put("title", "Native setProgress"); j.put("shortText", "Progress 65%");
+                    j.put("text", "Notification.Builder.setProgress(100, 65, false)");
+                    j.put("progress", 65); j.put("progressMax", 100); j.put("progressType", "continuous");
+                    j.put("category", Notification.CATEGORY_PROGRESS); break;
                 case "raw_indet":
-                    j.put("key", "raw_indet");
-                    j.put("rawNative", true);
-                    j.put("title", "Native Indeterminate");
-                    j.put("shortText", "不定长进度");
-                    j.put("text", "仅调用 setProgress(100, 0, true)");
-                    j.put("progress", 0);
-                    j.put("progressMax", 100);
-                    j.put("progressType", "indeterminate");
-                    j.put("category", Notification.CATEGORY_PROGRESS);
-                    break;
+                    j.put("key", "raw_indet"); j.put("rawNative", true);
+                    j.put("title", "Native Indeterminate"); j.put("shortText", "Loading");
+                    j.put("text", "setProgress(100, 0, true)");
+                    j.put("progress", 0); j.put("progressMax", 100); j.put("progressType", "indeterminate");
+                    j.put("category", Notification.CATEGORY_PROGRESS); break;
                 case "raw_bigtext":
-                    j.put("key", "raw_bigtext");
-                    j.put("rawNative", true);
-                    j.put("bigText", true);
-                    j.put("title", "Native BigTextStyle");
-                    j.put("shortText", "长文本样式");
-                    j.put("text", "标准 Notification.BigTextStyle 长文本测试：观察卡片与详情页排版效果。");
-                    j.put("progressType", "none");
-                    j.put("category", Notification.CATEGORY_EVENT);
-                    break;
+                    j.put("key", "raw_bigtext"); j.put("rawNative", true); j.put("bigText", true);
+                    j.put("title", "Native BigTextStyle"); j.put("shortText", "BigText");
+                    j.put("text", "Notification.BigTextStyle detail text sample.");
+                    j.put("progressType", "none"); j.put("category", Notification.CATEGORY_EVENT); break;
                 case "raw_nav":
-                    j.put("key", "raw_nav");
-                    j.put("rawNative", true);
-                    j.put("title", "Native Navigation");
-                    j.put("shortText", "200m右转");
-                    j.put("text", "CATEGORY_NAVIGATION 原生优先级与样式测试");
-                    j.put("progressType", "none");
-                    j.put("colorReach", "#00C853");
-                    j.put("category", Notification.CATEGORY_NAVIGATION);
-                    break;
+                    j.put("key", "raw_nav"); j.put("rawNative", true);
+                    j.put("title", "Native Navigation"); j.put("shortText", "200m Turn");
+                    j.put("text", "CATEGORY_NAVIGATION"); j.put("progressType", "none");
+                    j.put("colorReach", "#00C853"); j.put("category", Notification.CATEGORY_NAVIGATION); break;
                 case "raw_transport":
-                    j.put("key", "raw_transport");
-                    j.put("rawNative", true);
-                    j.put("title", "Native Transport");
-                    j.put("shortText", "媒体/出行");
-                    j.put("text", "CATEGORY_TRANSPORT 原生样式测试");
-                    j.put("progressType", "none");
-                    j.put("category", Notification.CATEGORY_TRANSPORT);
-                    break;
+                    j.put("key", "raw_transport"); j.put("rawNative", true);
+                    j.put("title", "Native Transport"); j.put("shortText", "Transport");
+                    j.put("text", "CATEGORY_TRANSPORT"); j.put("progressType", "none");
+                    j.put("category", Notification.CATEGORY_TRANSPORT); break;
                 case "raw_call":
-                    j.put("key", "raw_call");
-                    j.put("rawNative", true);
-                    j.put("title", "Native Call Category");
-                    j.put("shortText", "通话中");
-                    j.put("text", "CATEGORY_CALL 原生最高优先级测试");
-                    j.put("progressType", "none");
-                    j.put("colorReach", "#4CAF50");
-                    j.put("category", Notification.CATEGORY_CALL);
-                    break;
+                    j.put("key", "raw_call"); j.put("rawNative", true);
+                    j.put("title", "Native Call"); j.put("shortText", "In Call");
+                    j.put("text", "CATEGORY_CALL"); j.put("progressType", "none");
+                    j.put("colorReach", "#4CAF50"); j.put("category", Notification.CATEGORY_CALL); break;
                 case "raw_alarm":
-                    j.put("key", "raw_alarm");
-                    j.put("rawNative", true);
-                    j.put("title", "Native Alarm Category");
-                    j.put("shortText", "闹钟类");
-                    j.put("text", "CATEGORY_ALARM 原生样式测试");
-                    j.put("progressType", "none");
-                    j.put("category", Notification.CATEGORY_ALARM);
-                    break;
+                    j.put("key", "raw_alarm"); j.put("rawNative", true);
+                    j.put("title", "Native Alarm"); j.put("shortText", "Alarm");
+                    j.put("text", "CATEGORY_ALARM"); j.put("progressType", "none");
+                    j.put("category", Notification.CATEGORY_ALARM); break;
                 case "multi_node":
-                    j.put("key", "qa_multinode");
-                    j.put("rawNative", false);
-                    j.put("title", "美团外卖 (RV对照)");
-                    j.put("shortText", "距 350m");
-                    j.put("text", "骑手距您 350m · 正在配送中");
-                    j.put("progress", 75);
-                    j.put("progressMax", 100);
-                    j.put("progressPoints", 4);
-                    j.put("progressType", "multi_node");
-                    j.put("colorReach", "#FFD100");
-                    j.put("category", Notification.CATEGORY_EVENT);
-                    break;
+                    j.put("key", "qa_multinode"); j.put("rawNative", false);
+                    j.put("title", "Delivery (RV Card)"); j.put("shortText", "350m");
+                    j.put("text", "Courier 350m away"); j.put("progress", 75); j.put("progressMax", 100);
+                    j.put("progressPoints", 4); j.put("progressType", "multi_node");
+                    j.put("colorReach", "#FFD100"); j.put("category", Notification.CATEGORY_EVENT); break;
                 default:
                     return;
             }
@@ -351,7 +370,7 @@ public class MainActivity extends Activity {
     }
 
     private void refresh() {
-        statusInfo.setText("BT: " + RfcommClientService.statusText + "\n最近实况: " + NowBarPublisher.lastShort);
+        statusInfo.setText(getString(R.string.status_fmt, RfcommClientService.statusText, NowBarPublisher.lastShort));
         boolean circ = !WatchSettings.STYLE_CARD.equals(WatchSettings.getDetailStyle(this));
         styleCircBtn.setTextColor(circ ? Color.WHITE : C_SUB);
         styleCircBtn.setBackground(roundBg(circ ? C_ACCENT : Color.TRANSPARENT, 0, dp(99)));
