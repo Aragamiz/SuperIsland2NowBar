@@ -1,150 +1,183 @@
+<div align="center">
+
+<img src="assets/logo.png" width="96" height="96" alt="SuperIsland2NowBar Logo" />
+
 # SuperIsland2NowBar
 
-> [!WARNING]
-> **🚧 项目状态：仍处于测试与原型验证阶段（Testing / Work in Progress）**
+**双端免 Root · 将小米 HyperOS 超级岛与 Android 实况更新实时转发至三星 Galaxy Watch Now Bar**
+
+Stage 1 表盘胶囊/纯图标 · Stage 2 二级展开列表（含专辑封面虚化垫底） · Stage 3 圆形白光拖尾进度环 & 多节点经典卡片 · 20 场景全交互网页调试器 · IM 聊天智能转岛 · 四语全球化 UI
+
+[**快速上手**](./docs/tester_quickstart.md) · [**手机端指南**](./docs/phone_guide.md) · [**手表端指南**](./docs/watch_guide.md) · [**三态 UI 原型**](./ui_prototype/README.md) · [**Releases**](https://github.com/Aragamiz/SuperIsland2NowBar/releases)
+
+<p>
+  <img src="https://img.shields.io/badge/Version-0.9.0-0ea5e9?style=flat-square" alt="Version 0.9.0" />
+  <img src="https://img.shields.io/badge/Phone-HyperOS%204%20%7C%20Android%2014--17-1e293b?style=flat-square" alt="Phone Platform" />
+  <img src="https://img.shields.io/badge/Watch-One%20UI%208%20Watch%20%7C%20Wear%20OS%206-0f172a?style=flat-square" alt="Watch Platform" />
+  <img src="https://img.shields.io/badge/Rootless-Dual--End%20RFCOMM-2563eb?style=flat-square" alt="Rootless Dual-End RFCOMM" />
+  <img src="https://img.shields.io/badge/i18n-简中%20%7C%20繁中%20%7C%20EN%20%7C%20日本語-6366f1?style=flat-square" alt="i18n" />
+</p>
+
+<img src="assets/screenshots/hero-showcase.png" width="100%" alt="SuperIsland2NowBar Stage 1 to Stage 3 showcase" />
+
+<sub>上方展示画面与 [`ui_prototype/live_showcase/`](./ui_prototype/live_showcase) 内的 5 套 `1080×1080` Live 演示视频由原生前端原型逐帧渲染直出，对应手表端实装样式与交互规格。</sub>
+
+</div>
+
+> **项目状态与商标免责声明**
 >
-> 双端核心通信与实况转发链路已初步跑通，但各第三方 App 的小米超级岛字段适配、断线重连退避、手表端卡片/详情页视觉以及低功耗表现仍在持续测试与迭代中，**暂不建议作为稳定日常主力工具依赖**。
-
-将 **小米 HyperOS 超级岛（焦点通知 `miui.focus.param`）与 Android Live Updates**，在 **双端免 Root** 的前提下通过蓝牙 RFCOMM 实时转发到 **Samsung Galaxy Watch（One UI 8 Watch Now Bar 实况窗）**。
+> **🚧 当前版本（`v0.9.0`）仍处于公开测试与高频适配期**：双端核心蓝牙 RFCOMM 转发、三态实况渲染、媒体封面垫底与 IM 规则转岛均已跑通，部分第三方冷门超级岛私有字段仍在持续补充适配中。
+> 本项目为独立开源工具，与小米科技（Xiaomi / HyperOS）、三星电子（Samsung / One UI Watch）及 Google LLC 无任何官方关联或背书关系。
 
 ---
 
-## 一、核心特性与当前实现情况
+## Highlights
 
-- **双端免 Root（不依赖国行 GMS Wear Data Layer）**：
-  - 手机端：`NotificationListenerService` + 蓝牙 RFCOMM 服务端，直接监听 HyperOS 焦点通知与 Android `ProgressStyle` / `PROMOTED_ONGOING`，提取源应用 48×48 Logo、文本、进度与计时信息并推送到手表。
-  - 手表端：`CompanionDeviceService`（CDM 无常驻通知静默保活）+ 蓝牙 RFCOMM 客户端 + `OngoingActivity` / `RemoteViews`，以原生 Now Bar 形式渲染在表盘与通知抽屉。
-- **支持数据类型**：
-  - 连续进度（`progressInfo`）：表盘胶囊显示短文本 + 百分比，展开卡片渲染着色 `ProgressBar`；
-  - 多节点分段进度（`multiProgressInfo`，`0..4` 节点）：展开卡片渲染着色进度条 + 多节点轨迹；
-  - 正计时 / 倒计时（`timerInfo`）：使用 `phoneNowMs` 消除手机与手表时钟差，由手表 `StopwatchPart` / `TimerPart` 本地跳秒，避免每秒蓝牙唤醒；
-  - 通知关闭联动：手机端超级岛移除时自动销毁手表 Now Bar；手表端手动点「关闭」会回传 `island_dismiss`。
-- **内置双端模拟 & 低功耗事件日志**：
-  - 手机端内置美团外卖、滴滴出行、高德导航、京东快递、淘宝/菜鸟、时钟倒计时等 20s 双端同步模拟与一键日志导出；
-  - 手表端内置原生 Wear OS / 三星 Now Bar 样式 QA 面板。
+- **双端免 Root，彻底摆脱国行 GMS Wear Data Layer 限制**：
+  - 手机端通过 `NotificationListenerService` 实时捕获 HyperOS `miui.focus.param` 焦点通知与 Android 原生 `ProgressStyle` / `PROMOTED_ONGOING`，直连本地蓝牙 RFCOMM 服务端向手表推流。
+  - 手表端基于 `CompanionDeviceService`（CDM 无常驻通知静默保活）维持守护连接，通过 `OngoingActivity` 与自定义详情页将实况常驻于 **One UI 8 Watch Now Bar**。
+- **完整三态交互闭环，圆形环与经典卡片同台共存**：
+  - **Stage 1 表盘桌面态**：同步支持手表「图标和文字」宽药丸与「仅图标」轻量小圆点，支持端内实时倒计时 / 正计时跳秒，避免每秒蓝牙唤醒。
+  - **Stage 2 二级展开列表（`ExpandView2`）**：复用高透背景材质；音乐播放场景自动提取 `MediaSession` 专辑封面缩略图，并在卡片底层渲染柔和虚化的专辑封面垫底氛围。
+  - **Stage 3 沉浸详情页（`IslandDetailActivity`）**：同时提供 **圆形进度外圈（参考小米高光逻辑实现前端白色高亮拖尾 + 节点白点刻度 + 当前态强调色脉冲波纹）** 与 **经典方卡进度视图**，并在媒体场景延续专辑封面缩略图与封面呼吸垫底。
+- **20+ 全场景实况覆盖 & 无进度呼吸美学**：
+  - 完整适配外卖履约（美团 350m 距您 / 多节点）、网约车（滴滴）、地图导航（高德转向与 ETA）、快递取件（菜鸟驿站 4 节点）、餐饮取餐（麦当劳）、音乐媒体（网易云音乐封面透传）、录音机（低耗固定伪随机波形，不强上进度条）、计时/秒表、日程/天气与系统下载/闪充。
+- **免 Root IM 聊天智能转岛引擎（`ChatIslandRuleEngine`）**：
+  - 内置微信、QQ、Telegram、WhatsApp、Discord、Slack 等 **19 款全球常用 IM 应用**预设并支持本机自动扫描；支持「全部消息转换」与「关键词转换（包含词 × 排除词双策略共存）」，默认开启 `@`、`ok` 及多语言时间表达（如 `14:30` / `明天` / `tomorrow`）自动上岛。
+- **全球化四语 UI · 现代化设置页 · 20 场景网页调试器**：
+  - 手机端与手表端同步重构设置界面并支持 `简体中文 / 繁體中文 / English / 日本語`；将日志导出与 **全 20 场景可调进度条网页调试器（`WebSceneDemos`）** 收纳进折叠「调试」抽屉，并内置 GitHub Releases 在线版本检查更新。
 
-### 测试验证环境
+---
 
-| 端 | 实测设备与系统 | 当前包名与版本 |
+## Visual Overview
+
+### 1. 三态流转与双表盘样式（Stage 1 → Stage 2 → Stage 3）
+
+<p align="center">
+  <img src="assets/screenshots/stages-choreography.png" width="100%" alt="SuperIsland2NowBar Stage 1 to Stage 3 Choreography" />
+</p>
+
+| 阶段 | 表盘展示形态 | 关键视觉特征与交互职责 |
 | :--- | :--- | :--- |
-| 手机端 | Xiaomi 17 Ultra（HyperOS 4 / Android 17）、Xiaomi MIX Flip 2 | `io.github.aragamiz.superisland2nowbar.phone`（`v0.1.0`） |
-| 手表端 | Samsung Galaxy Watch8（`SM-L330` / One UI 8 Watch / Android 16 API 36） | `io.github.aragamiz.superisland2nowbar.watch`（`v0.2.0`） |
+| **Stage 1 · 表盘桌面态** | 底部宽药丸胶囊 / 纯图标圆点 | 读取 `shortText` / 距离与端内计时器；多任务自动呈现堆叠标 `+N`，不抢占表盘主体 |
+| **Stage 2 · 二级实况列表** | `ExpandView2` 纵向展开卡 | 承载多条并发实况与快捷进度条；**媒体场景展示专辑封面缩略图并作为卡片虚化垫底** |
+| **Stage 3 · 圆形白光进度环** | 贴边圆弧进度 + 无框大字信息 | 去除重边框束缚，**外弧前端带白色高亮拖尾**，多节点显示白色刻度点与**当前状态光晕脉冲** |
+| **Stage 3 · 经典卡片视图** | 居中分段轨 + 高亮进度条 | 对齐原生卡片信息密度，保留透色呼吸背景与底部「返回卡片 / 关闭实况」双向联动按钮 |
 
----
+### 2. 核心 20 场景实时渲染矩阵
 
-## 二、目录结构
+> 完整动态效果可查看项目内的 5 套 `1080×1080 · 30fps · 10s` Live 视频集合：[`ui_prototype/live_showcase/`](./ui_prototype/live_showcase)（包含圆表、方卡与媒体/麦当劳/菜鸟/QQ 等补充场景，均从 Stage 1 完整演示至 Stage 3），或直接打开 [`ui_prototype/nowbar_ui_prototype.html`](./ui_prototype/nowbar_ui_prototype.html) 实时交互预览。
 
-```text
-SuperIsland2NowBar/
-├─ build.ps1                    # 一键离线编译双端 APK（aapt2 + javac + d8 + zipalign + apksigner）
-├─ README.md                    # 项目总览、架构说明与构建指引
-├─ .gitignore                   # 忽略 build/、*.apk、签名文件、logs 与 watch_refs/*.apk
-├─ docs/
-│  ├─ tester_quickstart.md      # 外部测试与真机联调 5 分钟快速上手指南
-│  ├─ phone_guide.md            # 手机端安装、HyperOS 防冻结设置、抓包与日志导出说明
-│  └─ watch_guide.md            # 手表端安装、CDM 无通知保活与 Now Bar 宽药丸样式设置
-├─ scripts/
-│  └─ setup_adb.ps1             # Windows PowerShell ADB 一键装包、授权与 CDM 绑定脚本
-├─ libs/                        # 手表端编译依赖（collection / versionedparcelable / wear-ongoing）
-├─ phone/                       # 小米手机端 Android 源码与清单
-├─ ui_prototype/                # 三星 One UI 8 Watch Now Bar UI 提取规范与可视化原型（HTML + SVG）
-├─ watch/                       # Galaxy Watch 手表端 Wear OS 源码、布局与清单
-└─ watch_refs/                  # 本地逆向参考用三星原厂手表 APK 说明（.apk 本身不入库）
-```
+<p align="center">
+  <img src="assets/screenshots/scenes-matrix.png" width="100%" alt="SuperIsland2NowBar 20 Scenes Matrix" />
+</p>
 
----
+| 场景类别 | 覆盖代表应用 / 模板 | 关键适配要点 |
+| :--- | :--- | :--- |
+| **履约与出行** | 美团外卖、滴滴快车、高德导航、麦当劳、菜鸟驿站 | 距离/餐号/取件码大字居中（替代干瘪百分比），多节点文字自动拼接 `当前步 · 即将下一步` |
+| **媒体与音频** | 网易云音乐、系统媒体中心、HyperOS 录音机 | `MediaSession` 提取 `128×128` 专辑封面、歌手与专辑名，Stage 2/3 双重封面垫底；录音机使用低功耗伪随机静态波形 |
+| **系统与效率** | HyperOS 更新下载、120W 闪充、计时器、秒表、日程/天气 | 计时器与下载展示贴边白光拖尾进度，秒表/天候/IM 等无进度场景移除多余进度条，保留上部柔和呼吸背景 |
+| **IM 即时通讯** | 微信、QQ、Telegram、Slack、Discord 等 19+ 应用 | 本地规则实时过滤 `@提及` / `ok` / 时间节点消息，直接生成免 Root 手表实况通知 |
 
-## 三、文档导航
-
-| 文档 | 说明 |
-| :--- | :--- |
-| **[外部联调快速上手](./docs/tester_quickstart.md)** | 5 分钟跑通手机端 + 手表端测试与日志反馈流程 |
-| **[手机端测试与抓包说明](./docs/phone_guide.md)** | 权限授予、HyperOS 省电策略「无限制」、真实第三方超级岛测试与 `RAW_FOCUS` 日志导出 |
-| **[手表端测试与样式说明](./docs/watch_guide.md)** | 手表端安装、CDM 无通知保活、切换「图标和文字」宽药丸样式、原生 QA 与日志拉取 |
-| **[Now Bar 三态 UI 原型](./ui_prototype/README.md)** | 三星原厂表盘胶囊 → 点击展开 (`ExpandView2`) → 详情页 (`IslandDetailActivity`) 尺寸色值提取、SVG 蓝图与交互 HTML 原型 |
-| **[原厂手表参考规范](./watch_refs/README.md)** | Galaxy Watch 原厂应用 Now Bar 逆向分析规划（`.apk` 仅本地保留，不上传仓库） |
-
----
-
-## 四、系统架构与通信协议
+<details>
+<summary><strong>Technical Details：双端架构、RFCOMM 协议、专辑封面透传与自适应图标</strong>（点击展开）</summary>
 
 ```text
 [小米手机 · HyperOS 4 · 免 Root]
   ├─ SuperIslandListenerService (NotificationListenerService)
-  │    ├─ 捕获 HyperOS 焦点通知 extras["miui.focus.param"] (param_v2 / param_island / progressInfo / multiProgressInfo / timerInfo)
-  │    ├─ 捕获 Android 16/17 原生 PROMOTED_ONGOING / Notification.ProgressStyle
-  │    ├─ 提取源应用图标 (48x48 PNG Base64 -> iconB64)
-  │    └─ 签名去重 + 1500ms 突发节流 + phoneNowMs 时钟偏移基准
-  ├─ FileLogger (事件驱动低功耗日志，零轮询，上限 256 KB 轮转，支持一键导出至 Download)
+  │    ├─ 解析 HyperOS 焦点通知 extras["miui.focus.param"] (param_v2 / progressInfo / multiProgressInfo / timerInfo)
+  │    ├─ 解析 Android 原生 PROMOTED_ONGOING / Notification.ProgressStyle
+  │    ├─ MediaIslandBridge：通过 MediaSessionManager 提取专辑封面 JPEG Base64 (iconB64)、歌手与专辑名
+  │    ├─ ChatIslandRuleEngine：针对 19+ 常用 IM 实施全量 / 包含+排除关键词 + 多语言时间表达式过滤
+  │    └─ 签名去重 + 1500ms 突发节流 + phoneNowMs 时钟基准消除双端时差
+  ├─ WebSceneDemos：内嵌 20 场景全交互网页工作台 + SeekBar 实时调参联调
+  ├─ GitHubUpdater & FileLogger：GitHub Releases 更新检测 + 256 KB 轮转低功耗日志
   └─ RfcommServerService (蓝牙 RFCOMM 服务端，UUID 安全/非安全双监听，4 字节大端长度前缀 UTF-8 JSON)
-          │  (Watch 主动向外拨号连接，不依赖国行 GMS)
+          │  (Watch 主动向外连接，完全绕过国行 GMS 限制)
           ▼
 [Galaxy Watch · One UI 8 Watch · 免 Root]
   ├─ LinkPresenceService (Wear OS CompanionDeviceService，无常驻通知静默保活)
-  ├─ RfcommClientService (静默守护线程，自动重连已配对手机，双向 JSON 帧)
-  ├─ FileLogger (事件驱动低功耗日志，上限 128 KB 轮转)
-  └─ NowBarPublisher + OngoingBridgeHelper
-       ├─ 写入 android.wearable.ongoingactivities.EXTENSIONS (VersionedParcelable)
-       ├─ 展开卡片挂载 RemoteViews (nowbar_progress_card.xml：Logo + 着色进度条 + 多节点轨)
-       ├─ 通知栏直接提供「关闭」Action 按钮（回传 island_dismiss 同步停止手机端模拟）
-       └─ 点击跳转独立 IslandDetailActivity
+  ├─ RfcommClientService (自动重连已配对手机 + 双向 JSON 帧解析)
+  ├─ NowBarPublisher + OngoingBridgeHelper
+  │    ├─ 写入 android.wearable.ongoingactivities.EXTENSIONS (VersionedParcelable)
+  │    ├─ 展开态挂载 RemoteViews (nowbar_progress_card.xml：封面/Logo + 着色条 + 多节点)
+  │    └─ 通知「关闭」回传 island_dismiss，双端同步销毁实况
+  └─ IslandDetailActivity (圆表外圈白光拖尾弧 + 节点脉冲点 + 专辑封面虚化垫底 + 经典方卡)
 ```
 
 ### 双向 JSON 帧协议（`[int32 big-endian len][UTF-8 JSON]`）
 - **Phone → Watch**：
-  - `{"type":"ping","ts":<ms>}`
-  - `{"type":"island_post","key":"...","pkg":"...","app":"...","title":"...","text":"...","shortText":"...","progress":68,"progressMax":100,"progressPoints":4,"progressType":"continuous|multi_node|indeterminate|none","colorReach":"#FFD100","iconB64":"...","timerMode":0|1|-1,"timerWallMs":<ms>,"phoneNowMs":<ms>,"category":"..."}`
-  - `{"type":"island_remove","key":"..."}`
-  - `{"type":"island_clear_all"}`
+  - `ping`：心跳探针 `{"type":"ping","ts":<ms>}`
+  - `island_post`：推送或更新实况（含 `key`, `pkg`, `app`, `scene`, `title`, `text`, `artist`, `album`, `shortText`, `progress`, `progressMax`, `progressPoints`, `progressType`, `colorReach`, `iconB64`, `timerMode`, `timerWallMs`, `phoneNowMs`, `category`）
+  - `island_remove` / `island_clear_all`：撤销或清空手表实况
 - **Watch → Phone**：
-  - `{"type":"pong","ts":<origTs>,"watchTs":<ms>}`
-  - `{"type":"island_dismiss","key":"..."}`
+  - `pong`：返回手表时钟 `{"type":"pong","ts":<origTs>,"watchTs":<ms>}`
+  - `island_dismiss`：用户于手表端关闭实况时通知手机端同步清理演示/状态
+
+### Adaptive Launcher Icon 适配
+- 双端已完整配备 `mipmap-anydpi-v26/ic_launcher.xml`、`ic_launcher_round.xml`、`drawable-nodpi/ic_launcher_fg.png`（严格遵循 `66/108` 安全区居中裁切，防止小米 HyperOS 矩形圆角或三星圆形表盘裁切发光轮廓）与多密度圆/方 fallback。
+
+</details>
 
 ---
 
-## 五、已知限制与踩坑说明
+## Quick Start
 
-1. **三星手表需手动开启宽药丸样式**：
-   - One UI 8 Watch 对第三方 App 默认仅显示表盘小圆图标（`isIconText=false`）。请前往 **手表设置（或 Galaxy Wearable）→ 高级功能 → Now bar → 应用样式 → `SI2NowBar` → 切换为「图标和文字」**。
-   - 表盘未展开胶囊原生仅支持 `[图标 + 短文本 / Chronometer]`，进度条和多节点轨展示在展开后的通知卡片中。
-2. **HyperOS 息屏断连问题**：
-   - 手机端必须在 **设置 → 应用管理 → SuperIsland2NowBar** 中将 **省电策略设为「无限制」** 并 **开启「自启动」**，否则息屏后容易被 HyperOS 墓碑机制冻结导致蓝牙服务端断连。
-3. **测试包发出的自定义超级岛不会在手机顶栏弹出小米样式**：
-   - 小米私有 `miui.focus.param` 白名单需要应用侧向小米报备；因此本 App 的 20s 模拟模板在手机端表现为普通测试通知 + 蓝牙推给手表，而**手机上已获白名单的真实第三方 App（美团、滴滴、高德、京东、淘宝、系统时钟等）发出的超级岛均可被 `NotificationListenerService` 完整读取并转发**。
-
----
-
-## 六、离线编译与部署
-
-本项目不依赖 Gradle，使用 JDK 17 + Android `build-tools`（`aapt2`、`d8`、`zipalign`、`apksigner`）即可离线编译。
-
-1. 准备包含工具链的目录（需含 `bin/javac.exe`、`android-all.jar`、`framework-res.apk`、`build-tools/`、`flipclock.keystore`），设置环境变量 `$env:SI2NB_TOOLS`（或 `$env:FLIPCLOCK_TOOLS`；若本机位于关联目录 `G:\work\code\mixflip_tool\04_工具链\tools` 可自动识别）。
-2. 执行编译：
+### 1. 离线一键编译双端 APK（无需 Gradle）
+确保本地具备工具链目录（含 `bin/javac.exe`、`android-all.jar`、`framework-res.apk`、`build-tools/`、`flipclock.keystore`；若已配置关联目录可自动识别，也可设置 `$env:SI2NB_TOOLS`）：
 
 ```powershell
-# 编译双端最新 APK -> build/out/si2nb-phone.apk & build/out/si2nb-watch.apk
+# 编译双端 APK -> build/out/si2nb-phone.apk & build/out/si2nb-watch.apk
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 
-# 仅编译手机端或手表端
+# 单独编译手机端或手表端
 powershell -ExecutionPolicy Bypass -File .\build.ps1 -PhoneOnly
 powershell -ExecutionPolicy Bypass -File .\build.ps1 -WatchOnly
 
-# 编译并安装到指定设备（需先连上 ADB）
+# 编译并直连 ADB 安装、授权及绑定 CDM 保活
 powershell -ExecutionPolicy Bypass -File .\build.ps1 -Install -PhoneSerial <phone_serial> -WatchSerial <watch_ip:port>
-```
-
-也可在编译完成后使用一键授权脚本完成权限与手表 CDM 保活绑定：
-
-```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\setup_adb.ps1 -PhoneSerial <phone_serial> -WatchSerial <watch_ip:port> -PhoneBtMac <phone_bt_mac>
 ```
 
+### 2. 真机必做配置清单
+1. **手机端（Xiaomi / HyperOS 4）**：
+   - 在 **设置 → 通知监听权限** 中允许 **SuperIsland2NowBar** 读取焦点与聊天通知；
+   - 在 **设置 → 应用管理 → SuperIsland2NowBar → 省电策略** 设为 **无限制**，并开启 **自启动**，防止息屏被墓碑冻结断连。
+2. **手表端（Samsung Galaxy Watch / One UI 8 Watch）**：
+   - 如需在表盘底部显示完整文字胶囊而非小圆点，请前往 **手表设置（或 Galaxy Wearable）→ 高级功能 → Now bar → 应用样式 → `SuperIsland2NowBar` → 切换为「图标和文字」**。
+
 ---
 
-## 七、后续计划（TODO）
+## 文档导航 & 仓库结构
 
-- [ ] **真实第三方超级岛字段深度适配**：收集更多美团、饿了么、滴滴、高德、京东、淘宝、12306 等 `RAW_FOCUS` 日志，补全车牌号、取件码、导航转向图标与多阶段节点映射。
-- [ ] **参考三星原厂 Now Bar 样本优化 UI**：基于 `watch_refs/` 中提取的原厂应用特征，完善渐变色、展开卡片布局与 `IslandDetailActivity` 详情页交互。
-- [ ] **蓝牙重连与保活调优**：缩短 RFCOMM 断线退避上限并评估轻量心跳策略，进一步验证长时间挂机稳定性。
-- [ ] **小米真实闹钟修复联动**：评估在免 Root 桥接侧补充读取 `Settings.Global["next_alarm_clock_long"]`，解决 HyperOS 时钟提前 1 小时/15 分钟注册系统闹钟导致的误报问题。
-- [ ] **GitHub 软件更新检测**：在手机端（及可选手表端）增加针对 [Aragamiz/SuperIsland2NowBar Releases](https://github.com/Aragamiz/SuperIsland2NowBar/releases) 的版本更新检测与升级引导（当前双端尚未声明 `INTERNET` 权限，后续可按需接入最小只读请求做版本比对与 APK 下载引导）。
+| 文档 / 目录 | 说明 |
+| :--- | :--- |
+| **[外部联调 5 分钟上手](./docs/tester_quickstart.md)** | 手机 + 手表测试安装、联调确认与反馈清单 |
+| **[手机端测试与抓包说明](./docs/phone_guide.md)** | 权限配置、防冻结检查、`RAW_FOCUS` 焦点报文抓包与导出 |
+| **[手表端测试与样式说明](./docs/watch_guide.md)** | 无线 ADB 装包、CDM 保活绑定、宽药丸样式切换与日志拉取 |
+| **[Now Bar 三态 UI 原型与演示](./ui_prototype/README.md)** | 三态 HTML 交互原型、SVG 蓝图与 `live_showcase/*.mp4` 渲染说明 |
+
+<details>
+<summary><strong>目录树索引（点击展开）</strong></summary>
+
+```text
+SuperIsland2NowBar/
+├─ build.ps1                          # 离线编译双端 APK（aapt2 + javac + d8 + zipalign + apksigner）
+├─ assets/                            # 项目 Logo 与 README 高清预览图（hero / stages / scenes）
+├─ docs/                              # 快速上手、手机端与手表端完整测试文档
+├─ scripts/                           # setup_adb.ps1 一键授权与 CDM 绑定脚本
+├─ libs/                              # wear-ongoing / versionedparcelable / collection 编译依赖
+├─ phone/                             # 小米手机端源码、Adaptive Icon 与四语资源
+├─ watch/                             # Galaxy Watch 端源码、布局、Adaptive Icon 与四语资源
+├─ ui_prototype/                      # 20 场景 HTML 原型（nowbar_ui_prototype.html）与 live_showcase/*.mp4
+└─ watch_refs/                        # 原厂参考说明（APK 不入库）
+```
+
+</details>
+
+---
+
+## 注意事项与免责声明
+
+1. **第三方焦点适配边界**：小米 `miui.focus.param` 为系统私有焦点结构，本应用发出的本地调试示例在手机侧表现为标准通知与蓝牙同步，而**已获小米白名单的真实 App（美团、滴滴、高德、菜鸟、网易云音乐等）**发出的焦点通知可被直接解析并推向手表。
+2. **仅作本地跨端研究与个人效率辅助**：不修改系统分区、无需解锁 Bootloader 或刷入 Root/LSPosed，所有通知、媒体封面与规则过滤均在手机端本地处理后通过点对点加密蓝牙通道发送至配对个人手表，无任何第三方云端上传行为。
