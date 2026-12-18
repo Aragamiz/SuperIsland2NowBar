@@ -11,6 +11,7 @@
     <string name="state_ungranted">未授权</string>
     <string name="btn_sync_now">🔄 立即同步手表</string>
     <string name="btn_bt_ping">📡 蓝牙 Ping</string>
+    <string name="btn_clear_watch">🧹 清空手表当前实况与测试岛</string>
     <string name="toast_sync_triggered">已触发同步到手表</string>
     <string name="toast_ping_sent">已发送 Ping</string>
 
@@ -86,7 +87,8 @@
     <string name="demo_chat_test">💬 测试聊天规则匹配（弹窗输入一句话）</string>
     <string name="demo_stop_all">⏹ 停止模拟并清除测试岛</string>
     <string name="demo_export_log">📄 导出手机日志到 Download</string>
-    <string name="toast_stopped_clear">已停止模拟并清除双端测试岛</string>
+    <string name="toast_stopped_clear">已停止模拟并清空手机+手表实况</string>
+    <string name="toast_stopped_queued">已清空手机端；手表暂未连接，重连后将自动清空</string>
     <string name="toast_log_saved">日志已保存: %1$s</string>
     <string name="toast_no_log">暂无日志</string>
     <string name="toast_sim_started">已启动 20s 模拟 [%1$s]%2$s</string>

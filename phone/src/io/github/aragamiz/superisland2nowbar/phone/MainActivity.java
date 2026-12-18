@@ -190,7 +190,21 @@ public class MainActivity extends Activity {
         }), rowWeightLp(dp(6), 0));
 
         card.addView(btns);
+
+        Button clearWatchBtn = makeActionBtn(getString(R.string.btn_clear_watch), false, this::clearAllWithFeedback);
+        clearWatchBtn.setTextColor(0xFFFCA5A5);
+        LinearLayout.LayoutParams cwlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        cwlp.topMargin = dp(8);
+        card.addView(clearWatchBtn, cwlp);
+
         root.addView(card);
+    }
+
+    private void clearAllWithFeedback() {
+        boolean sentNow = PhoneIslandDemo.stopAllAndClear(this, true);
+        toast(getString(sentNow ? R.string.toast_stopped_clear : R.string.toast_stopped_queued));
+        refresh();
     }
 
     private void buildGeneralAndLogoCard(LinearLayout root) {
@@ -404,10 +418,7 @@ public class MainActivity extends Activity {
         addDebugDemoBtn(debugBody, getString(R.string.demo_countdown), () -> startSim("countdown"));
         addDebugDemoBtn(debugBody, getString(R.string.demo_chat_test), this::showChatRuleTesterDialog);
 
-        addDebugDemoBtn(debugBody, getString(R.string.demo_stop_all), () -> {
-            PhoneIslandDemo.stopAllAndClear(this, true);
-            toast(getString(R.string.toast_stopped_clear));
-        });
+        addDebugDemoBtn(debugBody, getString(R.string.demo_stop_all), this::clearAllWithFeedback);
 
         addDebugDemoBtn(debugBody, getString(R.string.demo_export_log), () -> {
             String path = FileLogger.exportToDownload(this);

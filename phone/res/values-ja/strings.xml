@@ -11,6 +11,7 @@
     <string name="state_ungranted">未許可</string>
     <string name="btn_sync_now">🔄 今すぐ同期</string>
     <string name="btn_bt_ping">📡 Bluetooth Ping</string>
+    <string name="btn_clear_watch">🧹 ウォッチとテスト島をすべて消去</string>
     <string name="toast_sync_triggered">ウォッチへ同期しました</string>
     <string name="toast_ping_sent">Ping を送信しました</string>
 
@@ -86,7 +87,8 @@
     <string name="demo_chat_test">💬 チャットルール一致テスト</string>
     <string name="demo_stop_all">⏹ デモ停止とテスト島消去</string>
     <string name="demo_export_log">📄 ログを Download に書き出す</string>
-    <string name="toast_stopped_clear">デモを停止しテスト島を消去しました</string>
+    <string name="toast_stopped_clear">デモを停止し端末とウォッチの島を消去しました</string>
+    <string name="toast_stopped_queued">端末を消去しました（ウォッチは再接続時に自動消去します）</string>
     <string name="toast_log_saved">ログ保存完了: %1$s</string>
     <string name="toast_no_log">ログがまだありません</string>
     <string name="toast_sim_started">20秒デモ開始 [%1$s]%2$s</string>

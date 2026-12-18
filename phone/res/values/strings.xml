@@ -11,6 +11,7 @@
     <string name="state_ungranted">Not Granted</string>
     <string name="btn_sync_now">🔄 Sync Watch Now</string>
     <string name="btn_bt_ping">📡 Bluetooth Ping</string>
+    <string name="btn_clear_watch">🧹 Clear All Watch &amp; Test Islands</string>
     <string name="toast_sync_triggered">Sync to Watch triggered</string>
     <string name="toast_ping_sent">Bluetooth Ping sent</string>
 
@@ -86,7 +87,8 @@
     <string name="demo_chat_test">💬 Test IM Rule Matcher</string>
     <string name="demo_stop_all">⏹ Stop Sim &amp; Clear Test Islands</string>
     <string name="demo_export_log">📄 Export Phone Log to Download</string>
-    <string name="toast_stopped_clear">Stopped simulation &amp; cleared islands</string>
+    <string name="toast_stopped_clear">Stopped simulation &amp; cleared Watch + Phone islands</string>
+    <string name="toast_stopped_queued">Cleared Phone; Watch disconnected (will clear on reconnect)</string>
     <string name="toast_log_saved">Log saved: %1$s</string>
     <string name="toast_no_log">No log file yet</string>
     <string name="toast_sim_started">Started 20s [%1$s]%2$s</string>

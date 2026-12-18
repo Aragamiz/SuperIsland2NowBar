@@ -1025,7 +1025,7 @@ function getAlbumCoverSvg() {
 function renderAppLogo(sc, sizePx, radiusCss = '50%') {
   const fontSize = Math.max(10, Math.round(sizePx * 0.48));
   const useAlbum = sc.kind === 'media' && logoMode === 'extracted';
-  const r = useAlbum ? (sizePx >= 48 ? '14px' : '9px') : radiusCss;
+  const r = useAlbum ? '50%' : radiusCss;
   const inner = useAlbum
     ? getAlbumCoverSvg()
     : logoMode === 'extracted'

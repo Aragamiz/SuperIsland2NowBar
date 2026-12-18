@@ -145,7 +145,7 @@ public class IslandDetailActivity extends Activity {
             iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
             iv.setClipToOutline(true);
             GradientDrawable ivMask = new GradientDrawable();
-            ivMask.setCornerRadius(dp(99));
+            ivMask.setShape(GradientDrawable.OVAL);
             ivMask.setColor(0xFF111827);
             iv.setBackground(ivMask);
             LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(14), dp(14));
@@ -181,7 +181,7 @@ public class IslandDetailActivity extends Activity {
             cover.setImageBitmap(iconBmp);
             cover.setClipToOutline(true);
             GradientDrawable coverMask = new GradientDrawable();
-            coverMask.setCornerRadius(dp(99));
+            coverMask.setShape(GradientDrawable.OVAL);
             coverMask.setColor(0xFF111827);
             cover.setBackground(coverMask);
             LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(dp(44), dp(44));

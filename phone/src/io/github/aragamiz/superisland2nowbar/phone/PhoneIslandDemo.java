@@ -399,7 +399,7 @@ public final class PhoneIslandDemo {
         if (nm != null) nm.cancel(DEMO_NOTIF_ID);
     }
 
-    public static void stopAllAndClear(Context ctx, boolean alsoClearWatch) {
+    public static boolean stopAllAndClear(Context ctx, boolean alsoClearWatch) {
         for (Runnable r : runningTasks.values()) {
             MAIN.removeCallbacks(r);
         }
@@ -407,14 +407,18 @@ public final class PhoneIslandDemo {
         NotificationManager nm = ctx.getSystemService(NotificationManager.class);
         if (nm != null) {
             for (int id = 3001; id <= 3007; id++) nm.cancel(id);
+            try {
+                for (android.service.notification.StatusBarNotification sbn : nm.getActiveNotifications()) {
+                    if (sbn != null && sbn.getId() != 1001) {
+                        nm.cancel(sbn.getTag(), sbn.getId());
+                    }
+                }
+            } catch (Throwable ignored) {}
         }
         if (alsoClearWatch) {
-            try {
-                JSONObject obj = new JSONObject();
-                obj.put("type", "island_clear_all");
-                RfcommServerService.sendJson(obj);
-            } catch (Exception ignored) {}
+            return RfcommServerService.requestWatchClearAll();
         }
+        return true;
     }
 
     private static String buildFocusJson(

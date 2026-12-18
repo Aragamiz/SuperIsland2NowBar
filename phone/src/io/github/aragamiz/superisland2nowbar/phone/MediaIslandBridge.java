@@ -32,6 +32,7 @@ public final class MediaIslandBridge {
     private static final Map<String, MediaController.Callback> registeredCallbacks = new ConcurrentHashMap<>();
     private static final Map<String, MediaController> activeControllers = new ConcurrentHashMap<>();
     private static String lastActiveKey = null;
+    private static String lastSongTitle = "";
     private static String lastSignature = "";
     private static long lastSentAt = 0L;
     private static Handler mainHandler;
@@ -191,12 +192,14 @@ public final class MediaIslandBridge {
         String sig = pkg + "|" + song + "|" + artist + "|" + album + "|" + state + "|" + (pct / 3);
         long now = System.currentTimeMillis();
         if (!force && sig.equals(lastSignature)) return;
-        if (!force && (now - lastSentAt) < MIN_SYNC_INTERVAL_MS && song.equals(lastActiveKey)) return;
+        if (!force && key.equals(lastActiveKey) && song.equals(lastSongTitle) && (now - lastSentAt) < MIN_SYNC_INTERVAL_MS) return;
+        if (!force && song.equals(lastSongTitle) && (now - lastSentAt) < 400L) return;
 
         if (lastActiveKey != null && !lastActiveKey.equals(key)) {
             sendRemove(lastActiveKey);
         }
         lastActiveKey = key;
+        lastSongTitle = song;
         lastSignature = sig;
         lastSentAt = now;
 

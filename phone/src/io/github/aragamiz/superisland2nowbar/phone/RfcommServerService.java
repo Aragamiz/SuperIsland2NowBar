@@ -32,6 +32,7 @@ public class RfcommServerService extends Service {
     public static volatile String statusText = "idle";
     public static volatile String lastRttText = "-";
     private static volatile RfcommServerService instance;
+    private static volatile boolean pendingWatchClear = false;
 
     private volatile boolean running;
     private Thread acceptThread;
@@ -196,8 +197,23 @@ public class RfcommServerService extends Service {
         try (DataInputStream in = new DataInputStream(sock.getInputStream());
              DataOutputStream out = new DataOutputStream(sock.getOutputStream())) {
             activeOut = out;
-            // Push active non-expired / non-dismissed Super Islands upon watch connect
-            SuperIslandListenerService.syncOnReconnect();
+            if (pendingWatchClear) {
+                pendingWatchClear = false;
+                try {
+                    JSONObject clr = new JSONObject();
+                    clr.put("type", "island_clear_all");
+                    byte[] data = clr.toString().getBytes(StandardCharsets.UTF_8);
+                    synchronized (writeLock) {
+                        out.writeInt(data.length);
+                        out.write(data);
+                        out.flush();
+                    }
+                    FileLogger.i(TAG, "Flushed queued island_clear_all on watch connect");
+                } catch (Exception ignored) {}
+            } else {
+                // Push active non-expired / non-dismissed Super Islands upon watch connect
+                SuperIslandListenerService.syncOnReconnect();
+            }
             while (running) {
                 int len = in.readInt();
                 if (len <= 0 || len > 131072) {
@@ -252,6 +268,22 @@ public class RfcommServerService extends Service {
     public static boolean isConnected() {
         RfcommServerService svc = instance;
         return svc != null && svc.activeOut != null;
+    }
+
+    /** Sends island_clear_all immediately if connected, or queues it for the next Watch handshake. */
+    public static boolean requestWatchClearAll() {
+        try {
+            JSONObject obj = new JSONObject();
+            obj.put("type", "island_clear_all");
+            if (isConnected() && sendJson(obj)) {
+                pendingWatchClear = false;
+                FileLogger.i(TAG, "Requested immediate island_clear_all on watch");
+                return true;
+            }
+        } catch (Exception ignored) {}
+        pendingWatchClear = true;
+        FileLogger.i(TAG, "Watch disconnected; queued pending island_clear_all");
+        return false;
     }
 
     public static boolean sendJson(JSONObject obj) {

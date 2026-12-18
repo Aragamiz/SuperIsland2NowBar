@@ -178,7 +178,12 @@ public final class NowBarPublisher {
                 RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.nowbar_progress_card);
                 rv.setTextViewText(R.id.card_title, title);
                 rv.setTextViewText(R.id.card_text, formatSegmentedText(text.isEmpty() ? shortText : text, 17));
-                rv.setTextViewText(R.id.card_badge, indet ? ctx.getString(R.string.notif_badge_indet) : (pct + "%"));
+                String badgeText = indet
+                        ? ctx.getString(R.string.notif_badge_indet)
+                        : ((!rawNative && capsuleText != null && !capsuleText.isEmpty() && !capsuleText.contains("%"))
+                                ? capsuleText
+                                : (pct + "%"));
+                rv.setTextViewText(R.id.card_badge, badgeText);
                 rv.setTextColor(R.id.card_badge, accentColor);
                 rv.setProgressBar(R.id.card_progress, 100, pct, indet);
                 rv.setColorStateList(R.id.card_progress, "setProgressTintList", ColorStateList.valueOf(accentColor));
@@ -462,18 +467,26 @@ public final class NowBarPublisher {
     }
 
     public static void remove(Context ctx, String key) {
+        if (key == null || key.isEmpty()) return;
         Integer id = keyToId.remove(key);
-        if (id == null) {
-            int activeId = findActiveNotifId(ctx, key);
-            if (activeId >= 0) id = activeId;
-        }
-        if (id == null) return;
         NotificationManager nm = ctx.getSystemService(NotificationManager.class);
-        if (nm != null) {
+        if (nm == null) return;
+        int cancelledCount = 0;
+        if (id != null) {
             nm.cancel(id);
-            FileLogger.init(ctx);
-            FileLogger.i(TAG, "Removed NowBar id=" + id + " key=" + key);
+            cancelledCount++;
         }
+        try {
+            for (StatusBarNotification sbn : nm.getActiveNotifications()) {
+                if (sbn != null && sbn.getNotification() != null && sbn.getNotification().extras != null
+                        && key.equals(sbn.getNotification().extras.getString("si2nb_key"))) {
+                    nm.cancel(sbn.getTag(), sbn.getId());
+                    cancelledCount++;
+                }
+            }
+        } catch (Throwable ignored) {}
+        FileLogger.init(ctx);
+        FileLogger.i(TAG, "Removed NowBar key=" + key + " primaryId=" + id + " cancels=" + cancelledCount);
     }
 
     /** Dismisses locally AND notifies the phone so active simulations stop immediately. */
@@ -489,17 +502,25 @@ public final class NowBarPublisher {
 
     public static void clearAll(Context ctx) {
         NotificationManager nm = ctx.getSystemService(NotificationManager.class);
+        int activeCleared = 0;
         if (nm != null) {
             try {
                 for (StatusBarNotification sbn : nm.getActiveNotifications()) {
-                    if (sbn != null) nm.cancel(sbn.getId());
+                    if (sbn != null) {
+                        nm.cancel(sbn.getTag(), sbn.getId());
+                        activeCleared++;
+                    }
                 }
             } catch (Throwable ignored) {}
             for (Integer id : keyToId.values()) {
                 nm.cancel(id);
             }
+            try {
+                nm.cancelAll();
+            } catch (Throwable ignored) {}
         }
         keyToId.clear();
-        Log.i(TAG, "Cleared all NowBar items");
+        FileLogger.init(ctx);
+        FileLogger.i(TAG, "Cleared all NowBar items (activeCleared=" + activeCleared + ")");
     }
 }
