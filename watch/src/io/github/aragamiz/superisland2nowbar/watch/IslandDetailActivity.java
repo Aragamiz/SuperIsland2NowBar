@@ -82,7 +82,17 @@ public class IslandDetailActivity extends Activity {
         int points = intent.getIntExtra("progressPoints", -1);
         String progressType = intent.getStringExtra("progressType");
         int accent = intent.getIntExtra("accentColor", 0xFF3482FF);
+        String scene = intent.getStringExtra("scene");
         String iconB64 = intent.getStringExtra("iconB64");
+
+        Bitmap iconBmp = null;
+        if (iconB64 != null && !iconB64.isEmpty()) {
+            try {
+                byte[] raw = Base64.decode(iconB64, Base64.DEFAULT);
+                iconBmp = BitmapFactory.decodeByteArray(raw, 0, raw.length);
+            } catch (Exception ignored) {}
+        }
+        boolean isMedia = "media".equals(scene);
 
         boolean circularMode = !WatchSettings.STYLE_CARD.equals(WatchSettings.getDetailStyle(this));
         boolean hasProgress = pct >= 0 && !"none".equals(progressType);
@@ -91,8 +101,8 @@ public class IslandDetailActivity extends Activity {
         FrameLayout screen = new FrameLayout(this);
         screen.setBackgroundColor(Color.BLACK);
 
-        // Background ambient glow + optional 264° radial ring & ripple dots
-        RadialOverlayView backdrop = new RadialOverlayView(this, accent, pct, points, hasProgress, isMultiNode, circularMode);
+        // Background ambient glow + optional dimmed album cover backdrop + 264° radial ring
+        RadialOverlayView backdrop = new RadialOverlayView(this, accent, pct, points, hasProgress, isMultiNode, circularMode, isMedia ? iconBmp : null);
         screen.addView(backdrop, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
@@ -151,6 +161,20 @@ public class IslandDetailActivity extends Activity {
         center.setGravity(Gravity.CENTER);
         center.setLayoutParams(new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        if (isMedia && iconBmp != null) {
+            ImageView cover = new ImageView(this);
+            cover.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            cover.setImageBitmap(iconBmp);
+            cover.setClipToOutline(true);
+            GradientDrawable coverMask = new GradientDrawable();
+            coverMask.setCornerRadius(dp(12));
+            coverMask.setColor(0xFF111827);
+            cover.setBackground(coverMask);
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(dp(56), dp(56));
+            clp.bottomMargin = dp(6);
+            center.addView(cover, clp);
+        }
 
         String heroStr = hasProgress ? (pct + "%") : (shortText != null && !shortText.isEmpty() ? shortText : "");
         if (!heroStr.isEmpty() && circularMode) {
@@ -329,14 +353,16 @@ public class IslandDetailActivity extends Activity {
         private final boolean hasProgress;
         private final boolean isMultiNode;
         private final boolean drawRing;
+        private final Bitmap albumBackdrop;
         private final Paint glowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint arcBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint arcFgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint arcHighlightPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint dotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint ripplePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF arcRect = new RectF();
 
-        RadialOverlayView(Context ctx, int accent, int pct, int points, boolean hasProgress, boolean isMultiNode, boolean drawRing) {
+        RadialOverlayView(Context ctx, int accent, int pct, int points, boolean hasProgress, boolean isMultiNode, boolean drawRing, Bitmap albumBackdrop) {
             super(ctx);
             this.accent = accent;
             this.pct = Math.max(0, Math.min(100, pct));
@@ -344,6 +370,7 @@ public class IslandDetailActivity extends Activity {
             this.hasProgress = hasProgress;
             this.isMultiNode = isMultiNode;
             this.drawRing = drawRing;
+            this.albumBackdrop = albumBackdrop;
 
             arcBgPaint.setStyle(Paint.Style.STROKE);
             arcBgPaint.setStrokeCap(Paint.Cap.ROUND);
@@ -354,6 +381,10 @@ public class IslandDetailActivity extends Activity {
             arcFgPaint.setStrokeCap(Paint.Cap.ROUND);
             arcFgPaint.setStrokeWidth(dp(5));
             arcFgPaint.setColor(accent);
+
+            arcHighlightPaint.setStyle(Paint.Style.STROKE);
+            arcHighlightPaint.setStrokeCap(Paint.Cap.ROUND);
+            arcHighlightPaint.setStrokeWidth(dp(5));
 
             ripplePaint.setStyle(Paint.Style.STROKE);
             ripplePaint.setStrokeWidth(dp(2));
@@ -366,6 +397,15 @@ public class IslandDetailActivity extends Activity {
             if (w <= 0 || h <= 0) return;
             float cx = w / 2f;
             float cy = h / 2f;
+
+            if (albumBackdrop != null) {
+                Paint imgPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+                imgPaint.setAlpha(90);
+                canvas.drawBitmap(albumBackdrop, null, new RectF(0, 0, w, h), imgPaint);
+                Paint scrimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                scrimPaint.setShader(new RadialGradient(cx, cy, w * 0.65f, 0x88040812, 0xEA000000, Shader.TileMode.CLAMP));
+                canvas.drawRect(0, 0, w, h, scrimPaint);
+            }
 
             // Background ambient glow follows progress along the circular arc or breathes subtly near top banner
             float gx = cx;
@@ -391,6 +431,22 @@ public class IslandDetailActivity extends Activity {
             canvas.drawArc(arcRect, startAngle, totalSweep, false, arcBgPaint);
             float activeSweep = Math.max(4f, totalSweep * (pct / 100f));
             canvas.drawArc(arcRect, startAngle, activeSweep, false, arcFgPaint);
+            // Trailing bright white specular highlight over the leading 26° of the circular arc
+            if (activeSweep > 12f) {
+                float tipLen = Math.min(28f, activeSweep * 0.35f);
+                float tipStart = startAngle + activeSweep - tipLen;
+                double tipStartRad = Math.toRadians(tipStart);
+                double tipEndRad = Math.toRadians(startAngle + activeSweep);
+                arcHighlightPaint.setShader(new android.graphics.LinearGradient(
+                        cx + (float) ((cx - pad) * Math.cos(tipStartRad)),
+                        cy + (float) ((cx - pad) * Math.sin(tipStartRad)),
+                        cx + (float) ((cx - pad) * Math.cos(tipEndRad)),
+                        cy + (float) ((cx - pad) * Math.sin(tipEndRad)),
+                        withAlpha(Color.WHITE, 0x10),
+                        0xEEFFFFFF,
+                        Shader.TileMode.CLAMP));
+                canvas.drawArc(arcRect, tipStart, tipLen, false, arcHighlightPaint);
+            }
 
             float radius = cx - pad;
             if (isMultiNode && points >= 2) {

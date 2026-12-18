@@ -284,7 +284,26 @@
     border: 1px solid rgba(255, 255, 255, 0.14);
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
     display: flex; align-items: center; gap: 13px; cursor: pointer; transition: transform 0.16s ease, border-color 0.16s;
+    position: relative; overflow: hidden;
   }
+  .album-card-backdrop, .detail-album-backdrop {
+    position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0;
+  }
+  .album-card-backdrop svg, .detail-album-backdrop svg {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    filter: blur(14px) saturate(1.15); transform: scale(1.18); opacity: 0.42;
+  }
+  .detail-album-backdrop svg { filter: blur(22px) brightness(0.68); opacity: 0.45; }
+  .album-card-scrim {
+    position: absolute; inset: 0; pointer-events: none; z-index: 0;
+    background: linear-gradient(125deg, rgba(8,14,22,0.52), rgba(6,10,16,0.82));
+  }
+  .expand-card > *:not(.album-card-backdrop):not(.album-card-scrim) { position: relative; z-index: 1; }
+  .album-thumb-58 {
+    width: 58px; height: 58px; border-radius: 14px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.28); box-shadow: 0 8px 20px rgba(0,0,0,0.65); flex-shrink: 0;
+  }
+  .album-thumb-58 svg { width: 100%; height: 100%; display: block; }
   .expand-card:hover { transform: scale(1.02); border-color: rgba(255, 255, 255, 0.34); }
   .expand-card.fisheye-dim { transform: scale(0.92); opacity: 0.72; }
   .expand-texts { flex: 1; min-width: 0; }
@@ -993,12 +1012,20 @@ function getExtractedGlyphSvg(iconKey, fg) {
   }
 }
 
+function getAlbumCoverSvg() {
+  return `<svg viewBox="0 0 128 128"><defs><linearGradient id="albBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0ea5e9"/><stop offset="48%" stop-color="#0d9488"/><stop offset="100%" stop-color="#1e1b4b"/></linearGradient></defs><rect width="128" height="128" fill="url(#albBg)"/><circle cx="92" cy="34" r="28" fill="#67e8f9" opacity="0.28"/><circle cx="38" cy="86" r="34" fill="#38bdf8" opacity="0.22"/><path d="M18 82c18-24 38-28 56-10s34 12 42-8" fill="none" stroke="#a5f3fc" stroke-width="5" stroke-linecap="round" opacity="0.85"/><path d="M48 92V44l34-8v44" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="40" cy="92" r="11" fill="#ffffff"/><circle cx="74" cy="82" r="11" fill="#ffffff"/></svg>`;
+}
+
 function renderAppLogo(sc, sizePx, radiusCss = '50%') {
   const fontSize = Math.max(10, Math.round(sizePx * 0.48));
-  const inner = logoMode === 'extracted'
-    ? getExtractedGlyphSvg(sc.iconKey, sc.iconFg)
-    : `<span>${sc.iconText}</span>`;
-  return `<span class="app-logo-box" style="width:${sizePx}px;height:${sizePx}px;border-radius:${radiusCss};background:${sc.color};color:${sc.iconFg};font-size:${fontSize}px;">${inner}</span>`;
+  const useAlbum = sc.kind === 'media' && logoMode === 'extracted';
+  const r = useAlbum ? (sizePx >= 48 ? '14px' : '9px') : radiusCss;
+  const inner = useAlbum
+    ? getAlbumCoverSvg()
+    : logoMode === 'extracted'
+      ? getExtractedGlyphSvg(sc.iconKey, sc.iconFg)
+      : `<span>${sc.iconText}</span>`;
+  return `<span class="app-logo-box" style="width:${sizePx}px;height:${sizePx}px;border-radius:${r};background:${sc.color};color:${sc.iconFg};font-size:${fontSize}px;">${inner}</span>`;
 }
 
 // ==================== SHARED HELPERS (TYPOGRAPHY, WAVE, GLOW, ALIGNED NODES) ====================
@@ -1060,6 +1087,12 @@ function buildRadialRingSvg(sc) {
   const activeEndDeg = startDeg + (totalSpan * pct) / 100;
   const bgPath = buildArcPath(cx, cy, r, startDeg, endDeg);
   const fgPath = buildArcPath(cx, cy, r, startDeg, activeEndDeg);
+  const tipSpan = Math.min(28, (activeEndDeg - startDeg) * 0.35);
+  const tipStartDeg = activeEndDeg - tipSpan;
+  const tipPath = tipSpan > 3 ? buildArcPath(cx, cy, r, tipStartDeg, activeEndDeg) : '';
+  const [tsx, tsy] = polarToXY(cx, cy, r, tipStartDeg);
+  const [tex, tey] = polarToXY(cx, cy, r, activeEndDeg);
+  const gradId = `arcGlowTip_${Math.round(pct)}_${sc.color.replace('#','')}`;
 
   let nodesSvg = '';
   if (sc.kind === 'nodes' && sc.nodes && sc.nodes.length > 1) {
@@ -1080,17 +1113,25 @@ function buildRadialRingSvg(sc) {
     const activeNodePct = (activeIdx * 100) / (sc.nodes.length - 1);
     if (Math.abs(pct - activeNodePct) > 2) {
       const [hx, hy] = polarToXY(cx, cy, r, activeEndDeg);
-      nodesSvg += `<circle class="svg-dot-ripple" cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="6" fill="none" stroke="rgba(255,255,255,0.78)" stroke-width="1.6"/><circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="4.8" fill="${sc.color}" stroke="#fff" stroke-width="1.8"/>`;
+      nodesSvg += `<circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="10" fill="#fff" opacity="0.22"/><circle class="svg-dot-ripple" cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="6" fill="none" stroke="rgba(255,255,255,0.78)" stroke-width="1.6"/><circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="4.8" fill="#fff" stroke="${sc.color}" stroke-width="1.8"/>`;
     }
   } else {
     const [tx, ty] = polarToXY(cx, cy, r, activeEndDeg);
-    nodesSvg = `<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="12" fill="#fff" opacity="0.24"/><circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="8" fill="${sc.color}" opacity="0.55"/><circle class="svg-dot-ripple" cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="6.5" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.8"/><circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="5" fill="#fff" stroke="${sc.color}" stroke-width="1.5"/>`;
+    nodesSvg = `<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="14" fill="#fff" opacity="0.24"/><circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="8" fill="${sc.color}" opacity="0.55"/><circle class="svg-dot-ripple" cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="6.5" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.8"/><circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="5" fill="#fff" stroke="${sc.color}" stroke-width="1.5"/>`;
   }
 
   return `
     <svg class="radial-svg-ring" viewBox="0 0 450 450" shape-rendering="geometricPrecision">
+      <defs>
+        <linearGradient id="${gradId}" gradientUnits="userSpaceOnUse" x1="${tsx.toFixed(1)}" y1="${tsy.toFixed(1)}" x2="${tex.toFixed(1)}" y2="${tey.toFixed(1)}">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+          <stop offset="65%" stop-color="#ffffff" stop-opacity="0.55"/>
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0.96"/>
+        </linearGradient>
+      </defs>
       <path d="${bgPath}" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="10" stroke-linecap="round"/>
       <path d="${fgPath}" fill="none" stroke="${sc.color}" stroke-width="10" stroke-linecap="round"/>
+      ${tipPath ? `<path d="${tipPath}" fill="none" stroke="url(#${gradId})" stroke-width="10" stroke-linecap="round"/>` : ''}
       ${nodesSvg}
     </svg>
   `;
@@ -1136,23 +1177,28 @@ function buildStage1HTML(sc, interactive) {
 function buildStage2HTML(sc, interactive) {
   const clickCard = interactive ? 'onclick="goStage(3)"' : '';
   const backBtn = interactive ? `<button class="expand-back-chip" onclick="goStage(1)">← 表盘</button>` : `<span class="expand-back-chip">ExpandView2</span>`;
+  const mediaBackdrop = sc.kind === 'media'
+    ? `<div class="album-card-backdrop">${getAlbumCoverSvg()}</div><div class="album-card-scrim"></div>`
+    : '';
   const mainCard = expandVariant === 'rich' ? `
-    <div class="rich-expand-card" style="--rich-start:${sc.expandGradient[0]};--rich-end:${sc.expandGradient[1]}" ${clickCard}>
-      <div class="rich-title">${sc.appName} · 富卡片 (182×132dp)</div>
-      <div class="rich-hero" data-live-chrono="${sc.kind === 'chrono'}">${sc.expandPrimary}</div>
-      <div class="rich-sub">${sc.expandSecondary}</div>
-      <div class="rich-btn-row" onclick="event.stopPropagation()">
+    <div class="rich-expand-card" style="--rich-start:${sc.expandGradient[0]};--rich-end:${sc.expandGradient[1]};position:relative;overflow:hidden;" ${clickCard}>
+      ${mediaBackdrop}
+      <div class="rich-title" style="position:relative;z-index:1;">${sc.appName} · 富卡片 (182×132dp)</div>
+      <div class="rich-hero" style="position:relative;z-index:1;" data-live-chrono="${sc.kind === 'chrono'}">${sc.expandPrimary}</div>
+      <div class="rich-sub" style="position:relative;z-index:1;">${sc.expandSecondary}</div>
+      <div class="rich-btn-row" style="position:relative;z-index:1;" onclick="event.stopPropagation()">
         <button class="samsung-capsule-btn" onclick="goStage(3)">详情</button>
         <button class="samsung-capsule-btn" onclick="goStage(1)">收起</button>
       </div>
     </div>
   ` : `
     <div class="expand-card" style="--exp-start:${sc.expandGradient[0]};--exp-end:${sc.expandGradient[1]}" ${clickCard}>
+      ${mediaBackdrop}
       ${renderAppLogo(sc, 54, '50%')}
       <div class="expand-texts">
         <div class="expand-primary">${sc.expandPrimary}</div>
         <div class="expand-secondary">${sc.expandSecondary}</div>
-        ${typeof sc.progress === 'number' && sc.progress > 0 ? `<div class="expand-progress-mini"><div class="expand-progress-fill" style="width:${sc.progress}%;background:${sc.color}"></div></div>` : ''}
+        ${typeof sc.progress === 'number' && sc.progress > 0 ? `<div class="expand-progress-mini"><div class="expand-progress-fill" style="width:${sc.progress}%;background:linear-gradient(90deg, ${sc.color}, #fff)"></div></div>` : ''}
       </div>
     </div>
   `;
@@ -1260,16 +1306,24 @@ function buildStage3HTML(sc, interactive, variantOverride = null) {
     </div>
   `;
 
+  const albumDetailBg = sc.kind === 'media'
+    ? `<div class="detail-album-backdrop">${getAlbumCoverSvg()}</div><div class="album-card-scrim"></div>`
+    : '';
+  const albumCenterThumb = sc.kind === 'media'
+    ? `<div class="album-thumb-58">${getAlbumCoverSvg()}</div>`
+    : '';
+
   if (mode === 'circular') {
     const stepText = sc.nodes ? `<div class="radial-node-pill"><span class="status-pulse-dot" style="--dot-color:${sc.color}"></span> ${buildNodeStatusText(sc)}</div>` : '';
     const extraMiddle = sc.kind === 'wave' ? `<div style="margin-top:4px">${buildPseudoWaveHtml(sc.color)}</div>` : buildMetricsHtml(sc);
     return `
       <div class="layer detail-bg" style="${glowStyle} padding:32px 46px 30px;">
-        ${glowHtml}
+        ${albumDetailBg}${glowHtml}
         ${buildRadialRingSvg(sc)}
         ${badgeHtml}
-        <div class="detail-center" style="gap:6px;">
-          <div class="radial-center-hero" ${sc.kind === 'chrono' ? 'data-live-chrono="true"' : ''}>${sc.heroValue}</div>
+        <div class="detail-center" style="gap:5px;">
+          ${albumCenterThumb}
+          <div class="radial-center-hero" ${sc.kind === 'chrono' ? 'data-live-chrono="true"' : ''} style="${sc.kind === 'media' ? 'font-size:28px;' : ''}">${sc.heroValue}</div>
           <div class="detail-title" style="font-size:20px;">${sc.detailTitle}</div>
           <div class="detail-subtitle" style="font-size:13px;max-width:280px;">${sc.detailSubtitle}</div>
           ${stepText}${extraMiddle}
@@ -1284,9 +1338,10 @@ function buildStage3HTML(sc, interactive, variantOverride = null) {
 
   return `
     <div class="layer detail-bg" style="${glowStyle}">
-      ${glowHtml}
+      ${albumDetailBg}${glowHtml}
       ${badgeHtml}
       <div class="detail-center">
+        ${albumCenterThumb}
         <div class="detail-title">${sc.detailTitle}</div>
         <div class="detail-subtitle">${sc.detailSubtitle}</div>
         ${buildHeroZoneCard(sc)}

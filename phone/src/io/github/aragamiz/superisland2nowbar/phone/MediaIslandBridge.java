@@ -221,8 +221,10 @@ public final class MediaIslandBridge {
             Bitmap art = meta.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
             if (art == null) art = meta.getBitmap(MediaMetadata.METADATA_KEY_ART);
             if (art != null) {
-                Bitmap scaled = Bitmap.createScaledBitmap(art, 64, 64, true);
-                iconB64 = LogoGenerator.bitmapToBase64(scaled);
+                Bitmap scaled = Bitmap.createScaledBitmap(art, 128, 128, true);
+                java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+                scaled.compress(Bitmap.CompressFormat.JPEG, 82, bos);
+                iconB64 = android.util.Base64.encodeToString(bos.toByteArray(), android.util.Base64.NO_WRAP);
             }
         }
         if (iconB64.isEmpty()) {
@@ -237,6 +239,8 @@ public final class MediaIslandBridge {
             j.put("app", appLabel);
             j.put("source", "media_session");
             j.put("scene", "media");
+            j.put("artist", artist);
+            j.put("album", album);
             j.put("title", song);
             j.put("text", detail.length() > 0 ? detail.toString() : appLabel);
             j.put("shortText", shortText);

@@ -116,6 +116,8 @@ public final class NowBarPublisher {
         tapIntent.putExtra("timerWallMs", timerWallMs);
         tapIntent.putExtra("phoneNowMs", phoneNowMs);
         tapIntent.putExtra("scene", j.optString("scene", ""));
+        tapIntent.putExtra("artist", j.optString("artist", ""));
+        tapIntent.putExtra("album", j.optString("album", ""));
         if (!iconB64.isEmpty()) tapIntent.putExtra("iconB64", iconB64);
 
         PendingIntent pi = PendingIntent.getActivity(
