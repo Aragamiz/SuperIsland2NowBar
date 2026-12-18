@@ -331,32 +331,6 @@ public class IslandDetailActivity extends Activity {
         scroller.addView(content, new ScrollView.LayoutParams(
                 ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT));
 
-        // Swipe UP anywhere to dismiss this island (syncs island_dismiss back to phone)
-        final float[] touchStart = new float[2];
-        scroller.setOnTouchListener((v, ev) -> {
-            switch (ev.getActionMasked()) {
-                case MotionEvent.ACTION_DOWN:
-                    touchStart[0] = ev.getRawX();
-                    touchStart[1] = ev.getRawY();
-                    break;
-                case MotionEvent.ACTION_UP:
-                case MotionEvent.ACTION_CANCEL:
-                    float dx = ev.getRawX() - touchStart[0];
-                    float dy = ev.getRawY() - touchStart[1];
-                    boolean atBottom = !scroller.canScrollVertically(1);
-                    if (atBottom && dy < -dp(60) && Math.abs(dy) > Math.abs(dx) * 1.3f) {
-                        content.animate().translationY(-dp(96)).alpha(0f).setDuration(170)
-                                .withEndAction(() -> {
-                                    if (currentKey != null) NowBarPublisher.dismissByUser(this, currentKey);
-                                    finish();
-                                }).start();
-                        return true;
-                    }
-                    break;
-            }
-            return false;
-        });
-
         screen.addView(scroller, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 

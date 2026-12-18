@@ -56,6 +56,11 @@ public final class GitHubUpdater {
         return "0.9.0";
     }
 
+    public static String getDisplayVersion(Context ctx) {
+        String c = BuildMeta.GIT_COMMIT;
+        return (c != null && !c.isEmpty()) ? (getCurrentVersion(ctx) + "+" + c) : getCurrentVersion(ctx);
+    }
+
     public static void checkAsync(Context ctx, Callback cb) {
         final Context appCtx = ctx.getApplicationContext();
         final String cur = getCurrentVersion(appCtx);

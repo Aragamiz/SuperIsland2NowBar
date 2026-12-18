@@ -236,9 +236,13 @@ public class RfcommServerService extends Service {
                 FileLogger.i(TAG, "PONG RTT = " + rtt + " ms");
             } else if ("island_dismiss".equals(type)) {
                 String key = obj.optString("key", "");
-                FileLogger.i(TAG, "Watch dismissed island key=" + key);
-                PhoneIslandDemo.stopSimulationByKey(this, key);
-                SuperIslandListenerService.onWatchDismissed(key);
+                boolean clearPhone = ChatIslandRuleEngine.isClearPhoneOnWatchDismiss(this);
+                FileLogger.i(TAG, "Watch dismissed island key=" + key + " clearPhone=" + clearPhone);
+                if (clearPhone) {
+                    PhoneIslandDemo.stopSimulationByKey(this, key);
+                    WebSceneDemos.cancelIfMatch(this, key);
+                }
+                SuperIslandListenerService.onWatchDismissed(key, clearPhone);
             }
         } catch (Exception e) {
             Log.w(TAG, "handleIncoming parse error: " + e.getMessage());

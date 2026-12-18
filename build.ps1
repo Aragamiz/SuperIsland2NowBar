@@ -27,6 +27,13 @@ $KeyPass = if ($env:SI2NB_KEY_PASS) { $env:SI2NB_KEY_PASS } else { "flipclock" }
 $OutDir = Join-Path $Here "build\out"
 New-Item -ItemType Directory -Path $OutDir -Force | Out-Null
 
+$GitCommit = ""
+try {
+    $GitCommit = (& git -C $Here rev-parse --short HEAD 2>$null | Select-Object -First 1)
+    if ($GitCommit) { $GitCommit = $GitCommit.Trim() }
+} catch {}
+if (-not $GitCommit) { $GitCommit = "dev" }
+
 function Build-Module {
     param(
         [string]$ModuleName,
@@ -64,6 +71,18 @@ function Build-Module {
         $CpParts = @("android-all.jar")
         foreach ($j in $ExtraJars) { $CpParts += $j }
         $Cp = $CpParts -join ";"
+
+        $MetaDir = Join-Path $WorkDir ("gen\io\github\aragamiz\superisland2nowbar\" + $ModuleName)
+        New-Item -ItemType Directory -Path $MetaDir -Force | Out-Null
+        $MetaCode = @"
+package io.github.aragamiz.superisland2nowbar.$ModuleName;
+
+public final class BuildMeta {
+    public static final String GIT_COMMIT = "$GitCommit";
+    private BuildMeta() {}
+}
+"@
+        [System.IO.File]::WriteAllText((Join-Path $MetaDir "BuildMeta.java"), $MetaCode, (New-Object System.Text.UTF8Encoding($false)))
 
         $JavaFiles = (Get-ChildItem -Recurse -Filter *.java "src","gen").FullName
         & "$JdkBin\javac.exe" -encoding UTF-8 -source 11 -target 11 -nowarn `

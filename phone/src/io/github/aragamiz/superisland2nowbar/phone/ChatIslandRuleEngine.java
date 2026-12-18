@@ -39,6 +39,7 @@ public final class ChatIslandRuleEngine {
     private static final String KEY_MATCH_TIME = "chat_match_time";
     private static final String KEY_TARGET_PKGS = "chat_target_pkgs";
     private static final String KEY_AUTO_EXPIRE_SEC = "chat_auto_expire_sec";
+    private static final String KEY_CLEAR_PHONE_ON_DISMISS = "clear_phone_on_watch_dismiss";
 
     public static final String DEFAULT_INCLUDE_KEYWORDS = "@, ok";
     public static final String DEFAULT_EXCLUDE_KEYWORDS = "";
@@ -112,6 +113,14 @@ public final class ChatIslandRuleEngine {
 
     public static void setMediaEnabled(Context ctx, boolean enabled) {
         prefs(ctx).edit().putBoolean(KEY_MEDIA_ENABLED, enabled).apply();
+    }
+
+    public static boolean isClearPhoneOnWatchDismiss(Context ctx) {
+        return prefs(ctx).getBoolean(KEY_CLEAR_PHONE_ON_DISMISS, false);
+    }
+
+    public static void setClearPhoneOnWatchDismiss(Context ctx, boolean enabled) {
+        prefs(ctx).edit().putBoolean(KEY_CLEAR_PHONE_ON_DISMISS, enabled).apply();
     }
 
     public static boolean isChatEnabled(Context ctx) {

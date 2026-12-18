@@ -2,11 +2,13 @@ package io.github.aragamiz.superisland2nowbar.phone;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
@@ -114,7 +116,7 @@ public class MainActivity extends Activity {
         titleRow.addView(title);
 
         TextView verBadge = new TextView(this);
-        verBadge.setText("v" + GitHubUpdater.getCurrentVersion(this));
+        verBadge.setText("v" + GitHubUpdater.getDisplayVersion(this));
         verBadge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         verBadge.setTypeface(Typeface.DEFAULT_BOLD);
         verBadge.setTextColor(0xFF93C5FD);
@@ -209,6 +211,13 @@ public class MainActivity extends Activity {
                     ChatIslandRuleEngine.setMediaEnabled(this, checked);
                     MediaIslandBridge.refreshNow(true);
                     toast(getString(checked ? R.string.toast_media_on : R.string.toast_media_off));
+                    refresh();
+                });
+
+        makeSwitchRow(card, getString(R.string.sw_clear_phone),
+                getString(R.string.sw_clear_phone_desc),
+                ChatIslandRuleEngine.isClearPhoneOnWatchDismiss(this), (btn, checked) -> {
+                    ChatIslandRuleEngine.setClearPhoneOnWatchDismiss(this, checked);
                     refresh();
                 });
 
@@ -417,7 +426,7 @@ public class MainActivity extends Activity {
             WebSceneDemos.Scene s = WebSceneDemos.SCENES[i];
             items[i] = (i + 1) + ". " + s.label;
         }
-        new AlertDialog.Builder(this)
+        new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
                 .setTitle(R.string.dbg_web_demo_title)
                 .setSingleChoiceItems(items, selectedWebSceneIdx, (d, which) -> {
                     selectedWebSceneIdx = which;
@@ -449,7 +458,7 @@ public class MainActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.addView(makeActionBtn(getString(R.string.btn_check_update), true, this::runUpdateCheck), rowWeightLp(0, dp(6)));
-        row.addView(makeActionBtn(getString(R.string.btn_about_fmt, GitHubUpdater.getCurrentVersion(this)),
+        row.addView(makeActionBtn(getString(R.string.btn_about_fmt, GitHubUpdater.getDisplayVersion(this)),
                 false, this::showAboutDialog), rowWeightLp(dp(6), 0));
         card.addView(row);
 
@@ -464,7 +473,7 @@ public class MainActivity extends Activity {
     private void showKeywordConfigDialog() {
         EditText input = makeDialogEditText(ChatIslandRuleEngine.getIncludeKeywordsRaw(this),
                 getString(R.string.dlg_allow_hint));
-        new AlertDialog.Builder(this)
+        new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
                 .setTitle(R.string.dlg_allow_title)
                 .setMessage(R.string.dlg_allow_msg)
                 .setView(wrapDialogPadding(input))
@@ -485,7 +494,7 @@ public class MainActivity extends Activity {
     private void showExcludeConfigDialog() {
         EditText input = makeDialogEditText(ChatIslandRuleEngine.getExcludeKeywordsRaw(this),
                 getString(R.string.dlg_block_hint));
-        new AlertDialog.Builder(this)
+        new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
                 .setTitle(R.string.dlg_block_title)
                 .setMessage(R.string.dlg_block_msg)
                 .setView(wrapDialogPadding(input))
@@ -516,7 +525,7 @@ public class MainActivity extends Activity {
         boolean[] checked = new boolean[pkgs.size()];
         for (int i = 0; i < pkgs.size(); i++) checked[i] = selected.contains(pkgs.get(i));
 
-        new AlertDialog.Builder(this)
+        new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
                 .setTitle(R.string.dlg_apps_title)
                 .setMultiChoiceItems(labels.toArray(new CharSequence[0]), checked, (d, idx, isChecked) -> checked[idx] = isChecked)
                 .setPositiveButton(R.string.btn_save, (d, w) -> {
@@ -550,7 +559,7 @@ public class MainActivity extends Activity {
             toast(getString(R.string.toast_no_apps));
             return;
         }
-        new AlertDialog.Builder(this)
+        new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
                 .setTitle(R.string.dlg_pick_app)
                 .setItems(names.toArray(new CharSequence[0]), (d, which) -> {
                     currentSelected.add(pkgs.get(which));
@@ -572,7 +581,7 @@ public class MainActivity extends Activity {
         int cur = ChatIslandRuleEngine.getAutoExpireSec(this);
         int curIdx = 1;
         for (int i = 0; i < values.length; i++) if (values[i] == cur) curIdx = i;
-        new AlertDialog.Builder(this)
+        new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
                 .setTitle(R.string.dlg_expire_title)
                 .setSingleChoiceItems(labels, curIdx, (d, which) -> {
                     ChatIslandRuleEngine.setAutoExpireSec(this, values[which]);
@@ -585,7 +594,7 @@ public class MainActivity extends Activity {
 
     private void showChatRuleTesterDialog() {
         EditText input = makeDialogEditText(getString(R.string.dlg_chat_test_sample), "");
-        new AlertDialog.Builder(this)
+        new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
                 .setTitle(R.string.dlg_chat_test_title)
                 .setMessage(R.string.dlg_chat_test_msg)
                 .setView(wrapDialogPadding(input))
@@ -625,14 +634,14 @@ public class MainActivity extends Activity {
         toast(getString(R.string.toast_checking_update));
         GitHubUpdater.checkAsync(this, res -> {
             if (!res.ok) {
-                new AlertDialog.Builder(this)
+                new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
                         .setTitle(R.string.dlg_update_fail)
                         .setMessage(res.error != null ? res.error : getString(R.string.dlg_update_fail_net))
                         .setPositiveButton(R.string.btn_ok, null)
                         .show();
                 return;
             }
-            AlertDialog.Builder ab = new AlertDialog.Builder(this);
+            AlertDialog.Builder ab = new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK);
             String notes = res.notes == null ? "" : res.notes;
             if (res.hasUpdate) {
                 ab.setTitle(getString(R.string.dlg_update_new_fmt, res.latestVersion))
@@ -650,13 +659,65 @@ public class MainActivity extends Activity {
     }
 
     private void showAboutDialog() {
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.dlg_about_title)
-                .setMessage(getString(R.string.dlg_about_body_fmt,
-                        GitHubUpdater.getCurrentVersion(this), GitHubUpdater.REPO_URL))
-                .setPositiveButton(R.string.btn_open_github, (d, w) -> openUrl(GitHubUpdater.REPO_URL))
-                .setNegativeButton(R.string.btn_close, null)
-                .show();
+        final Dialog dlg = new Dialog(this);
+        dlg.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        if (dlg.getWindow() != null) {
+            dlg.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        }
+
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(20), dp(20), dp(20), dp(16));
+        box.setBackground(roundBg(C_CARD, C_CARD_BORDER, dp(22)));
+
+        LinearLayout head = new LinearLayout(this);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+
+        TextView ttl = new TextView(this);
+        ttl.setText(R.string.dlg_about_title);
+        ttl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
+        ttl.setTypeface(Typeface.DEFAULT_BOLD);
+        ttl.setTextColor(Color.WHITE);
+        ttl.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        head.addView(ttl);
+
+        TextView vChip = new TextView(this);
+        vChip.setText("v" + GitHubUpdater.getDisplayVersion(this));
+        vChip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        vChip.setTypeface(Typeface.DEFAULT_BOLD);
+        vChip.setTextColor(0xFF93C5FD);
+        vChip.setPadding(dp(8), dp(2), dp(8), dp(2));
+        vChip.setBackground(roundBg(0x283B82F6, 0x553B82F6, dp(99)));
+        head.addView(vChip);
+        box.addView(head);
+
+        TextView msg = new TextView(this);
+        msg.setText(getString(R.string.dlg_about_body_fmt,
+                GitHubUpdater.getDisplayVersion(this), GitHubUpdater.REPO_URL));
+        msg.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        msg.setLineSpacing(dp(2), 1.15f);
+        msg.setTextColor(0xFFCBD5E1);
+        msg.setPadding(0, dp(14), 0, dp(16));
+        box.addView(msg);
+
+        LinearLayout btnRow = new LinearLayout(this);
+        btnRow.setOrientation(LinearLayout.HORIZONTAL);
+        btnRow.addView(makeActionBtn(getString(R.string.btn_open_github), true, () -> {
+            dlg.dismiss();
+            openUrl(GitHubUpdater.REPO_URL);
+        }), rowWeightLp(0, dp(6)));
+        btnRow.addView(makeActionBtn(getString(R.string.btn_close), false, dlg::dismiss), rowWeightLp(dp(6), 0));
+        box.addView(btnRow);
+
+        ScrollView sv = new ScrollView(this);
+        sv.addView(box);
+        dlg.setContentView(sv);
+        if (dlg.getWindow() != null) {
+            int maxW = Math.round(getResources().getDisplayMetrics().widthPixels * 0.90f);
+            dlg.getWindow().setLayout(maxW, LinearLayout.LayoutParams.WRAP_CONTENT);
+        }
+        dlg.show();
     }
 
     private void openUrl(String url) {

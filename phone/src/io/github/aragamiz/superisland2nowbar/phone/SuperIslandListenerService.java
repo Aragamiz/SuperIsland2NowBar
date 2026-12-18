@@ -114,6 +114,10 @@ public class SuperIslandListenerService extends NotificationListenerService {
     }
 
     public static void onWatchDismissed(String key) {
+        onWatchDismissed(key, false);
+    }
+
+    public static void onWatchDismissed(String key, boolean cancelPhoneNotif) {
         if (key == null || key.isEmpty()) return;
         SuperIslandListenerService svc = instance;
         if (svc == null) return;
@@ -121,7 +125,12 @@ public class SuperIslandListenerService extends NotificationListenerService {
         svc.dismissedSigByKey.put(key, sig != null ? sig : "");
         svc.cancelExpiryTask(key);
         svc.activeIslands.remove(key);
-        FileLogger.i(TAG, "Suppressed dismissed island key=" + key);
+        if (cancelPhoneNotif) {
+            try {
+                svc.cancelNotification(key);
+            } catch (Throwable ignored) {}
+        }
+        FileLogger.i(TAG, "Suppressed dismissed island key=" + key + " cancelPhone=" + cancelPhoneNotif);
     }
 
     private void scanAndSyncActive(boolean forceSend) {

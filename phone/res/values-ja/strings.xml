@@ -22,6 +22,8 @@
 
     <string name="sw_media_island">🎵 音楽再生メディア島 (曲名 / アーティスト / アルバム)</string>
     <string name="sw_media_island_desc">MediaSession からメタデータとジャケットを取得</string>
+    <string name="sw_clear_phone">🗑️ ウォッチで消去時にスマホ側も削除</string>
+    <string name="sw_clear_phone_desc">既定OFF：ウォッチ側のスワイプ/閉じる操作ではスマホ側を維持します</string>
     <string name="toast_media_on">音楽メディア島を有効にしました</string>
     <string name="toast_media_off">音楽メディア島を無効にしました</string>
 

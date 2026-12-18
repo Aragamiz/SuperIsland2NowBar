@@ -22,6 +22,8 @@
 
     <string name="sw_media_island">🎵 Music Media Island (Title / Artist / Album / Progress)</string>
     <string name="sw_media_island_desc">Reads MediaSession metadata &amp; cover art (works for players without notifications)</string>
+    <string name="sw_clear_phone">🗑️ Also clear phone island on watch dismiss</string>
+    <string name="sw_clear_phone_desc">Off by default: swiping/closing on watch keeps phone notification intact</string>
     <string name="toast_media_on">Music Media Island enabled</string>
     <string name="toast_media_off">Music Media Island disabled</string>
 

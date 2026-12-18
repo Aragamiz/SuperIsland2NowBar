@@ -95,6 +95,13 @@ public final class WebSceneDemos {
 
     private WebSceneDemos() {}
 
+    public static void cancelIfMatch(Context ctx, String key) {
+        if (key != null && key.startsWith("web_demo_")) {
+            NotificationManager nm = ctx.getSystemService(NotificationManager.class);
+            if (nm != null) nm.cancel(3002);
+        }
+    }
+
     public static void pushScene(Context ctx, int idx, int customProgress, boolean pushWatch) {
         if (idx < 0 || idx >= SCENES.length) return;
         Scene s = SCENES[idx];

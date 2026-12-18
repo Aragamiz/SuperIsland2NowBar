@@ -22,6 +22,8 @@
 
     <string name="sw_media_island">🎵 音樂播放媒體島轉發 (歌名 / 作者 / 專輯 / 進度)</string>
     <string name="sw_media_island_desc">直接讀取 MediaSession 中繼資料與封面</string>
+    <string name="sw_clear_phone">🗑️ 手錶滑掉/關閉時同步清理手機端</string>
+    <string name="sw_clear_phone_desc">預設關閉：手錶左滑或點關閉僅消除手錶島，保留手機實況</string>
     <string name="toast_media_on">已開啟音樂媒體島轉發</string>
     <string name="toast_media_off">已關閉音樂媒體島轉發</string>
 

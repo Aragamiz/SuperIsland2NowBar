@@ -2,10 +2,12 @@ package io.github.aragamiz.superisland2nowbar.watch;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.app.Notification;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.util.TypedValue;
@@ -69,7 +71,7 @@ public class MainActivity extends Activity {
         headRow.addView(title);
 
         TextView ver = new TextView(this);
-        ver.setText("v" + GitHubUpdater.getCurrentVersion(this));
+        ver.setText("v" + GitHubUpdater.getDisplayVersion(this));
         ver.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
         ver.setTypeface(Typeface.DEFAULT_BOLD);
         ver.setTextColor(0xFF93C5FD);
@@ -212,7 +214,7 @@ public class MainActivity extends Activity {
         // 4. Update Checker & About Card
         LinearLayout metaCard = makeCard();
         addDebugBtn(metaCard, getString(R.string.btn_check_update), this::runUpdateCheck);
-        addDebugBtn(metaCard, getString(R.string.btn_about_fmt, GitHubUpdater.getCurrentVersion(this)), this::showAboutDialog);
+        addDebugBtn(metaCard, getString(R.string.btn_about_fmt, GitHubUpdater.getDisplayVersion(this)), this::showAboutDialog);
         root.addView(metaCard);
 
         scroll.addView(root);
@@ -277,12 +279,58 @@ public class MainActivity extends Activity {
     }
 
     private void showAboutDialog() {
-        new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
-                .setTitle(R.string.dlg_about_title)
-                .setMessage(getString(R.string.dlg_about_msg_fmt,
-                        GitHubUpdater.getCurrentVersion(this), GitHubUpdater.REPO_URL))
-                .setPositiveButton(R.string.btn_close, null)
-                .show();
+        final Dialog dlg = new Dialog(this);
+        dlg.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        if (dlg.getWindow() != null) {
+            dlg.getWindow().setBackgroundDrawable(new ColorDrawable(Color.BLACK));
+        }
+
+        ScrollView sv = new ScrollView(this);
+        sv.setBackgroundColor(Color.BLACK);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER_HORIZONTAL);
+        box.setPadding(dp(20), dp(22), dp(20), dp(24));
+
+        TextView ttl = new TextView(this);
+        ttl.setText(R.string.dlg_about_title);
+        ttl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        ttl.setTypeface(Typeface.DEFAULT_BOLD);
+        ttl.setTextColor(Color.WHITE);
+        ttl.setGravity(Gravity.CENTER);
+        box.addView(ttl);
+
+        TextView vChip = new TextView(this);
+        vChip.setText("v" + GitHubUpdater.getDisplayVersion(this));
+        vChip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
+        vChip.setTypeface(Typeface.DEFAULT_BOLD);
+        vChip.setTextColor(0xFF93C5FD);
+        vChip.setPadding(dp(8), dp(2), dp(8), dp(2));
+        vChip.setBackground(roundBg(0x283B82F6, 0x553B82F6, dp(99)));
+        LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        vlp.topMargin = dp(6);
+        box.addView(vChip, vlp);
+
+        TextView msg = new TextView(this);
+        msg.setText(getString(R.string.dlg_about_msg_fmt,
+                GitHubUpdater.getDisplayVersion(this), GitHubUpdater.REPO_URL));
+        msg.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+        msg.setLineSpacing(dp(2), 1.12f);
+        msg.setTextColor(0xFFCBD5E1);
+        msg.setGravity(Gravity.CENTER);
+        msg.setPadding(0, dp(10), 0, dp(12));
+        box.addView(msg);
+
+        Button close = makeActionBtn(getString(R.string.btn_close), true, dlg::dismiss);
+        box.addView(close, new LinearLayout.LayoutParams(dp(112), dp(34)));
+
+        sv.addView(box);
+        dlg.setContentView(sv);
+        if (dlg.getWindow() != null) {
+            dlg.getWindow().setLayout(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT);
+        }
+        dlg.show();
     }
 
     private void triggerPreset(String preset) {

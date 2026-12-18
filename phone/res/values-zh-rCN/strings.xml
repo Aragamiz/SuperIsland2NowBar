@@ -22,6 +22,8 @@
 
     <string name="sw_media_island">🎵 音乐播放媒体岛转发 (歌名 / 作者 / 专辑 / 进度)</string>
     <string name="sw_media_island_desc">直接读取 MediaSession 元数据与封面（适配网易云/QQ音乐等不发通知的播放器）</string>
+    <string name="sw_clear_phone">🗑️ 手表划掉/关闭时同步清理手机侧</string>
+    <string name="sw_clear_phone_desc">默认关闭：手表左滑或点关闭仅消除手表岛，不清理手机端实况</string>
     <string name="toast_media_on">已开启音乐媒体岛转发</string>
     <string name="toast_media_off">已关闭音乐媒体岛转发</string>
 

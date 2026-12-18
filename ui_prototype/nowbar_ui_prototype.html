@@ -1601,6 +1601,7 @@ function renderStageArea() {
       </div>
       ${wrapWatch(inner, '', sc.toastHint)}
     `;
+    bindExpandLeftSwipe(area);
   } else if (viewMode === 'trio') {
     area.className = 'stage-area trio-mode';
     area.innerHTML = `<div class="trio-grid">
@@ -1647,6 +1648,60 @@ function renderInspector() {
       2. 可拖动顶部 <b>进度测试滑块</b> 实时验证环形圆点、发光光标与氛围光跟随效果。
     </div>
   `;
+}
+
+function bindExpandLeftSwipe(root) {
+  if (!root) return;
+  root.querySelectorAll('.expand-card, .rich-expand-card').forEach(card => {
+    let sx = 0, sy = 0, dragging = false, swiped = false;
+    card.style.touchAction = 'pan-y';
+    card.addEventListener('pointerdown', e => {
+      if (e.target.closest('button')) return;
+      sx = e.clientX; sy = e.clientY; dragging = true; swiped = false;
+      card.style.transition = 'none';
+    });
+    card.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dy) > 26 && Math.abs(dx) < Math.abs(dy)) { dragging = false; card.style.transform = ''; card.style.opacity = ''; return; }
+      if (dx < -8) {
+        swiped = true;
+        card.style.transform = `translateX(${dx}px)`;
+        card.style.opacity = String(Math.max(0.15, 1 + dx / 180));
+      }
+    });
+    const endDrag = e => {
+      if (!dragging) return;
+      dragging = false;
+      const dx = e.clientX - sx;
+      if (dx < -64) {
+        card.style.transition = 'transform 0.2s ease, opacity 0.2s ease';
+        card.style.transform = 'translateX(-125%)';
+        card.style.opacity = '0';
+        card.dataset.swiped = '1';
+        setTimeout(() => {
+          card.style.display = 'none';
+          const list = root.querySelector('.expand-list');
+          const visible = list ? [...list.children].filter(el => el.style.display !== 'none') : [];
+          if (!visible.length) goStage(1);
+        }, 210);
+      } else {
+        card.style.transition = 'transform 0.18s ease, opacity 0.18s ease';
+        card.style.transform = '';
+        card.style.opacity = '';
+        if (swiped) setTimeout(() => { card.dataset.swiped = ''; }, 50);
+      }
+    };
+    card.addEventListener('pointerup', endDrag);
+    card.addEventListener('pointercancel', endDrag);
+    card.addEventListener('click', e => {
+      if (card.dataset.swiped === '1') {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        card.dataset.swiped = '';
+      }
+    }, true);
+  });
 }
 
 function goStage(s) { currentStage = s; renderStageArea(); renderInspector(); }
