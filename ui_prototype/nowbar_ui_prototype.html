@@ -382,6 +382,106 @@
     cursor: pointer;
   }
 
+  /* Icon-only circular Now Bar style (One UI 8 Watch "仅图标") */
+  .nowbar-orb-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    transition: transform 0.16s ease;
+  }
+  .nowbar-orb-wrap:hover { transform: scale(1.06); }
+  .nowbar-orb {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 800;
+    border: 2px solid rgba(255, 255, 255, 0.28);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(12px);
+  }
+  .orb-dots {
+    display: flex;
+    gap: 5px;
+    margin-top: 5px;
+  }
+  .orb-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.35);
+  }
+  .orb-dot.active { background: #fff; }
+
+  /* ==================== STAGE 3: CIRCULAR RADIAL MODE ==================== */
+  .radial-svg-ring {
+    position: absolute;
+    inset: 0;
+    width: 450px;
+    height: 450px;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .radial-center-hero {
+    font-size: 44px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.05;
+    letter-spacing: 0.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .radial-node-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 13px;
+    color: #e2e8f0;
+    margin-top: 6px;
+  }
+  .circular-btn-row {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    justify-content: center;
+    z-index: 3;
+    margin-bottom: 10px;
+  }
+  .circular-action-btn {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(173, 173, 173, 0.28);
+    color: #fafafa;
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.16s ease, background 0.16s ease;
+  }
+  .circular-action-btn:hover { transform: scale(1.06); background: rgba(173, 173, 173, 0.44); }
+  .circular-action-btn.danger {
+    background: rgba(239, 68, 68, 0.26);
+    border-color: rgba(248, 113, 113, 0.45);
+    color: #fecaca;
+  }
+  .circular-btn-label {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 4px;
+    text-align: center;
+  }
+
   /* ==================== STAGE 2: EXPAND VIEW ==================== */
   .expand-bg {
     background:
@@ -819,7 +919,15 @@
     <div class="pill-group" id="modeSwitch">
       <button class="pill-btn active" data-mode="single">单表交互演示</button>
       <button class="pill-btn" data-mode="trio">三态平铺总览</button>
-      <button class="pill-btn" data-mode="compare">当前实现 vs 目标重构</button>
+      <button class="pill-btn" data-mode="compare">方案共存对比</button>
+    </div>
+    <div class="pill-group" id="stage1StyleSwitch" title="One UI 8 Watch 桌面态样式">
+      <button class="pill-btn active" data-s1="pill">桌面: 胶囊条</button>
+      <button class="pill-btn" data-s1="icon">桌面: 仅圆形图标</button>
+    </div>
+    <div class="pill-group" id="detailStyleSwitch" title="详情页布局风格（共存切换）">
+      <button class="pill-btn active" data-s3="circular">详情: ◎ 官方环形圆表 UI</button>
+      <button class="pill-btn" data-s3="card">详情: ▭ 经典卡片 UI</button>
     </div>
     <button class="scene-chip" id="guideToggle" title="切换 450×450 圆表安全内圈标注">
       <span>◎ 显示圆屏安全圈</span>
@@ -949,10 +1057,12 @@ const SCENARIOS = {
 };
 
 let currentScenarioKey = 'meituan';
-let viewMode = 'single'; // 'single' | 'trio' | 'compare'
-let currentStage = 1;    // 1 | 2 | 3
+let viewMode = 'single';     // 'single' | 'trio' | 'compare'
+let currentStage = 1;        // 1 | 2 | 3
 let showGuides = false;
 let expandVariant = 'general'; // 'general' | 'rich'
+let stage1Style = 'pill';    // 'pill' | 'icon'
+let detailStyle = 'circular'; // 'circular' | 'card'
 let liveSeconds = 84.68;
 
 setInterval(() => {
@@ -985,17 +1095,18 @@ function renderScenarioBar() {
 }
 
 function buildStage1HTML(sc, interactive) {
-  const clickable = interactive ? 'onclick="goStage(2)" title="点击表盘 Now Bar 胶囊展开"' : '';
-  return `
-    <div class="layer wf-bg">
-      <div class="wf-ticks"></div>
-      <div class="wf-date">5月18日 周日 · 24°</div>
-      <div class="wf-clock">19:42</div>
-      <div class="wf-comps">
-        <div class="wf-comp"><span style="color:#f43f5e">♥ 76</span><small>bpm</small></div>
-        <div class="wf-comp"><span style="color:#38bdf8">6,420</span><small>步</small></div>
+  const clickable = interactive ? 'onclick="goStage(2)" title="点击表盘 Now Bar 展开列表"' : '';
+  const overlay = stage1Style === 'icon' ? `
+      <div class="nowbar-overlay-wrap">
+        <div class="nowbar-orb-wrap" ${clickable}>
+          <div class="nowbar-orb" style="background:${sc.color}; color:${sc.iconFg}">${sc.iconText}</div>
+          <div class="orb-dots">
+            <span class="orb-dot active"></span>
+            <span class="orb-dot"></span>
+          </div>
+        </div>
       </div>
-
+  ` : `
       <div class="nowbar-overlay-wrap">
         <div class="pill-stack-group" ${clickable}>
           <div class="nowbar-pill" style="--pill-start: rgba(129,144,168,0.88); --pill-end: rgba(45,53,68,0.72);">
@@ -1007,6 +1118,17 @@ function buildStage1HTML(sc, interactive) {
         </div>
         <div class="pill-cue" ${clickable}>+1</div>
       </div>
+  `;
+  return `
+    <div class="layer wf-bg">
+      <div class="wf-ticks"></div>
+      <div class="wf-date">5月18日 周日 · 24°</div>
+      <div class="wf-clock">19:42</div>
+      <div class="wf-comps">
+        <div class="wf-comp"><span style="color:#f43f5e">♥ 76</span><small>bpm</small></div>
+        <div class="wf-comp"><span style="color:#38bdf8">6,420</span><small>步</small></div>
+      </div>
+      ${overlay}
     </div>
   `;
 }
@@ -1104,8 +1226,55 @@ function buildHeroZone(sc) {
   `;
 }
 
-function buildStage3HTML(sc, interactive, isLegacy = false) {
-  if (isLegacy) {
+function polarToXY(cx, cy, r, degFromTop) {
+  const rad = ((degFromTop - 90) * Math.PI) / 180;
+  return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+}
+
+function buildArcPath(cx, cy, r, startDeg, endDeg) {
+  const [sx, sy] = polarToXY(cx, cy, r, startDeg);
+  const [ex, ey] = polarToXY(cx, cy, r, endDeg);
+  const large = endDeg - startDeg > 180 ? 1 : 0;
+  return `M ${sx.toFixed(1)} ${sy.toFixed(1)} A ${r} ${r} 0 ${large} 1 ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+}
+
+function buildRadialRingSvg(sc) {
+  const cx = 225, cy = 225, r = 206;
+  const startDeg = -132, endDeg = 132;
+  const totalSpan = endDeg - startDeg;
+  const pct = sc.progress ? Math.max(4, Math.min(100, sc.progress)) : (sc.kind === 'chrono' ? 72 : 100);
+  const activeEndDeg = startDeg + (totalSpan * pct) / 100;
+  const bgPath = buildArcPath(cx, cy, r, startDeg, endDeg);
+  const fgPath = buildArcPath(cx, cy, r, startDeg, activeEndDeg);
+  const [tx, ty] = polarToXY(cx, cy, r, activeEndDeg);
+
+  let nodesSvg = '';
+  if (sc.kind === 'nodes' && sc.nodes && sc.nodes.length > 1) {
+    nodesSvg = sc.nodes.map((lbl, idx) => {
+      const deg = startDeg + (totalSpan * idx) / (sc.nodes.length - 1);
+      const [nx, ny] = polarToXY(cx, cy, r, deg);
+      const done = idx < sc.currentNode;
+      const cur = idx === sc.currentNode;
+      const fill = (done || cur) ? sc.color : '#1e293b';
+      const stroke = (done || cur) ? '#ffffff' : '#64748b';
+      const rad = cur ? 7.5 : 5;
+      return `<circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="${rad}" fill="${fill}" stroke="${stroke}" stroke-width="${cur ? 2.5 : 1.5}"/>`;
+    }).join('');
+  }
+
+  return `
+    <svg class="radial-svg-ring" viewBox="0 0 450 450">
+      <path d="${bgPath}" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="10" stroke-linecap="round"/>
+      <path d="${fgPath}" fill="none" stroke="${sc.color}" stroke-width="10" stroke-linecap="round"/>
+      <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="9" fill="#ffffff" stroke="${sc.color}" stroke-width="3" opacity="0.95"/>
+      ${nodesSvg}
+    </svg>
+  `;
+}
+
+function buildStage3HTML(sc, interactive, variantOverride = null) {
+  const mode = variantOverride || detailStyle; // 'legacy' | 'card' | 'circular'
+  if (mode === 'legacy') {
     return `
       <div class="layer detail-bg">
         <div class="legacy-detail-wrap">
@@ -1127,6 +1296,47 @@ function buildStage3HTML(sc, interactive, isLegacy = false) {
 
   const backAction = interactive ? `onclick="goStage(2)"` : '';
   const dismissAction = interactive ? `onclick="alert('触发回传手机端: {type: island_dismiss}'); goStage(1)"` : '';
+
+  if (mode === 'circular') {
+    const stepText = sc.nodes
+      ? `<div class="radial-node-pill"><span style="color:${sc.color}">●</span> ${sc.nodes[sc.currentNode]} · 第 ${sc.currentNode + 1}/${sc.nodes.length} 步</div>`
+      : '';
+    const waveMini = sc.kind === 'wave'
+      ? `<div class="wave-bars" style="margin-top:6px">${[12,24,18,28,16,26,20,14].map((h, i) => `<div class="wave-bar" style="animation-delay:${i * 0.09}s; background:${sc.color}"></div>`).join('')}</div>`
+      : '';
+    return `
+      <div class="layer detail-bg" style="--detail-glow:${sc.color}36; padding:34px 48px 34px;">
+        <div class="detail-glow"></div>
+        ${buildRadialRingSvg(sc)}
+        <div class="detail-top" style="margin-top:8px;">
+          <div class="detail-clock">19:42</div>
+          <div class="detail-app-badge" style="--badge-bg:${sc.color}24; --badge-border:${sc.color}55; --badge-text:${sc.color}">
+            <span class="mini-ico" style="background:${sc.color}; color:${sc.iconFg}">${sc.iconText}</span>
+            <span>${sc.appName}</span>
+          </div>
+        </div>
+
+        <div class="detail-center" style="gap:6px;">
+          <div class="radial-center-hero" ${sc.kind === 'chrono' ? 'data-live-chrono="true"' : ''}>${sc.heroValue}</div>
+          <div class="detail-title" style="font-size:21px;">${sc.detailTitle}</div>
+          <div class="detail-subtitle" style="font-size:13.5px; max-width:290px;">${sc.detailSubtitle}</div>
+          ${stepText}
+          ${waveMini}
+        </div>
+
+        <div class="circular-btn-row">
+          <div>
+            <button class="circular-action-btn" ${backAction} title="返回展开列表">↩</button>
+            <div class="circular-btn-label">列表</div>
+          </div>
+          <div>
+            <button class="circular-action-btn danger" ${dismissAction} title="关闭此实况">✕</button>
+            <div class="circular-btn-label">关闭</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
 
   return `
     <div class="layer detail-bg" style="--detail-glow:${sc.color}36">
@@ -1177,16 +1387,16 @@ function renderStageArea() {
       ? buildStage1HTML(sc, true)
       : currentStage === 2
         ? buildStage2HTML(sc, true)
-        : buildStage3HTML(sc, true, false);
+        : buildStage3HTML(sc, true);
 
     area.className = 'stage-area';
     area.innerHTML = `
       <div class="stage-breadcrumbs">
-        <button class="crumb ${currentStage === 1 ? 'active' : ''}" onclick="goStage(1)">Stage 1 · 表盘胶囊</button>
+        <button class="crumb ${currentStage === 1 ? 'active' : ''}" onclick="goStage(1)">Stage 1 · ${stage1Style === 'icon' ? '圆形图标' : '表盘胶囊'}</button>
         <span class="crumb-arrow">➔</span>
         <button class="crumb ${currentStage === 2 ? 'active' : ''}" onclick="goStage(2)">Stage 2 · 点击展开 (${expandVariant === 'rich' ? '富卡片' : 'ExpandView2'})</button>
         <span class="crumb-arrow">➔</span>
-        <button class="crumb ${currentStage === 3 ? 'active' : ''}" onclick="goStage(3)">Stage 3 · 详情页 (IslandDetail)</button>
+        <button class="crumb ${currentStage === 3 ? 'active' : ''}" onclick="goStage(3)">Stage 3 · 详情页 (${detailStyle === 'circular' ? '官方环形圆表' : '经典卡片'})</button>
       </div>
       ${wrapWatch(inner, '', sc.toastHint)}
     `;
@@ -1194,17 +1404,18 @@ function renderStageArea() {
     area.className = 'stage-area trio-mode';
     area.innerHTML = `
       <div class="trio-grid">
-        ${wrapWatch(buildStage1HTML(sc, false), 'Stage 1 · 表盘胶囊', 'WFOverlayNowBarCardView (68~90dp × 28dp)')}
+        ${wrapWatch(buildStage1HTML(sc, false), `Stage 1 · ${stage1Style === 'icon' ? '仅圆形图标' : '表盘底部胶囊'}`, '支持设置切换：胶囊条 vs 仅小图标')}
         ${wrapWatch(buildStage2HTML(sc, false), 'Stage 2 · 点击展开列表', 'ExpandView2 (30dp 圆角渐变 / 182×132dp 富卡)')}
-        ${wrapWatch(buildStage3HTML(sc, false, false), 'Stage 3 · 目标详情页', 'One UI 8 Watch 圆表重构原型')}
+        ${wrapWatch(buildStage3HTML(sc, false), `Stage 3 · ${detailStyle === 'circular' ? '官方环形圆表 UI' : '经典卡片 UI'}`, '两种布局风格可并存切换')}
       </div>
     `;
   } else {
     area.className = 'stage-area trio-mode';
     area.innerHTML = `
       <div class="trio-grid">
-        ${wrapWatch(buildStage3HTML(sc, false, true), '当前实现 · IslandDetailActivity.java', '默认 ScrollView + 14px 细条 + 系统灰方按钮')}
-        ${wrapWatch(buildStage3HTML(sc, false, false), '目标原型 · One UI 8 Watch 规范', '顶部时间 + 源应用胶囊 + 14px/节点视觉焦点 + 双胶囊按钮')}
+        ${wrapWatch(buildStage3HTML(sc, false, 'legacy'), '现状 · 当前实装版本', '默认方正进度条 + 灰色按钮')}
+        ${wrapWatch(buildStage3HTML(sc, false, 'card'), '共存方案 A · 经典卡片风', '保留结构清晰的圆角中心卡 + 横向节点轨')}
+        ${wrapWatch(buildStage3HTML(sc, false, 'circular'), '共存方案 B · 官方环形圆表风', '外圈 264° 贴边弧形进度/节点 + 58dp 圆形按键')}
       </div>
     `;
   }
@@ -1279,6 +1490,24 @@ document.querySelectorAll('#modeSwitch .pill-btn').forEach(btn => {
     document.querySelectorAll('#modeSwitch .pill-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     viewMode = btn.dataset.mode;
+    renderAll();
+  };
+});
+
+document.querySelectorAll('#stage1StyleSwitch .pill-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('#stage1StyleSwitch .pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    stage1Style = btn.dataset.s1;
+    renderAll();
+  };
+});
+
+document.querySelectorAll('#detailStyleSwitch .pill-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('#detailStyleSwitch .pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    detailStyle = btn.dataset.s3;
     renderAll();
   };
 });

@@ -125,4 +125,21 @@ WFOverlayNowBarCardView                     ExpandActivity / ExpandView2        
 | 位置 | 当前实现（观察自 `watch/` 源码） | 目标重构原型（参考本 `ui_prototype`） |
 | :--- | :--- | :--- |
 | **通知/展开卡片**<br>`nowbar_progress_card.xml` | 默认紧凑直角列表项（padding `10dp/8dp`）、22dp 图标、6dp 细矩形 `ProgressBar`、底部单行小字 `11sp card_nodes`、无 `30dp/66dp` 胶囊渐变与描边 | 参照 `nowbar_expand_general_view` + `stopwatch_now_bar_expanded`：<br>1. `30dp`（或胶囊型）半透明渐变容器 + `0.5dp #1affffff` 高光描边<br>2. 左侧 `32~34dp` 带圆底衬托的 App 图标<br>3. `15~16sp` 粗体主标题 + `12sp #E1E1E1` 副文本 + 右侧强调色大徽章/倒计时<br>4. `8~10dp` 圆角着色 `ProgressBar` + 可视化节点分段圆点 + `38dp` 高胶囊操作区 |
-| **点击进入的详情页**<br>`IslandDetailActivity.java` | `ScrollView` + 居中竖排文本、没有顶部当前时间、没有胶囊标签、14px 窄进度条、底部默认灰色系统 `Button("关闭此实况")` | 参照 One UI 8 Watch 圆屏详情页：<br>1. 非滚动优先居中适配圆表安全内框（超长正文才局部滚动）<br>2. 顶部 `TextClock` + 源应用小胶囊徽章<br>3. 居中 Hero 视觉卡（高光渐变顶背 + 加粗 `ProgressBar` / 分段节点时间线 / 超大 `Chronometer`）<br>4. 底部原厂风格圆角胶囊动作按钮（如 `38dp` 高 `#4dadadad` / 危险红胶囊按钮，支持本地关闭与隐藏/收起） |
+| **点击进入的详情页**<br>`IslandDetailActivity.java` | `ScrollView` + 居中竖排文本、没有顶部当前时间、没有胶囊标签、14px 窄进度条、底部默认灰色系统 `Button("关闭此实况")` | 参照 One UI 8 Watch 圆屏详情页（支持双风格并存切换）：<br>1. 非滚动优先居中适配圆表安全内框（超长正文才局部滚动）<br>2. 顶部 `TextClock` + 源应用小胶囊徽章<br>3. **方案 A（经典卡片风）**：居中圆角 Hero 卡 + 加粗进度条 / 横向节点线 + 底部双胶囊按钮<br>4. **方案 B（官方环形圆表风）**：贴合 `450×450` 表盘边缘的 `264°` 外圈弧形进度与分布节点圆点 + 居中聚焦大字 + 底部 `58dp` 对称圆形操作按钮 |
+
+---
+
+## 六、两种 UI 风格并存设计说明（圆形环形 vs 经典卡片）与外部参考资料
+
+在真实 Galaxy Watch 8（One UI 8 Watch）体验中：
+1. **桌面态（Stage 1）并存**：系统原厂设置本身即提供 **「胶囊条（Pill，默认含图标+简短实时文本，多活动堆叠提示）」** 与 **「仅图标（圆形 Icon-only）」** 两种样式。
+2. **点击展开态（Stage 2）**：轻点底部 Now Bar 或双指捏合，先展开实时活动滚动列表查看/切换多项后台任务（手表默认手势未像手机那样左滑切卡，以免冲突）。
+3. **详情控制态（Stage 3）并存**：原厂自带功能（计时器、秒表、三星健康、媒体）多采用 **贴合圆形表盘的环形外圈弧线 + 圆形大按钮**，而第三方信息密度较高的外卖/打车节点场景也适合保留 **经典圆角卡片 + 节点时间线**。因此在 `nowbar_ui_prototype.html` 中已实现 **「桌面：胶囊条 / 仅圆形图标」** 与 **「详情：官方环形圆表 UI / 经典卡片 UI」** 双套样式实时切换并存，后续改造 `IslandDetailActivity.java` 时可直接作为「圆表设置 → 界面风格开关」保留给用户自选。
+
+### 外部实测视频与官方设计参考
+- [Galaxy Watch 8 Now Bar（Wearholic，14 秒短视频）](http://www.youtube.com/watch?v=xkb2CKJi1ho)：Watch 8 桌面底部 Now Bar 实机操作。
+- [Samsung Galaxy Watch 8: How to Manage Now Bar Style（Games & Apps Tutorials，46 秒）](http://www.youtube.com/watch?v=byhV1C2i4NA)：演示切换胶囊条 vs 仅图标样式。
+- [Samsung Galaxy Watch Ultra Now Has One UI 8 Watch!（Jimmy is Promo，12 分钟）](http://www.youtube.com/watch?v=kWBT6mdzOFY)：One UI 8 Watch 的 Now Bar 弹出与交互展示。
+- [Samsung Members 韩国社区 — One UI Watch 8 实测贴](https://community.samsung.com/kr/conversations/%EC%9B%A8%EC%96%B4%EB%9F%AC%EB%B8%94-%EC%9B%8C%EC%B9%98-%EB%B2%84%EC%A6%88-%EA%B8%B0%ED%83%80/oneui-watch-8-%EC%9B%8C%EC%B9%987%EC%8B%9C%EB%A6%AC%EC%A6%88-oneui-watch-%EB%B2%A0%ED%83%80-%EC%82%B4%ED%8E%B4%EB%B3%B4%EA%B8%B0/r1_34032755)：底部 Now Bar、堆叠提示与设置项对比截图。
+- [Android Central — One UI 8 Watch 解包与 Now Bar 预览图](https://www.androidcentral.com/wearables/samsung-galaxy-watch/it-looks-like-samsung-isnt-holding-anything-back-for-one-ui-8-watch-and-im-pumped)：固件提取的 Now Bar 预览图与支持能力说明。
+- [Samsung Design — Galaxy Watch 8 系列官方设计解析](https://design.samsung.com/global/contents/galaxy-watch-8/index.html)：One UI 8 Watch 圆形语言与微动效官方设计原则。
