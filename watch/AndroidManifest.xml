@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="io.github.aragamiz.superisland2nowbar.watch"
-    android:versionCode="2"
-    android:versionName="0.2.0">
+    android:versionCode="90"
+    android:versionName="0.9.0">
 
     <uses-feature android:name="android.hardware.type.watch" />
     <uses-feature android:name="android.software.companion_device_setup" android:required="false" />
 
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.BLUETOOTH" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />

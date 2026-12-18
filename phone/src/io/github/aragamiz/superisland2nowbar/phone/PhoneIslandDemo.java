@@ -231,7 +231,10 @@ public final class PhoneIslandDemo {
         }
 
         final int bgColor = Color.parseColor(colorHex);
-        final Bitmap logo = LogoGenerator.resolvePresetLogo(appCtx, vectorFallback, bgColor, fgColor, candidatePkgs);
+        final String logoMode = ChatIslandRuleEngine.getLogoMode(appCtx);
+        final Bitmap logo = "monogram".equals(logoMode)
+                ? LogoGenerator.drawMonogramLogo(app, bgColor, fgColor, 64)
+                : LogoGenerator.resolvePresetLogo(appCtx, vectorFallback, bgColor, fgColor, candidatePkgs);
         final String iconB64 = LogoGenerator.bitmapToBase64(logo);
 
         // Special case: 20s native countdown timer (send start once, then completion at 20s)

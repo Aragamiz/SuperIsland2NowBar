@@ -825,6 +825,19 @@ const SCENARIOS = {
     aospStyle: 'Device State / System Chip', miTemplate: '小米系统充电/热点大岛', samPhoneMode: 'Now Bar Current mode / DND / 手电筒',
     actions: ['关闭勿扰', '低速保护'], secondaryCardTitle: '个人热点 · 2 台已连', secondaryCardSub: '消耗流量 184 MB',
     sourceRef: 'One UI Now Bar System Toggles + HyperOS Charge', toastHint: '补全三星 Now Bar 原生 Current Mode / 勿扰 / 手电筒与小米充电状态场景。'
+  },
+  cast: {
+    name: '投屏 / 屏幕共享', category: '共享投屏', color: '#A855F7', iconText: '投', iconFg: '#FFFFFF', iconKey: 'cast',
+    appName: '屏幕共享 / 投屏', pkg: 'com.milink.service',
+    pillText: '投屏 12:08', miLeft: '正在投屏', miRight: '12:08',
+    expandType: 'general', expandPrimary: '客厅电视 · 小米妙享投屏中', expandSecondary: '已共享屏幕 12:08 · 隐私保护已开启',
+    expandGradient: ['rgba(147, 51, 234, 0.78)', 'rgba(28, 20, 46, 0.68)'],
+    detailTitle: '正在共享屏幕', detailSubtitle: '设备：客厅小米电视 · 隐藏敏感通知',
+    kind: 'chrono', heroValue: '12:08',
+    metrics: [{ k: '4K HDR', v: '投屏画质' }, { k: '已开启', v: '隐私遮罩' }],
+    aospStyle: 'isScreenShareLiveUpdate (API 36/37)', miTemplate: 'BigIsland(投屏/音频共享) + SmallIsland', samPhoneMode: 'Smart View 投屏状态胶囊',
+    actions: ['暂停画面', '断开投屏'], secondaryCardTitle: '双岛副卡 · 秒表', secondaryCardSub: '01:24.68',
+    sourceRef: '17u MiuiSystemUI (isScreenShareLiveUpdate)', toastHint: '来自 17u 系统反编译补漏：Android 17 专门为屏幕共享/录制提供高亮 LiveUpdate 芯片与断开控件。'
   }
 };
 
@@ -880,6 +893,8 @@ function getExtractedGlyphSvg(iconKey, fg) {
       return `<svg viewBox="0 0 64 64"><rect x="26" y="14" width="12" height="22" rx="6" fill="${fg}"/><path d="M20 31a12 12 0 0024 0M32 43v7m-7 0h14" fill="none" stroke="${fg}" stroke-width="4.2" stroke-linecap="round"/></svg>`;
     case 'chat':
       return `<svg viewBox="0 0 64 64"><ellipse cx="26" cy="29" rx="13" ry="11" fill="${fg}"/><ellipse cx="40" cy="37" rx="10" ry="8.5" fill="#d1fae5"/><circle cx="22" cy="28" r="1.8" fill="#07C160"/><circle cx="30" cy="28" r="1.8" fill="#07C160"/></svg>`;
+    case 'cast':
+      return `<svg viewBox="0 0 64 64"><rect x="14" y="16" width="36" height="24" rx="5" fill="none" stroke="${fg}" stroke-width="4.2"/><path d="M16 46a4 4 0 014 4M16 39a11 11 0 0111 11M34 46h16" fill="none" stroke="${fg}" stroke-width="4" stroke-linecap="round"/></svg>`;
     default:
       return `<svg viewBox="0 0 64 64"><path d="M35 13L20 35h11l-3 16 16-22H33z" fill="${fg}"/></svg>`;
   }
@@ -1248,13 +1263,16 @@ function buildEcosystemHTML(sc) {
       <!-- 1. 小米澎湃 OS 3 超级岛 -->
       <div class="eco-col">
         <div class="eco-head"><span class="eco-brand">小米 HyperOS 3 超级岛</span><span class="eco-tag mi">手机源端</span></div>
-        <div class="eco-section-lbl"><span>摘要态：居中挖孔包络药丸</span><span>bigIslandArea</span></div>
+        <div class="eco-section-lbl"><span>摘要态：BigIsland + SmallIsland 双岛并存</span><span>bigIslandXHasSmallIsland</span></div>
         <div class="phone-statusbar-box">
           <span class="sb-meta">19:42</span>
-          <div class="mi-punchhole-pill" style="--mi-glow:${sc.color}44;">
-            <span class="mi-pill-left">${renderAppLogo(sc, 20, '50%')}<span>${sc.miLeft}</span></span>
-            <span class="mi-cam-dot" title="前置摄像头挖孔"></span>
-            <span class="mi-pill-right" style="color:${sc.color}" ${sc.kind==='chrono'?'data-live-chrono="true"':''}>${sc.miRight}</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <div class="mi-punchhole-pill" style="--mi-glow:${sc.color}44;">
+              <span class="mi-pill-left">${renderAppLogo(sc, 20, '50%')}<span>${sc.miLeft}</span></span>
+              <span class="mi-cam-dot" title="前置摄像头挖孔"></span>
+              <span class="mi-pill-right" style="color:${sc.color}" ${sc.kind==='chrono'?'data-live-chrono="true"':''}>${sc.miRight}</span>
+            </div>
+            <div title="SmallIsland 副岛 (CircularProgressBar)" style="width:28px;height:28px;border-radius:50%;background:#050507;border:2px solid ${sc.color};display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;font-weight:700;box-shadow:0 4px 10px rgba(0,0,0,0.6);">+1</div>
           </div>
           <span class="sb-meta">5G 82%</span>
         </div>

@@ -136,6 +136,59 @@ public final class LogoGenerator {
         return bitmapToBase64(bmp);
     }
 
+    /**
+     * Resolves icon Base64 according to user logo mode:
+     * - "monogram": solid brand accent circle + high-contrast first character
+     * - "extracted" (default): extracted local app icon with monogram fallback
+     */
+    public static String resolveBadgeIconBase64(Context ctx, String pkg, String appLabel, String colorHex, String logoMode) {
+        int bgColor = parseColorOrDefault(colorHex, 0xFF3482FF);
+        int fgColor = isLightColor(bgColor) ? 0xFF1F2937 : Color.WHITE;
+        if ("monogram".equals(logoMode)) {
+            return bitmapToBase64(drawMonogramLogo(appLabel, bgColor, fgColor, 48));
+        }
+        Bitmap real = loadAppIconBitmap(ctx, pkg, 48);
+        if (real != null) return bitmapToBase64(real);
+        return bitmapToBase64(drawMonogramLogo(appLabel, bgColor, fgColor, 48));
+    }
+
+    /** Draws a crisp brand-accent circle + first glyph monogram bitmap. */
+    public static Bitmap drawMonogramLogo(String appLabel, int bgColor, int fgColor, int size) {
+        Bitmap bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bmp);
+        Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
+        bg.setColor(bgColor);
+        c.drawCircle(size / 2f, size / 2f, size / 2f - 1f, bg);
+
+        String glyph = "?";
+        if (appLabel != null && !appLabel.trim().isEmpty()) {
+            glyph = appLabel.trim().substring(0, 1).toUpperCase(java.util.Locale.ROOT);
+        }
+        Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
+        tp.setColor(fgColor);
+        tp.setFakeBoldText(true);
+        tp.setTextAlign(Paint.Align.CENTER);
+        tp.setTextSize(size * 0.54f);
+        Paint.FontMetrics fm = tp.getFontMetrics();
+        float baseline = size / 2f - (fm.ascent + fm.descent) / 2f;
+        c.drawText(glyph, size / 2f, baseline, tp);
+        return bmp;
+    }
+
+    private static int parseColorOrDefault(String hex, int fallback) {
+        if (hex == null || hex.isEmpty()) return fallback;
+        try {
+            return Color.parseColor(hex);
+        } catch (Exception e) {
+            return fallback;
+        }
+    }
+
+    private static boolean isLightColor(int color) {
+        double lum = (0.299 * Color.red(color) + 0.587 * Color.green(color) + 0.114 * Color.blue(color)) / 255.0;
+        return lum > 0.72;
+    }
+
     public static String bitmapToBase64(Bitmap bmp) {
         if (bmp == null) return "";
         ByteArrayOutputStream bos = new ByteArrayOutputStream();

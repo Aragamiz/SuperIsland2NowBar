@@ -1,32 +1,49 @@
 package io.github.aragamiz.superisland2nowbar.watch;
 
+import android.animation.ValueAnimator;
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.RadialGradient;
+import android.graphics.RectF;
+import android.graphics.Shader;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.util.Base64;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
-import android.widget.Button;
+import android.view.Window;
+import android.view.animation.DecelerateInterpolator;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
-import android.widget.ScrollView;
+import android.widget.TextClock;
 import android.widget.TextView;
 
 /**
- * Dedicated live-activity detail card shown when tapping a Now Bar pill/card on the watch,
- * so tapping the Now Bar never dumps the user into the QA launcher menu.
+ * One UI 8 Watch Detail Activity (v0.9.0):
+ * Coexists Circular Radial Ring UI & Classic Card UI, with dynamic ambient glow,
+ * clean typography hierarchy, and accent-color + expanding ripple status dots.
  */
 public class IslandDetailActivity extends Activity {
     private String currentKey;
+    private ValueAnimator rippleAnimator;
+    private float rippleFraction = 0f;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        requestWindowFeature(Window.FEATURE_NO_TITLE);
         render(getIntent());
     }
 
@@ -37,7 +54,21 @@ public class IslandDetailActivity extends Activity {
         render(intent);
     }
 
+    @Override
+    protected void onDestroy() {
+        stopRipple();
+        super.onDestroy();
+    }
+
+    private void stopRipple() {
+        if (rippleAnimator != null) {
+            rippleAnimator.cancel();
+            rippleAnimator = null;
+        }
+    }
+
     private void render(Intent intent) {
+        stopRipple();
         if (intent == null) {
             finish();
             return;
@@ -53,102 +84,453 @@ public class IslandDetailActivity extends Activity {
         int accent = intent.getIntExtra("accentColor", 0xFF3482FF);
         String iconB64 = intent.getStringExtra("iconB64");
 
-        ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(Color.BLACK);
+        boolean circularMode = !WatchSettings.STYLE_CARD.equals(WatchSettings.getDetailStyle(this));
+        boolean hasProgress = pct >= 0 && !"none".equals(progressType);
+        boolean isMultiNode = "multi_node".equals(progressType) && points >= 2;
 
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(32, 40, 32, 48);
-        root.setGravity(Gravity.CENTER_HORIZONTAL);
+        FrameLayout screen = new FrameLayout(this);
+        screen.setBackgroundColor(Color.BLACK);
 
-        // Logo
+        // Background ambient glow + optional 264° radial ring & ripple dots
+        RadialOverlayView backdrop = new RadialOverlayView(this, accent, pct, points, hasProgress, isMultiNode, circularMode);
+        screen.addView(backdrop, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setGravity(Gravity.CENTER_HORIZONTAL);
+        int padH = dp(circularMode ? 32 : 24);
+        content.setPadding(padH, dp(16), padH, dp(18));
+
+        // 1. Top clock + App pill badge
+        TextClock clock = new TextClock(this);
+        clock.setFormat24Hour("HH:mm");
+        clock.setFormat12Hour("HH:mm");
+        clock.setTextColor(0xFF94A3B8);
+        clock.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        clock.setTypeface(Typeface.DEFAULT_BOLD);
+        clock.setGravity(Gravity.CENTER);
+        content.addView(clock);
+
+        LinearLayout appPill = new LinearLayout(this);
+        appPill.setOrientation(LinearLayout.HORIZONTAL);
+        appPill.setGravity(Gravity.CENTER_VERTICAL);
+        appPill.setPadding(dp(7), dp(3), dp(10), dp(3));
+        appPill.setBackground(pillBg(withAlpha(accent, 0x26), withAlpha(accent, 0x55)));
+        LinearLayout.LayoutParams aplp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        aplp.topMargin = dp(4);
+        appPill.setLayoutParams(aplp);
+
         if (iconB64 != null && !iconB64.isEmpty()) {
             try {
                 byte[] raw = Base64.decode(iconB64, Base64.DEFAULT);
                 Bitmap bmp = BitmapFactory.decodeByteArray(raw, 0, raw.length);
                 if (bmp != null) {
                     ImageView iv = new ImageView(this);
-                    LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(72, 72);
-                    ilp.bottomMargin = 10;
+                    LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(16), dp(16));
+                    ilp.rightMargin = dp(5);
                     iv.setLayoutParams(ilp);
                     iv.setImageBitmap(bmp);
-                    root.addView(iv);
+                    appPill.addView(iv);
                 }
             } catch (Exception ignored) {}
         }
 
-        if (appName != null && !appName.isEmpty() && !appName.equals(title)) {
-            TextView appTv = new TextView(this);
-            appTv.setText(appName);
-            appTv.setTextSize(11);
-            appTv.setTextColor(accent);
-            appTv.setGravity(Gravity.CENTER);
-            root.addView(appTv);
+        TextView appTv = new TextView(this);
+        appTv.setText(appName != null && !appName.isEmpty() ? appName : "实况窗");
+        appTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+        appTv.setTypeface(Typeface.DEFAULT_BOLD);
+        appTv.setTextColor(accent);
+        appPill.addView(appTv);
+        content.addView(appPill);
+
+        // 2. Center Focus Zone (weight=1 so top/bottom sit safely in circular bezel)
+        LinearLayout center = new LinearLayout(this);
+        center.setOrientation(LinearLayout.VERTICAL);
+        center.setGravity(Gravity.CENTER);
+        center.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        String heroStr = hasProgress ? (pct + "%") : (shortText != null && !shortText.isEmpty() ? shortText : "");
+        if (!heroStr.isEmpty() && circularMode) {
+            TextView heroTv = new TextView(this);
+            heroTv.setText(heroStr);
+            heroTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
+            heroTv.setTypeface(Typeface.DEFAULT_BOLD);
+            heroTv.setTextColor(Color.WHITE);
+            heroTv.setGravity(Gravity.CENTER);
+            center.addView(heroTv);
         }
 
         TextView titleTv = new TextView(this);
         titleTv.setText(title != null ? title : "实况窗");
-        titleTv.setTextSize(16);
+        titleTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, circularMode ? 15 : 16);
+        titleTv.setTypeface(Typeface.DEFAULT_BOLD);
         titleTv.setTextColor(Color.WHITE);
         titleTv.setGravity(Gravity.CENTER);
-        titleTv.setPadding(0, 4, 0, 6);
-        root.addView(titleTv);
-
-        if (shortText != null && !shortText.isEmpty()) {
-            TextView shortTv = new TextView(this);
-            shortTv.setText(shortText);
-            shortTv.setTextSize(13);
-            shortTv.setTextColor(accent);
-            shortTv.setGravity(Gravity.CENTER);
-            shortTv.setPadding(0, 0, 0, 8);
-            root.addView(shortTv);
-        }
+        titleTv.setMaxLines(2);
+        titleTv.setEllipsize(TextUtils.TruncateAt.END);
+        titleTv.setPadding(0, dp(2), 0, dp(3));
+        center.addView(titleTv);
 
         if (text != null && !text.isEmpty()) {
             TextView bodyTv = new TextView(this);
             bodyTv.setText(text);
-            bodyTv.setTextSize(12);
-            bodyTv.setTextColor(0xFFD0D7DE);
+            bodyTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            bodyTv.setTextColor(0xFFD1D5DB);
             bodyTv.setGravity(Gravity.CENTER);
-            bodyTv.setPadding(0, 0, 0, 12);
-            root.addView(bodyTv);
+            bodyTv.setMaxLines(3);
+            bodyTv.setEllipsize(TextUtils.TruncateAt.END);
+            bodyTv.setPadding(0, 0, 0, dp(6));
+            center.addView(bodyTv);
         }
 
-        boolean indet = "indeterminate".equals(progressType);
-        if (pct >= 0 || indet) {
+        PulseDotView pulseStatusDot = null;
+        LinearNodeRailView linearNodes = null;
+
+        if (!circularMode && isMultiNode) {
+            LinearLayout glassBox = new LinearLayout(this);
+            glassBox.setOrientation(LinearLayout.VERTICAL);
+            glassBox.setGravity(Gravity.CENTER_HORIZONTAL);
+            glassBox.setPadding(dp(12), dp(10), dp(12), dp(10));
+            glassBox.setBackground(pillBg(0x0DFFFFFF, 0x1EFFFFFF));
+            ((GradientDrawable) glassBox.getBackground()).setCornerRadius(dp(18));
+
             ProgressBar pb = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
             LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, 14);
-            plp.bottomMargin = 8;
+                    LinearLayout.LayoutParams.MATCH_PARENT, dp(8));
+            plp.bottomMargin = dp(8);
             pb.setLayoutParams(plp);
             pb.setMax(100);
-            pb.setIndeterminate(indet);
-            if (!indet) pb.setProgress(pct);
+            pb.setIndeterminate("indeterminate".equals(progressType));
+            if (!"indeterminate".equals(progressType)) pb.setProgress(pct);
             pb.setProgressTintList(ColorStateList.valueOf(accent));
-            root.addView(pb);
+            glassBox.addView(pb);
 
-            if ("multi_node".equals(progressType) && points >= 2) {
-                TextView rail = new TextView(this);
-                rail.setText(NowBarPublisher.buildNodeRail(Math.min(points, 5), Math.max(0, pct)));
-                rail.setTextSize(12);
-                rail.setTextColor(accent);
-                rail.setGravity(Gravity.CENTER);
-                rail.setPadding(0, 0, 0, 10);
-                root.addView(rail);
-            }
+            linearNodes = new LinearNodeRailView(this, accent, Math.min(points, 5), Math.max(0, pct));
+            glassBox.addView(linearNodes, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, dp(22)));
+
+            center.addView(glassBox, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        } else if (hasProgress && !circularMode) {
+            ProgressBar pb = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+            LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(dp(150), dp(8));
+            plp.topMargin = dp(4);
+            pb.setLayoutParams(plp);
+            pb.setMax(100);
+            pb.setIndeterminate("indeterminate".equals(progressType));
+            if (!"indeterminate".equals(progressType)) pb.setProgress(pct);
+            pb.setProgressTintList(ColorStateList.valueOf(accent));
+            center.addView(pb);
         }
 
-        Button closeBtn = new Button(this);
-        closeBtn.setText("关闭此实况");
-        closeBtn.setTextSize(12);
-        closeBtn.setAllCaps(false);
+        // Accent dot + expanding ripple pill for active live status
+        if (shortText != null && !shortText.isEmpty() && !(circularMode && !hasProgress)) {
+            LinearLayout statusPill = new LinearLayout(this);
+            statusPill.setOrientation(LinearLayout.HORIZONTAL);
+            statusPill.setGravity(Gravity.CENTER_VERTICAL);
+            statusPill.setPadding(dp(10), dp(4), dp(12), dp(4));
+            statusPill.setBackground(pillBg(0x14FFFFFF, 0x26FFFFFF));
+            LinearLayout.LayoutParams splp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            splp.topMargin = dp(6);
+            statusPill.setLayoutParams(splp);
+
+            pulseStatusDot = new PulseDotView(this, accent);
+            LinearLayout.LayoutParams pdlp = new LinearLayout.LayoutParams(dp(18), dp(18));
+            pdlp.rightMargin = dp(4);
+            statusPill.addView(pulseStatusDot, pdlp);
+
+            TextView stTv = new TextView(this);
+            stTv.setText(shortText);
+            stTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+            stTv.setTextColor(0xFFE2E8F0);
+            stTv.setSingleLine(true);
+            statusPill.addView(stTv);
+            center.addView(statusPill);
+        }
+
+        content.addView(center);
+
+        // 3. Bottom One UI Watch capsule / circular action buttons
+        LinearLayout actions = new LinearLayout(this);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        actions.setGravity(Gravity.CENTER);
+
+        TextView styleToggleBtn = makeBottomBtn(circularMode ? "▭" : "◎", 0x4D94A3B8, 0x33FFFFFF, Color.WHITE, circularMode);
+        styleToggleBtn.setOnClickListener(v -> {
+            String next = WatchSettings.STYLE_CARD.equals(WatchSettings.getDetailStyle(this))
+                    ? WatchSettings.STYLE_CIRCULAR : WatchSettings.STYLE_CARD;
+            WatchSettings.setDetailStyle(this, next);
+            render(getIntent());
+        });
+        LinearLayout.LayoutParams blp1 = new LinearLayout.LayoutParams(
+                dp(circularMode ? 44 : 74), dp(circularMode ? 44 : 34));
+        blp1.rightMargin = dp(10);
+        actions.addView(styleToggleBtn, blp1);
+
+        TextView closeBtn = makeBottomBtn(circularMode ? "✕" : "关闭实况", 0x47EF4444, 0x70F87171, 0xFFFECACA, circularMode);
         closeBtn.setOnClickListener(v -> {
             if (currentKey != null) NowBarPublisher.dismissByUser(this, currentKey);
             finish();
         });
-        root.addView(closeBtn);
+        LinearLayout.LayoutParams blp2 = new LinearLayout.LayoutParams(
+                dp(circularMode ? 44 : 88), dp(circularMode ? 44 : 34));
+        actions.addView(closeBtn, blp2);
 
-        scroll.addView(root);
-        setContentView(scroll);
+        content.addView(actions);
+        screen.addView(content, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+
+        setContentView(screen);
+
+        final PulseDotView fPulseDot = pulseStatusDot;
+        final LinearNodeRailView fLinearNodes = linearNodes;
+        rippleAnimator = ValueAnimator.ofFloat(0f, 1f);
+        rippleAnimator.setDuration(2200L);
+        rippleAnimator.setRepeatCount(ValueAnimator.INFINITE);
+        rippleAnimator.setInterpolator(new DecelerateInterpolator());
+        rippleAnimator.addUpdateListener(anim -> {
+            rippleFraction = (float) anim.getAnimatedValue();
+            backdrop.invalidate();
+            if (fPulseDot != null) fPulseDot.invalidate();
+            if (fLinearNodes != null) fLinearNodes.invalidate();
+        });
+        rippleAnimator.start();
+    }
+
+    private TextView makeBottomBtn(String label, int fill, int stroke, int textColor, boolean roundIcon) {
+        TextView tv = new TextView(this);
+        tv.setText(label);
+        tv.setGravity(Gravity.CENTER);
+        tv.setTextColor(textColor);
+        tv.setTypeface(Typeface.DEFAULT_BOLD);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, roundIcon ? 15 : 12);
+        tv.setBackground(pillBg(fill, stroke));
+        return tv;
+    }
+
+    private GradientDrawable pillBg(int fill, int stroke) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(fill);
+        d.setCornerRadius(dp(99));
+        if (stroke != 0) d.setStroke(dp(1), stroke);
+        return d;
+    }
+
+    private static int withAlpha(int color, int alphaByte) {
+        return (color & 0x00FFFFFF) | ((alphaByte & 0xFF) << 24);
+    }
+
+    private int dp(int v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
+    }
+
+    private float dp(float v) {
+        return v * getResources().getDisplayMetrics().density;
+    }
+
+    private final class RadialOverlayView extends View {
+        private final int accent;
+        private final int pct;
+        private final int points;
+        private final boolean hasProgress;
+        private final boolean isMultiNode;
+        private final boolean drawRing;
+        private final Paint glowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint arcBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint arcFgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint dotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint ripplePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF arcRect = new RectF();
+
+        RadialOverlayView(Context ctx, int accent, int pct, int points, boolean hasProgress, boolean isMultiNode, boolean drawRing) {
+            super(ctx);
+            this.accent = accent;
+            this.pct = Math.max(0, Math.min(100, pct));
+            this.points = points;
+            this.hasProgress = hasProgress;
+            this.isMultiNode = isMultiNode;
+            this.drawRing = drawRing;
+
+            arcBgPaint.setStyle(Paint.Style.STROKE);
+            arcBgPaint.setStrokeCap(Paint.Cap.ROUND);
+            arcBgPaint.setStrokeWidth(dp(5));
+            arcBgPaint.setColor(0x22FFFFFF);
+
+            arcFgPaint.setStyle(Paint.Style.STROKE);
+            arcFgPaint.setStrokeCap(Paint.Cap.ROUND);
+            arcFgPaint.setStrokeWidth(dp(5));
+            arcFgPaint.setColor(accent);
+
+            ripplePaint.setStyle(Paint.Style.STROKE);
+            ripplePaint.setStrokeWidth(dp(2));
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            float w = getWidth();
+            float h = getHeight();
+            if (w <= 0 || h <= 0) return;
+            float cx = w / 2f;
+            float cy = h / 2f;
+
+            // Background ambient glow follows progress along the circular arc or breathes subtly near top banner
+            float gx = cx;
+            float gy = h * 0.16f;
+            if (hasProgress) {
+                float sweepDeg = -132f + 264f * (pct / 100f);
+                double rad = Math.toRadians(sweepDeg - 90f);
+                gx = cx + (float) (w * 0.34f * Math.cos(rad));
+                gy = cy + (float) (h * 0.34f * Math.sin(rad));
+            } else {
+                gx += (float) Math.sin(rippleFraction * Math.PI * 2.0) * dp(6);
+            }
+            glowPaint.setShader(new RadialGradient(gx, gy, w * 0.58f,
+                    withAlpha(accent, 0x44), Color.TRANSPARENT, Shader.TileMode.CLAMP));
+            canvas.drawRect(0, 0, w, h, glowPaint);
+
+            if (!drawRing || !hasProgress) return;
+
+            float pad = dp(9);
+            arcRect.set(pad, pad, w - pad, h - pad);
+            float startAngle = 138f; // matches -132° from 12 o'clock
+            float totalSweep = 264f;
+            canvas.drawArc(arcRect, startAngle, totalSweep, false, arcBgPaint);
+            float activeSweep = Math.max(4f, totalSweep * (pct / 100f));
+            canvas.drawArc(arcRect, startAngle, activeSweep, false, arcFgPaint);
+
+            float radius = cx - pad;
+            if (isMultiNode && points >= 2) {
+                int n = Math.min(points, 5);
+                int activeIdx = Math.min(n - 1, (int) Math.floor((pct + 0.01f) / (100f / (n - 1))));
+                for (int i = 0; i < n; i++) {
+                    float nodePct = (i * 100f) / (n - 1);
+                    double rad = Math.toRadians(-132f + 264f * (nodePct / 100f) - 90f);
+                    float nx = cx + (float) (radius * Math.cos(rad));
+                    float ny = cy + (float) (radius * Math.sin(rad));
+                    if (i == activeIdx) {
+                        drawRippleAccentDot(canvas, nx, ny);
+                    } else if (nodePct <= pct + 0.5f) {
+                        dotPaint.setStyle(Paint.Style.FILL);
+                        dotPaint.setColor(Color.WHITE);
+                        canvas.drawCircle(nx, ny, dp(3), dotPaint);
+                    } else {
+                        dotPaint.setStyle(Paint.Style.FILL);
+                        dotPaint.setColor(0x55FFFFFF);
+                        canvas.drawCircle(nx, ny, dp(2.3f), dotPaint);
+                    }
+                }
+            } else {
+                double rad = Math.toRadians(-132f + 264f * (pct / 100f) - 90f);
+                float tx = cx + (float) (radius * Math.cos(rad));
+                float ty = cy + (float) (radius * Math.sin(rad));
+                drawRippleAccentDot(canvas, tx, ty);
+            }
+        }
+
+        private void drawRippleAccentDot(Canvas canvas, float x, float y) {
+            float ripR = dp(4) + dp(7) * rippleFraction;
+            int alpha = Math.round(205 * (1f - rippleFraction));
+            ripplePaint.setColor(withAlpha(Color.WHITE, alpha));
+            canvas.drawCircle(x, y, ripR, ripplePaint);
+
+            dotPaint.setStyle(Paint.Style.FILL);
+            dotPaint.setColor(0x38FFFFFF);
+            canvas.drawCircle(x, y, dp(6.5f), dotPaint);
+
+            dotPaint.setColor(accent);
+            canvas.drawCircle(x, y, dp(3.8f), dotPaint);
+
+            dotPaint.setStyle(Paint.Style.STROKE);
+            dotPaint.setStrokeWidth(dp(1.2f));
+            dotPaint.setColor(Color.WHITE);
+            canvas.drawCircle(x, y, dp(3.8f), dotPaint);
+        }
+    }
+
+    private final class PulseDotView extends View {
+        private final int accent;
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        PulseDotView(Context ctx, int accent) {
+            super(ctx);
+            this.accent = accent;
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            float cx = getWidth() / 2f;
+            float cy = getHeight() / 2f;
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(dp(1.4f));
+            p.setColor(withAlpha(Color.WHITE, Math.round(190 * (1f - rippleFraction))));
+            canvas.drawCircle(cx, cy, dp(3.2f) + dp(4.5f) * rippleFraction, p);
+
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(0x38FFFFFF);
+            canvas.drawCircle(cx, cy, dp(5), p);
+            p.setColor(accent);
+            canvas.drawCircle(cx, cy, dp(3.2f), p);
+        }
+    }
+
+    private final class LinearNodeRailView extends View {
+        private final int accent;
+        private final int nodes;
+        private final int pct;
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        LinearNodeRailView(Context ctx, int accent, int nodes, int pct) {
+            super(ctx);
+            this.accent = accent;
+            this.nodes = Math.max(2, nodes);
+            this.pct = Math.max(0, Math.min(100, pct));
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            float w = getWidth();
+            float cy = getHeight() / 2f;
+            float edge = w / (2f * nodes);
+            float trackW = w - 2f * edge;
+
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(dp(2));
+            p.setStrokeCap(Paint.Cap.ROUND);
+            p.setColor(0x33FFFFFF);
+            canvas.drawLine(edge, cy, w - edge, cy, p);
+
+            p.setColor(accent);
+            canvas.drawLine(edge, cy, edge + trackW * (pct / 100f), cy, p);
+
+            int activeIdx = Math.min(nodes - 1, (int) Math.floor((pct + 0.01f) / (100f / (nodes - 1))));
+            for (int i = 0; i < nodes; i++) {
+                float nodePct = (i * 100f) / (nodes - 1);
+                float nx = edge + trackW * (nodePct / 100f);
+                if (i == activeIdx) {
+                    p.setStyle(Paint.Style.STROKE);
+                    p.setStrokeWidth(dp(1.5f));
+                    p.setColor(withAlpha(Color.WHITE, Math.round(200 * (1f - rippleFraction))));
+                    canvas.drawCircle(nx, cy, dp(4) + dp(5.5f) * rippleFraction, p);
+
+                    p.setStyle(Paint.Style.FILL);
+                    p.setColor(0x38FFFFFF);
+                    canvas.drawCircle(nx, cy, dp(6.5f), p);
+                    p.setColor(accent);
+                    canvas.drawCircle(nx, cy, dp(4.2f), p);
+                } else if (nodePct <= pct + 0.5f) {
+                    p.setStyle(Paint.Style.FILL);
+                    p.setColor(accent);
+                    canvas.drawCircle(nx, cy, dp(3.8f), p);
+                } else {
+                    p.setStyle(Paint.Style.FILL);
+                    p.setColor(0x55FFFFFF);
+                    canvas.drawCircle(nx, cy, dp(3), p);
+                }
+            }
+        }
     }
 }

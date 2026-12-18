@@ -141,11 +141,15 @@ public class SuperIslandListenerService extends NotificationListenerService {
     }
 
     private void processPosted(StatusBarNotification sbn, boolean forceSend, boolean clearDismissed) {
-        if (!SuperIslandParser.isSuperIslandOrLive(sbn)) return;
-        if (!forceSend && !isAutoForwardEnabled(this)) return;
-
-        String appLabel = getAppLabel(sbn.getPackageName());
-        JSONObject payload = SuperIslandParser.parse(sbn, appLabel);
+        String pkg = sbn.getPackageName();
+        String appLabel = getAppLabel(pkg);
+        JSONObject payload = null;
+        if (SuperIslandParser.isSuperIslandOrLive(sbn)) {
+            if (!forceSend && !isAutoForwardEnabled(this)) return;
+            payload = SuperIslandParser.parse(sbn, appLabel);
+        } else {
+            payload = ChatIslandRuleEngine.tryParseChat(this, sbn, appLabel);
+        }
         if (payload == null) return;
 
         String key = sbn.getKey();
@@ -193,7 +197,9 @@ public class SuperIslandListenerService extends NotificationListenerService {
         }
 
         try {
-            String iconB64 = LogoGenerator.appIconToBase64(this, sbn.getPackageName());
+            String logoMode = ChatIslandRuleEngine.getLogoMode(this);
+            String iconB64 = LogoGenerator.resolveBadgeIconBase64(
+                    this, sbn.getPackageName(), appLabel, payload.optString("colorReach", ""), logoMode);
             if (!iconB64.isEmpty()) payload.put("iconB64", iconB64);
         } catch (Exception ignored) {}
 

@@ -1,11 +1,17 @@
 package io.github.aragamiz.superisland2nowbar.watch;
 
 import android.content.Context;
+import android.os.Environment;
 import android.util.Log;
 
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.FileReader;
 import java.io.FileWriter;
 import java.text.SimpleDateFormat;
+import java.util.ArrayDeque;
 import java.util.Date;
 import java.util.Locale;
 
@@ -57,5 +63,45 @@ public final class FileLogger {
                 fw.write('\n');
             }
         } catch (Exception ignored) {}
+    }
+
+    public static synchronized String readRecentLines(Context ctx, int maxLines) {
+        init(ctx);
+        File f = logFile;
+        if (f == null || !f.exists()) return "(暂无手表端日志)";
+        ArrayDeque<String> lines = new ArrayDeque<>();
+        try (BufferedReader br = new BufferedReader(new FileReader(f))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                lines.addLast(line);
+                if (lines.size() > maxLines) lines.removeFirst();
+            }
+        } catch (Exception e) {
+            return "读取日志失败: " + e.getMessage();
+        }
+        if (lines.isEmpty()) return "(日志文件为空)";
+        StringBuilder sb = new StringBuilder();
+        for (String l : lines) sb.append(l).append('\n');
+        return sb.toString();
+    }
+
+    public static synchronized String exportToDownload(Context ctx) {
+        init(ctx);
+        File src = logFile;
+        if (src == null || !src.exists()) return null;
+        try {
+            File dl = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+            if (!dl.exists()) dl.mkdirs();
+            File dst = new File(dl, "si2nb_watch.log");
+            try (FileInputStream in = new FileInputStream(src);
+                 FileOutputStream out = new FileOutputStream(dst)) {
+                byte[] buf = new byte[4096];
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            }
+            return dst.getAbsolutePath();
+        } catch (Exception e) {
+            return src.getAbsolutePath();
+        }
     }
 }

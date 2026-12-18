@@ -112,6 +112,10 @@ public final class NowBarPublisher {
         tapIntent.putExtra("progressPoints", progressPoints);
         tapIntent.putExtra("progressType", progressType);
         tapIntent.putExtra("accentColor", accentColor);
+        tapIntent.putExtra("timerMode", timerMode);
+        tapIntent.putExtra("timerWallMs", timerWallMs);
+        tapIntent.putExtra("phoneNowMs", phoneNowMs);
+        tapIntent.putExtra("scene", j.optString("scene", ""));
         if (!iconB64.isEmpty()) tapIntent.putExtra("iconB64", iconB64);
 
         PendingIntent pi = PendingIntent.getActivity(
