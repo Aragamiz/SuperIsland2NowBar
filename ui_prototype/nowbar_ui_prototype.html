@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>One UI 8 Watch Now Bar UI 提取原型 · SuperIsland2NowBar</title>
+<title>实况窗 / 超级岛 / Now Bar 全模式 UI 原型与跨端对比 · SuperIsland2NowBar</title>
 <style>
   :root {
     --bg: #080b12;
@@ -12,50 +12,36 @@
     --text: #f1f5f9;
     --muted: #94a3b8;
     --accent: #64b5f6;
-    --watch-size: 450px;
   }
 
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    background: radial-gradient(circle at 25% 15%, #121b2e 0%, #080b12 60%);
+    background: radial-gradient(circle at 22% 10%, #131c31 0%, #080b12 62%);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
     min-height: 100vh;
   }
 
-  /* Header & Controls */
+  /* ==================== TOPBAR & CONTROLS ==================== */
   .topbar {
-    padding: 18px 28px;
+    padding: 14px 24px;
     border-bottom: 1px solid var(--panel-border);
-    background: rgba(12, 17, 29, 0.85);
-    backdrop-filter: blur(12px);
+    background: rgba(10, 15, 26, 0.9);
+    backdrop-filter: blur(14px);
     display: flex;
     flex-wrap: wrap;
-    gap: 14px;
+    gap: 12px;
     align-items: center;
     justify-content: space-between;
     position: sticky;
     top: 0;
-    z-index: 40;
+    z-index: 50;
   }
-  .title-block h1 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 700;
-    letter-spacing: 0.2px;
-  }
-  .title-block p {
-    margin: 4px 0 0;
-    font-size: 12px;
-    color: var(--muted);
-  }
-  .controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-  }
+  .title-block h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: 0.2px; }
+  .title-block p { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
   .pill-group {
     display: inline-flex;
     background: #0b101b;
@@ -68,12 +54,13 @@
     border: none;
     background: transparent;
     color: var(--muted);
-    padding: 6px 13px;
+    padding: 5px 11px;
     border-radius: 999px;
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.18s ease;
+    transition: all 0.16s ease;
+    white-space: nowrap;
   }
   .pill-btn:hover { color: #fff; }
   .pill-btn.active {
@@ -83,25 +70,20 @@
   }
 
   .scenario-bar {
-    padding: 12px 28px;
+    padding: 10px 24px;
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 7px;
     align-items: center;
     border-bottom: 1px solid rgba(30, 41, 59, 0.65);
-    background: rgba(15, 23, 42, 0.45);
+    background: rgba(15, 23, 42, 0.48);
   }
-  .scenario-label {
-    font-size: 12px;
-    color: var(--muted);
-    margin-right: 4px;
-    font-weight: 600;
-  }
+  .scenario-label { font-size: 12px; color: var(--muted); margin-right: 2px; font-weight: 600; }
   .scene-chip {
     border: 1px solid #263349;
     background: #111827;
     color: #cbd5e1;
-    padding: 6px 12px;
+    padding: 5px 10px;
     border-radius: 10px;
     font-size: 12px;
     font-weight: 600;
@@ -109,52 +91,53 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    transition: all 0.16s ease;
+    transition: all 0.15s ease;
   }
   .scene-chip:hover { border-color: #475569; color: #fff; }
   .scene-chip.active {
     border-color: var(--chip-color, #60a5fa);
-    background: rgba(30, 41, 59, 0.9);
+    background: rgba(30, 41, 59, 0.92);
     color: #fff;
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
   }
-  .scene-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--chip-color, #60a5fa);
-  }
+  .scene-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--chip-color, #60a5fa); flex-shrink: 0; }
 
-  /* Main Layout */
+  .progress-tune-bar {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    background: rgba(11, 16, 27, 0.8);
+    border: 1px solid var(--panel-border);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .progress-tune-bar input[type="range"] { width: 110px; accent-color: #3b82f6; cursor: pointer; }
+  .progress-tune-bar.disabled { opacity: 0.45; pointer-events: none; }
+
+  /* ==================== MAIN LAYOUT ==================== */
   .main {
     display: grid;
-    grid-template-columns: 1fr 390px;
-    gap: 24px;
-    padding: 24px 28px 40px;
-    max-width: 1680px;
+    grid-template-columns: minmax(0, 1fr) 375px;
+    gap: 20px;
+    padding: 20px 24px 44px;
+    max-width: 1780px;
     margin: 0 auto;
   }
-  @media (max-width: 1200px) {
-    .main { grid-template-columns: 1fr; }
-  }
+  @media (max-width: 1280px) { .main { grid-template-columns: 1fr; } }
 
   .stage-area {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 20px;
+    justify-content: flex-start;
+    gap: 18px;
   }
-
-  .stage-breadcrumbs {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
+  .stage-breadcrumbs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
   .crumb {
-    padding: 6px 14px;
+    padding: 6px 13px;
     border-radius: 999px;
     border: 1px solid var(--panel-border);
     background: var(--panel);
@@ -162,56 +145,34 @@
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.16s;
+    transition: all 0.15s;
   }
-  .crumb.active {
-    background: #1d4ed8;
-    border-color: #3b82f6;
-    color: #fff;
-  }
+  .crumb.active { background: #1d4ed8; border-color: #3b82f6; color: #fff; }
   .crumb-arrow { color: #475569; font-size: 13px; }
 
   .trio-grid {
     display: flex;
     flex-wrap: wrap;
-    gap: 28px;
+    gap: 24px;
     justify-content: center;
     align-items: flex-start;
   }
-  .watch-column {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-  }
-  .watch-caption {
-    font-size: 13px;
-    font-weight: 700;
-    color: #e2e8f0;
-  }
-  .watch-subcaption {
-    font-size: 11px;
-    color: var(--muted);
-  }
+  .watch-column { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .watch-caption { font-size: 13px; font-weight: 700; color: #e2e8f0; }
+  .watch-subcaption { font-size: 11px; color: var(--muted); text-align: center; max-width: 390px; }
 
-  /* Watch Hardware Frame (450x450 true screen + thin bezel) */
+  /* ==================== WATCH HARDWARE (450x450 TRUE SCREEN) ==================== */
   .watch-bezel {
     width: 472px;
     height: 472px;
     border-radius: 50%;
     padding: 11px;
     background: linear-gradient(145deg, #2b3446, #111722);
-    box-shadow:
-      0 26px 65px rgba(0, 0, 0, 0.72),
-      inset 0 1px 2px rgba(255, 255, 255, 0.2),
-      inset 0 -2px 6px rgba(0, 0, 0, 0.8);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), inset 0 1px 2px rgba(255, 255, 255, 0.2), inset 0 -2px 6px rgba(0, 0, 0, 0.8);
     position: relative;
     flex-shrink: 0;
   }
-  .trio-mode .watch-bezel {
-    transform: scale(0.84);
-    margin: -34px;
-  }
+  .trio-mode .watch-bezel { zoom: 0.84; }
   .watch-screen {
     width: 450px;
     height: 450px;
@@ -234,7 +195,6 @@
   }
   .show-guides .watch-guide-ring { opacity: 1; }
 
-  /* Watch Screen Layers */
   .layer {
     position: absolute;
     inset: 0;
@@ -242,850 +202,641 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .layer.hidden {
-    opacity: 0;
-    pointer-events: none;
-    transform: scale(0.94);
+    transition: opacity 0.26s ease, transform 0.26s ease;
   }
 
-  /* ==================== STAGE 1: WATCHFACE PILL ==================== */
-  .wf-bg {
-    background: radial-gradient(circle at 50% 42%, #1a243b 0%, #090c14 68%, #000 100%);
-    justify-content: center;
-  }
-  .wf-ticks {
-    position: absolute;
-    inset: 12px;
-    border-radius: 50%;
-    border: 2px dotted rgba(255, 255, 255, 0.10);
-    pointer-events: none;
-  }
-  .wf-date {
-    font-size: 14px;
-    color: #94a3b8;
-    font-weight: 600;
-    margin-top: -42px;
-  }
-  .wf-clock {
-    font-size: 86px;
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: -2px;
-    color: #f8fafc;
-    margin: 8px 0 18px;
-  }
-  .wf-comps {
-    display: flex;
-    gap: 108px;
-  }
-  .wf-comp {
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    display: flex;
-    flex-direction: column;
+  /* Unified App Logo Helper */
+  .app-logo-box {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 12px;
-    font-weight: 700;
+    flex-shrink: 0;
+    overflow: hidden;
+    font-weight: 800;
+    line-height: 1;
+    user-select: none;
+  }
+  .app-logo-box svg { width: 100%; height: 100%; display: block; }
+
+  /* ==================== WATCH STAGE 1: WATCHFACE PILL ==================== */
+  .wf-bg { background: radial-gradient(circle at 50% 42%, #1a243b 0%, #090c14 68%, #000 100%); justify-content: center; }
+  .wf-ticks { position: absolute; inset: 12px; border-radius: 50%; border: 2px dotted rgba(255, 255, 255, 0.10); pointer-events: none; }
+  .wf-date { font-size: 14px; color: #94a3b8; font-weight: 600; margin-top: -42px; }
+  .wf-clock { font-size: 86px; font-weight: 700; line-height: 1; letter-spacing: -2px; color: #f8fafc; margin: 8px 0 18px; }
+  .wf-comps { display: flex; gap: 108px; }
+  .wf-comp {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
   }
   .wf-comp small { font-size: 9px; color: #94a3b8; font-weight: 500; }
 
-  /* Now Bar Overlay2 Pill (68..90dp x 28dp @ ~2px/dp => 176x54px, bottom 18px) */
   .nowbar-overlay-wrap {
-    position: absolute;
-    bottom: 18px;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    z-index: 10;
+    position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 8px; z-index: 10;
   }
-  .pill-stack-group {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    cursor: pointer;
-    transition: transform 0.16s ease;
-  }
+  .pill-stack-group { position: relative; display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: transform 0.16s ease; }
   .pill-stack-group:hover { transform: scale(1.04); }
-  .pill-stack-group:active { transform: scale(0.97); }
   .nowbar-pill {
-    min-width: 146px;
-    max-width: 196px;
-    height: 54px;
-    padding: 0 14px 0 10px;
-    border-radius: 32px;
-    background: linear-gradient(90deg, var(--pill-start, rgba(129,144,168,0.85)), var(--pill-end, rgba(56,64,79,0.72)));
-    backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.24);
+    min-width: 146px; max-width: 210px; height: 54px; padding: 0 14px 0 10px; border-radius: 32px;
+    background: linear-gradient(90deg, rgba(129, 144, 168, 0.88), rgba(45, 53, 68, 0.72));
+    backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.24);
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    z-index: 3;
+    display: flex; align-items: center; gap: 10px; z-index: 3;
   }
-  .pill-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 16px;
-    font-weight: 800;
-    flex-shrink: 0;
-  }
-  .pill-text {
-    color: #fff;
-    font-size: 21px;
-    font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .pill-stack-mid {
-    width: 128px;
-    height: 11px;
-    margin-top: -6px;
-    border-radius: 0 0 12px 12px;
-    background: rgba(141, 145, 148, 0.60);
-    z-index: 2;
-  }
-  .pill-stack-bot {
-    width: 106px;
-    height: 9px;
-    margin-top: -4px;
-    border-radius: 0 0 10px 10px;
-    background: rgba(135, 135, 135, 0.40);
-    z-index: 1;
-  }
+  .pill-text { color: #fff; font-size: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pill-stack-mid { width: 128px; height: 11px; margin-top: -6px; border-radius: 0 0 12px 12px; background: rgba(141, 145, 148, 0.60); z-index: 2; }
+  .pill-stack-bot { width: 106px; height: 9px; margin-top: -4px; border-radius: 0 0 10px 10px; background: rgba(135, 135, 135, 0.40); z-index: 1; }
   .pill-cue {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: rgba(114, 114, 114, 0.55);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    font-weight: 700;
-    color: #fff;
-    margin-bottom: 10px;
-    cursor: pointer;
+    width: 34px; height: 34px; border-radius: 50%; background: rgba(114, 114, 114, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.2); display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: #fff; margin-bottom: 10px; cursor: pointer;
   }
-
-  /* Icon-only circular Now Bar style (One UI 8 Watch "仅图标") */
-  .nowbar-orb-wrap {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    cursor: pointer;
-    transition: transform 0.16s ease;
-  }
+  .nowbar-orb-wrap { display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: transform 0.16s ease; }
   .nowbar-orb-wrap:hover { transform: scale(1.06); }
   .nowbar-orb {
-    width: 46px;
-    height: 46px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 20px;
-    font-weight: 800;
-    border: 2px solid rgba(255, 255, 255, 0.28);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
-    backdrop-filter: blur(12px);
+    width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    border: 2px solid rgba(255, 255, 255, 0.28); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65); overflow: hidden;
   }
-  .orb-dots {
-    display: flex;
-    gap: 5px;
-    margin-top: 5px;
-  }
-  .orb-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.35);
-  }
+  .orb-dots { display: flex; gap: 5px; margin-top: 5px; }
+  .orb-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, 0.35); }
   .orb-dot.active { background: #fff; }
 
-  /* ==================== STAGE 3: CIRCULAR RADIAL MODE ==================== */
-  .radial-svg-ring {
-    position: absolute;
-    inset: 0;
-    width: 450px;
-    height: 450px;
-    pointer-events: none;
-    z-index: 1;
-  }
-  .radial-center-hero {
-    font-size: 44px;
-    font-weight: 800;
-    color: #fff;
-    line-height: 1.05;
-    letter-spacing: 0.5px;
-    font-variant-numeric: tabular-nums;
-  }
-  .radial-node-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 14px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    font-size: 13px;
-    color: #e2e8f0;
-    margin-top: 6px;
-  }
-  .circular-btn-row {
-    display: flex;
-    gap: 18px;
-    align-items: center;
-    justify-content: center;
-    z-index: 3;
-    margin-bottom: 10px;
-  }
-  .circular-action-btn {
-    width: 58px;
-    height: 58px;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    background: rgba(173, 173, 173, 0.28);
-    color: #fafafa;
-    font-size: 20px;
-    font-weight: 700;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: transform 0.16s ease, background 0.16s ease;
-  }
-  .circular-action-btn:hover { transform: scale(1.06); background: rgba(173, 173, 173, 0.44); }
-  .circular-action-btn.danger {
-    background: rgba(239, 68, 68, 0.26);
-    border-color: rgba(248, 113, 113, 0.45);
-    color: #fecaca;
-  }
-  .circular-btn-label {
-    font-size: 11px;
-    color: #94a3b8;
-    margin-top: 4px;
-    text-align: center;
-  }
-
-  /* ==================== STAGE 2: EXPAND VIEW ==================== */
+  /* ==================== WATCH STAGE 2: EXPAND VIEW ==================== */
   .expand-bg {
-    background:
-      radial-gradient(circle at 50% 35%, rgba(56, 85, 150, 0.16), transparent 60%),
-      rgba(0, 0, 0, 0.88);
+    background: radial-gradient(circle at 50% 35%, rgba(56, 85, 150, 0.16), transparent 60%), rgba(0, 0, 0, 0.88);
     backdrop-filter: blur(18px);
     padding: 36px 42px 32px;
     justify-content: flex-start;
     gap: 10px;
   }
-  .expand-header {
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 2px;
-  }
+  .expand-header { width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px; }
   .expand-back-chip {
-    font-size: 11px;
-    color: #cbd5e1;
-    background: rgba(255, 255, 255, 0.10);
-    padding: 4px 10px;
-    border-radius: 999px;
-    cursor: pointer;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 11px; color: #cbd5e1; background: rgba(255, 255, 255, 0.10);
+    padding: 4px 10px; border-radius: 999px; cursor: pointer; border: 1px solid rgba(255, 255, 255, 0.12);
   }
-  .expand-list {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    overflow-y: auto;
-    padding: 4px 0 18px;
-    scrollbar-width: none;
-  }
+  .expand-list { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; overflow-y: auto; padding: 4px 0 18px; scrollbar-width: none; }
   .expand-list::-webkit-scrollbar { display: none; }
-
-  /* nowbar_expand_general_view (30dp corner radius -> 42px, minH=60dp -> 96px+, marginHorizontal=21dp -> 366px width) */
   .expand-card {
-    width: 100%;
-    border-radius: 42px;
-    padding: 16px 20px;
-    background:
-      linear-gradient(135deg, var(--exp-start, rgba(75,80,91,0.80)), var(--exp-end, rgba(28,30,35,0.40))),
-      rgba(141, 141, 144, 0.25);
+    width: 100%; border-radius: 42px; padding: 15px 18px;
+    background: linear-gradient(135deg, var(--exp-start, rgba(75,80,91,0.80)), var(--exp-end, rgba(28,30,35,0.40))), rgba(141, 141, 144, 0.25);
     border: 1px solid rgba(255, 255, 255, 0.14);
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    cursor: pointer;
-    transition: transform 0.16s ease, border-color 0.16s;
+    display: flex; align-items: center; gap: 13px; cursor: pointer; transition: transform 0.16s ease, border-color 0.16s;
   }
-  .expand-card:hover {
-    transform: scale(1.02);
-    border-color: rgba(255, 255, 255, 0.34);
-  }
-  .expand-card.fisheye-dim {
-    transform: scale(0.92);
-    opacity: 0.72;
-  }
-  .expand-icon-34 {
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 26px;
-    font-weight: 800;
-    flex-shrink: 0;
-  }
-  .expand-texts {
-    flex: 1;
-    min-width: 0;
-  }
-  .expand-primary {
-    font-size: 22px;
-    font-weight: 600;
-    color: #ffffff;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .expand-secondary {
-    margin-top: 3px;
-    font-size: 16px;
-    font-weight: 400;
-    color: #e1e1e1;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .expand-progress-mini {
-    margin-top: 8px;
-    height: 9px;
-    border-radius: 999px;
-    background: rgba(255,255,255,0.16);
-    overflow: hidden;
-  }
-  .expand-progress-fill {
-    height: 100%;
-    border-radius: 999px;
-  }
+  .expand-card:hover { transform: scale(1.02); border-color: rgba(255, 255, 255, 0.34); }
+  .expand-card.fisheye-dim { transform: scale(0.92); opacity: 0.72; }
+  .expand-texts { flex: 1; min-width: 0; }
+  .expand-primary { font-size: 20px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .expand-secondary { margin-top: 3px; font-size: 15px; font-weight: 400; color: #e1e1e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .expand-progress-mini { margin-top: 8px; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
+  .expand-progress-fill { height: 100%; border-radius: 999px; }
 
-  /* Custom Rich Expanded Card (182x132dp, r=66dp -> 346x240px) */
   .rich-expand-card {
-    width: 344px;
-    border-radius: 66px;
-    padding: 18px 22px 18px;
+    width: 344px; border-radius: 66px; padding: 18px 22px;
     background: linear-gradient(40deg, var(--rich-start, rgba(114,127,255,0.82)), var(--rich-end, rgba(35,35,53,0.92)));
     border: 1px solid rgba(255, 255, 255, 0.16);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    cursor: pointer;
-    transition: transform 0.16s ease;
+    display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; transition: transform 0.16s ease;
   }
-  .rich-expand-card:hover { transform: scale(1.02); }
-  .rich-title { font-size: 15px; font-weight: 600; color: #e2e8f0; }
-  .rich-hero { font-size: 32px; font-weight: 700; color: #fff; margin-top: 6px; letter-spacing: 0.5px; }
-  .rich-sub { font-size: 14px; color: #cbd5e1; margin-top: 4px; }
-  .rich-btn-row {
-    margin-top: 14px;
-    display: flex;
-    gap: 12px;
-  }
+  .rich-title { font-size: 14px; font-weight: 600; color: #e2e8f0; }
+  .rich-hero { font-size: 30px; font-weight: 700; color: #fff; margin-top: 6px; letter-spacing: 0.5px; }
+  .rich-sub { font-size: 13px; color: #cbd5e1; margin-top: 4px; }
+  .rich-btn-row { margin-top: 12px; display: flex; gap: 10px; }
   .samsung-capsule-btn {
-    min-width: 104px;
-    height: 50px;
-    padding: 0 18px;
-    border-radius: 25px;
-    border: 1px solid rgba(255,255,255,0.14);
-    background: rgba(173, 173, 173, 0.30);
-    color: #fafafa;
-    font-size: 16px;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    min-width: 96px; height: 46px; padding: 0 16px; border-radius: 23px;
+    border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(173, 173, 173, 0.30);
+    color: #fafafa; font-size: 15px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   }
   .samsung-capsule-btn:hover { background: rgba(173, 173, 173, 0.46); }
-  .samsung-capsule-btn.danger {
-    background: rgba(239, 68, 68, 0.28);
-    border-color: rgba(248, 113, 113, 0.45);
-    color: #fecaca;
-  }
+  .samsung-capsule-btn.danger { background: rgba(239, 68, 68, 0.28); border-color: rgba(248, 113, 113, 0.45); color: #fecaca; }
 
-  /* ==================== STAGE 3: DETAIL ACTIVITY ==================== */
-  .detail-bg {
-    background: #000000;
-    padding: 20px 34px 28px;
-    justify-content: space-between;
-  }
+  /* ==================== WATCH STAGE 3: DETAIL ACTIVITY ==================== */
+  .detail-bg { background: #000; padding: 20px 34px 26px; justify-content: space-between; }
   .detail-glow {
-    position: absolute;
-    inset: -12px;
+    position: absolute; inset: -12px;
     background: radial-gradient(circle at var(--glow-x, 50%) var(--glow-y, 16%), var(--detail-glow, rgba(255,209,0,0.28)), transparent 64%);
     pointer-events: none;
-    transition: background 0.6s ease;
+    transition: background 0.5s ease;
   }
-  .detail-glow.breathing {
-    animation: bannerGlowBreathe 5.2s ease-in-out infinite;
-  }
+  .detail-glow.breathing { animation: bannerGlowBreathe 5.2s ease-in-out infinite; }
   @keyframes bannerGlowBreathe {
     0%   { transform: translate(-8px, -2px) scale(0.96); opacity: 0.72; }
-    50%  { transform: translate(8px, 6px) scale(1.06);  opacity: 1; }
+    50%  { transform: translate(8px, 6px) scale(1.06); opacity: 1; }
     100% { transform: translate(-8px, -2px) scale(0.96); opacity: 0.72; }
   }
-  .detail-top {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    z-index: 2;
-  }
-  .detail-clock {
-    font-size: 15px;
-    font-weight: 600;
-    color: #94a3b8;
-  }
+  .detail-top { display: flex; flex-direction: column; align-items: center; gap: 7px; z-index: 2; }
+  .detail-clock { font-size: 14px; font-weight: 600; color: #94a3b8; }
   .detail-app-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 5px 14px 5px 8px;
-    border-radius: 999px;
-    background: var(--badge-bg, rgba(255,209,0,0.16));
+    display: inline-flex; align-items: center; gap: 8px; padding: 4px 13px 4px 7px;
+    border-radius: 999px; background: var(--badge-bg, rgba(255,209,0,0.16));
     border: 1px solid var(--badge-border, rgba(255,209,0,0.35));
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--badge-text, #fde047);
+    font-size: 13px; font-weight: 600; color: var(--badge-text, #fde047);
   }
-  .detail-app-badge .mini-ico {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    font-weight: 800;
-  }
-  .detail-center {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 10px;
-    z-index: 2;
-  }
-  .detail-title {
-    font-size: 24px;
-    font-weight: 700;
-    color: #ffffff;
-    line-height: 1.25;
-  }
-  .detail-subtitle {
-    font-size: 15px;
-    color: #d1d5db;
-    line-height: 1.4;
-    max-width: 340px;
-  }
+  .detail-center { width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; z-index: 2; }
+  .detail-title { font-size: 22px; font-weight: 700; color: #fff; line-height: 1.24; }
+  .detail-subtitle { font-size: 14px; color: #d1d5db; line-height: 1.38; max-width: 330px; }
+
   .detail-hero-box {
-    width: 100%;
-    margin-top: 6px;
-    padding: 14px 18px;
-    border-radius: 28px;
-    background: rgba(255, 255, 255, 0.045);
-    backdrop-filter: blur(16px);
+    width: 100%; margin-top: 4px; padding: 13px 16px; border-radius: 26px;
+    background: rgba(255, 255, 255, 0.045); backdrop-filter: blur(16px);
     border: 1px solid rgba(255, 255, 255, 0.11);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
   }
   .detail-hero-plain {
-    width: 100%;
-    margin-top: 4px;
-    padding: 6px 8px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
+    width: 100%; margin-top: 4px; padding: 4px 8px;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
   }
-  .detail-bar-track {
-    width: 100%;
-    height: 14px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.14);
-    overflow: hidden;
+  .detail-bar-track { width: 100%; height: 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+  .detail-bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+  /* Grid-locked Linear Nodes (Zero Text-Width Offset) */
+  .nodes-grid-wrap { position: relative; width: 100%; padding-top: 2px; }
+  .nodes-track-bg, .nodes-track-fill {
+    position: absolute; top: 9px; height: 3px; border-radius: 3px; z-index: 0;
+    left: var(--edge-pct, 10%);
   }
-  .detail-bar-fill {
-    height: 100%;
-    border-radius: 999px;
-    transition: width 0.3s ease;
-  }
-  .nodes-row {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    position: relative;
-    padding: 0 4px;
-  }
-  .nodes-line {
-    position: absolute;
-    left: 18px;
-    right: 18px;
-    top: 8px;
-    height: 3px;
-    background: #334155;
-    z-index: 0;
-  }
-  .nodes-line-fill {
-    position: absolute;
-    left: 18px;
-    top: 8px;
-    height: 3px;
-    z-index: 1;
-  }
-  .node-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 5px;
-    z-index: 2;
-  }
-  .node-dot {
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: #1e293b;
-    border: 2px solid #64748b;
-  }
-  .node-dot.done {
-    border-color: transparent;
-  }
+  .nodes-track-bg { right: var(--edge-pct, 10%); background: rgba(255, 255, 255, 0.18); }
+  .nodes-track-fill { width: var(--fill-track-w, 0%); transition: width 0.25s ease; z-index: 1; }
+  .nodes-grid { display: grid; grid-template-columns: repeat(var(--node-count, 4), minmax(0, 1fr)); width: 100%; position: relative; z-index: 2; }
+  .node-item { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; }
+  .node-dot { width: 16px; height: 16px; border-radius: 50%; background: #182032; border: 2px solid rgba(255, 255, 255, 0.36); transition: all 0.2s; position: relative; }
+  .node-dot.done { border-color: transparent; }
   .node-dot.current {
     box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.22);
   }
-  .node-label {
-    font-size: 11px;
-    color: #94a3b8;
+  .node-dot.current::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.72);
+    animation: dotRipple 2.2s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+    pointer-events: none;
   }
-  .node-label.active {
-    color: #fff;
-    font-weight: 700;
+  @keyframes dotRipple {
+    0%   { transform: scale(0.95); opacity: 0.78; }
+    100% { transform: scale(2.25); opacity: 0; }
   }
-
-  .hero-chrono {
-    font-size: 52px;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-    color: #fff;
-    letter-spacing: 1px;
-    line-height: 1.04;
-  }
-  .wave-bars {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    height: 36px;
-  }
-  .wave-bar {
-    width: 4px;
-    border-radius: 3px;
-    background: #ef4444;
+  .svg-dot-ripple {
+    transform-box: fill-box;
     transform-origin: center;
-    animation: pseudoWave 2.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate;
+    animation: svgDotRipple 2.2s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
   }
+  @keyframes svgDotRipple {
+    0%   { transform: scale(0.95); opacity: 0.85; }
+    100% { transform: scale(2.45); opacity: 0; }
+  }
+  .node-label { font-size: 11px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .node-label.active { color: #fff; font-weight: 700; }
+
+  .radial-svg-ring { position: absolute; top: 0; left: 0; width: 450px; height: 450px; pointer-events: none; z-index: 1; }
+  .radial-center-hero { font-size: 42px; font-weight: 800; color: #fff; line-height: 1.04; letter-spacing: 0.4px; font-variant-numeric: tabular-nums; }
+  .radial-node-pill {
+    display: inline-flex; align-items: center; gap: 8px; padding: 4px 13px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 12.5px; color: #e2e8f0; margin-top: 4px;
+  }
+  .status-pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--dot-color, #fff);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.22);
+    position: relative;
+    flex-shrink: 0;
+  }
+  .status-pulse-dot::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.72);
+    animation: dotRipple 2.2s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+    pointer-events: none;
+  }
+  .circular-btn-row { display: flex; gap: 16px; align-items: center; justify-content: center; z-index: 3; margin-bottom: 8px; }
+  .circular-action-btn {
+    width: 54px; height: 54px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(173, 173, 173, 0.28); color: #fafafa; font-size: 18px; font-weight: 700;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .circular-action-btn:hover { transform: scale(1.06); background: rgba(173, 173, 173, 0.44); }
+  .circular-action-btn.danger { background: rgba(239, 68, 68, 0.26); border-color: rgba(248, 113, 113, 0.45); color: #fecaca; }
+  .circular-btn-label { font-size: 11px; color: #94a3b8; margin-top: 3px; text-align: center; }
+
+  .hero-chrono { font-size: 48px; font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; letter-spacing: 1px; line-height: 1.04; }
+  .wave-bars { display: flex; align-items: center; gap: 5px; height: 34px; }
+  .wave-bar { width: 4px; border-radius: 3px; transform-origin: center; animation: pseudoWave 2.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate; }
   @keyframes pseudoWave {
     0%   { transform: scaleY(var(--w-a, 0.4)); opacity: 0.55; }
     35%  { transform: scaleY(var(--w-b, 0.85)); opacity: 0.92; }
     70%  { transform: scaleY(var(--w-c, 0.5)); opacity: 0.68; }
     100% { transform: scaleY(var(--w-d, 0.95)); opacity: 0.98; }
   }
+  .detail-actions { display: flex; gap: 10px; z-index: 2; margin-bottom: 4px; }
 
-  .detail-actions {
-    display: flex;
-    gap: 12px;
-    z-index: 2;
-    margin-bottom: 6px;
-  }
+  /* Rich Metric Pills (Workout / Transit / Chat / Media) */
+  .metrics-grid-mini { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .metric-kv { padding: 6px 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.09); }
+  .metric-kv b { display: block; font-size: 16px; color: #fff; }
+  .metric-kv span { font-size: 10.5px; color: #94a3b8; }
 
-  /* Legacy Compare Card */
-  .legacy-detail-wrap {
+  .legacy-detail-wrap { width: 100%; height: 100%; padding: 36px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; }
+  .legacy-btn { margin-top: 8px; padding: 9px 18px; background: #4b5563; color: #fff; border: none; border-radius: 4px; font-size: 13px; cursor: pointer; }
+
+  /* ==================== CROSS-PLATFORM ECOSYSTEM COMPARISON ==================== */
+  .eco-grid {
     width: 100%;
-    height: 100%;
-    padding: 36px 26px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    text-align: center;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(260px, 1fr));
+    gap: 16px;
+    align-items: stretch;
   }
-  .legacy-btn {
-    margin-top: 8px;
-    padding: 10px 18px;
-    background: #4b5563;
-    color: #fff;
-    border: none;
-    border-radius: 4px;
-    font-size: 13px;
-    cursor: pointer;
-  }
+  @media (max-width: 1480px) { .eco-grid { grid-template-columns: repeat(2, minmax(270px, 1fr)); } }
+  @media (max-width: 720px)  { .eco-grid { grid-template-columns: 1fr; } }
 
-  /* Right Inspector Panel */
-  .inspector {
-    background: var(--panel);
-    border: 1px solid var(--panel-border);
-    border-radius: 18px;
-    padding: 18px 20px;
+  .eco-col {
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid #1e293b;
+    border-radius: 22px;
+    padding: 14px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    height: fit-content;
-    position: sticky;
-    top: 84px;
+    gap: 12px;
   }
-  .inspector h2 {
-    margin: 0;
-    font-size: 15px;
-    font-weight: 700;
-    color: #fff;
+  .eco-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .eco-brand { font-size: 13.5px; font-weight: 700; color: #f8fafc; }
+  .eco-tag { font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: rgba(59,130,246,0.16); color: #93c5fd; }
+  .eco-tag.mi { background: rgba(255, 105, 0, 0.16); color: #fdba74; }
+  .eco-tag.sam { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+  .eco-tag.aosp { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+  .eco-tag.watch { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; }
+  .eco-section-lbl { font-size: 11px; color: #94a3b8; font-weight: 600; display: flex; justify-content: space-between; }
+
+  /* Phone Mockups inside Comparison */
+  .phone-statusbar-box {
+    background: linear-gradient(180deg, #0b0f19, #111827);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 18px;
+    padding: 10px 12px;
+    min-height: 58px;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    position: relative;
   }
-  .tag {
-    font-size: 11px;
-    padding: 2px 8px;
-    border-radius: 6px;
-    background: rgba(59, 130, 246, 0.16);
-    color: #93c5fd;
-    font-weight: 600;
-  }
-  .spec-block {
-    background: #0b101b;
-    border: 1px solid #1e293b;
-    border-radius: 12px;
-    padding: 12px 14px;
-  }
-  .spec-block h3 {
-    margin: 0 0 8px;
-    font-size: 12px;
-    color: #60a5fa;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-  }
-  .spec-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12px;
-  }
-  .spec-table td {
-    padding: 4px 0;
-    border-bottom: 1px solid rgba(30, 41, 59, 0.5);
-    vertical-align: top;
-  }
-  .spec-table tr:last-child td { border-bottom: none; }
-  .spec-table td:first-child { color: var(--muted); width: 42%; padding-right: 8px; }
-  .spec-table td:last-child { color: #e2e8f0; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11.5px; }
+  .sb-meta { font-size: 11px; font-weight: 600; color: #e2e8f0; }
 
-  .swatch {
-    display: inline-block;
-    width: 10px;
-    height: 10px;
-    border-radius: 3px;
-    vertical-align: middle;
-    margin-right: 4px;
-    border: 1px solid rgba(255,255,255,0.25);
+  /* Xiaomi Super Island Centered Cutout Pill */
+  .mi-punchhole-pill {
+    margin: 0 auto;
+    height: 32px;
+    min-width: 170px;
+    max-width: 248px;
+    border-radius: 999px;
+    background: #050507;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.72), 0 0 0 1px var(--mi-glow, rgba(255,255,255,0.06));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px 0 6px;
+    gap: 8px;
+    position: relative;
   }
-  .tip-box {
-    font-size: 12px;
-    line-height: 1.55;
-    color: #cbd5e1;
-    background: rgba(245, 158, 11, 0.08);
-    border: 1px solid rgba(245, 158, 11, 0.28);
-    border-radius: 12px;
-    padding: 11px 13px;
+  .mi-cam-dot { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 38% 38%, #1e293b 0%, #020408 70%); border: 1px solid rgba(255,255,255,0.08); flex-shrink: 0; }
+  .mi-pill-left { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: #fff; white-space: nowrap; }
+  .mi-pill-right { font-size: 11px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  /* Xiaomi HyperOS Expand Focus Card */
+  .mi-expand-card {
+    border-radius: 26px;
+    padding: 15px 16px;
+    background: radial-gradient(circle at 85% 15%, var(--card-tint, rgba(255,209,0,0.16)), transparent 60%), #181a20;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
+  .card-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .card-app-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .card-app-name { font-size: 12px; color: #cbd5e1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-badge-pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .card-main-h { font-size: 16px; font-weight: 700; color: #fff; line-height: 1.25; }
+  .card-sub-p { font-size: 12px; color: #cbd5e1; line-height: 1.38; }
+  .mi-action-row { display: flex; gap: 8px; margin-top: 2px; }
+  .mi-btn { flex: 1; height: 32px; border-radius: 16px; border: none; font-size: 12px; font-weight: 600; background: rgba(255, 255, 255, 0.1); color: #f8fafc; }
+
+  /* Samsung Phone Lockscreen Now Bar */
+  .sam-lock-stage {
+    border-radius: 20px;
+    padding: 12px;
+    background: linear-gradient(165deg, #162238 0%, #0d1322 65%, #070a12 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .sam-sb-chip {
+    display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 9px 0 4px;
+    border-radius: 999px; font-size: 11px; font-weight: 700; color: #fff;
+  }
+  .sam-lock-bottom {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px;
+  }
+  .sam-lock-shortcut { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center; font-size: 11px; color: #cbd5e1; }
+  .sam-phone-nowbar {
+    flex: 1;
+    height: 44px;
+    border-radius: 22px;
+    padding: 0 12px 0 7px;
+    background: linear-gradient(110deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.07));
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .sam-expand-card {
+    border-radius: 26px;
+    padding: 15px 16px;
+    background: linear-gradient(145deg, var(--exp-s, rgba(60, 74, 98, 0.72)), rgba(15, 20, 30, 0.92));
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+
+  /* Android 16/17 Native Live Update */
+  .aosp-chip {
+    display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px 0 5px;
+    border-radius: 999px; font-size: 11px; font-weight: 700;
+  }
+  .aosp-card {
+    border-radius: 24px;
+    padding: 15px 16px;
+    background: #1b2029;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .aosp-seg-bar { position: relative; height: 10px; width: 100%; display: flex; gap: 3px; align-items: center; }
+  .aosp-seg { height: 6px; border-radius: 99px; flex: 1; background: rgba(255,255,255,0.16); position: relative; overflow: hidden; }
+  .aosp-seg-fill { height: 100%; border-radius: 99px; }
+  .aosp-tracker {
+    position: absolute; top: 50%; transform: translate(-50%, -50%);
+    width: 18px; height: 18px; border-radius: 50%; border: 2px solid #1b2029;
+    display: flex; align-items: center; justify-content: center; font-size: 10px; z-index: 3;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+  }
+
+  .eco-watch-scale { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .eco-watch-scale .watch-bezel { zoom: 0.56; }
+  .eco-notes { font-size: 11.5px; line-height: 1.5; color: #94a3b8; border-top: 1px dashed rgba(148,163,184,0.2); padding-top: 8px; margin-top: auto; }
+
+  /* ==================== RIGHT INSPECTOR PANEL ==================== */
+  .inspector {
+    background: var(--panel); border: 1px solid var(--panel-border); border-radius: 18px;
+    padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; height: fit-content; position: sticky; top: 76px;
+  }
+  .inspector h2 { margin: 0; font-size: 14.5px; font-weight: 700; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .tag { font-size: 11px; padding: 2px 8px; border-radius: 6px; background: rgba(59, 130, 246, 0.16); color: #93c5fd; font-weight: 600; }
+  .spec-block { background: #0b101b; border: 1px solid #1e293b; border-radius: 12px; padding: 11px 13px; }
+  .spec-block h3 { margin: 0 0 7px; font-size: 11.5px; color: #60a5fa; text-transform: uppercase; letter-spacing: 0.4px; }
+  .spec-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  .spec-table td { padding: 4px 0; border-bottom: 1px solid rgba(30, 41, 59, 0.5); vertical-align: top; }
+  .spec-table tr:last-child td { border-bottom: none; }
+  .spec-table td:first-child { color: var(--muted); width: 38%; padding-right: 8px; }
+  .spec-table td:last-child { color: #e2e8f0; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; word-break: break-word; }
+  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: middle; margin-right: 4px; border: 1px solid rgba(255,255,255,0.25); }
+  .tip-box { font-size: 11.5px; line-height: 1.5; color: #cbd5e1; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.28); border-radius: 12px; padding: 10px 12px; }
 </style>
 </head>
 <body>
 
 <header class="topbar">
   <div class="title-block">
-    <h1>Samsung One UI 8 Watch Now Bar — UI 原型工作台</h1>
-    <p>提取自 Galaxy Watch8 (`SM-L330`) 原厂 APK · 表盘胶囊 → 点击展开 (`ExpandView2`) → 详情页 (`IslandDetailActivity`) 全链路参考</p>
+    <h1>SuperIsland2NowBar · 实况生态 UI 全模式原型与跨端对比</h1>
+    <p>Galaxy Watch8 原厂 One UI 8 Watch 规范 × 小米 HyperOS 3 超级岛 × 三星手机 Now Bar × Android 16/17 Live Updates</p>
   </div>
   <div class="controls">
     <div class="pill-group" id="modeSwitch">
-      <button class="pill-btn active" data-mode="single">单表交互演示</button>
-      <button class="pill-btn" data-mode="trio">三态平铺总览</button>
-      <button class="pill-btn" data-mode="compare">方案共存对比</button>
+      <button class="pill-btn active" data-mode="single">手表单表交互</button>
+      <button class="pill-btn" data-mode="trio">手表三态总览</button>
+      <button class="pill-btn" data-mode="compare">手表详情方案</button>
+      <button class="pill-btn" data-mode="ecosystem">📱⌚ 四端生态对比</button>
+    </div>
+    <div class="pill-group" id="logoModeSwitch" title="切换 Logo 来源渲染方案">
+      <button class="pill-btn active" data-logo="extracted">Logo: 提取本地图标</button>
+      <button class="pill-btn" data-logo="monogram">Logo: 强调色+首字</button>
     </div>
     <div class="pill-group" id="stage1StyleSwitch" title="One UI 8 Watch 桌面态样式">
       <button class="pill-btn active" data-s1="pill">桌面: 胶囊条</button>
-      <button class="pill-btn" data-s1="icon">桌面: 仅圆形图标</button>
+      <button class="pill-btn" data-s1="icon">桌面: 仅图标</button>
     </div>
-    <div class="pill-group" id="detailStyleSwitch" title="详情页布局风格（共存切换）">
-      <button class="pill-btn active" data-s3="circular">详情: ◎ 官方环形圆表 UI</button>
-      <button class="pill-btn" data-s3="card">详情: ▭ 经典卡片 UI</button>
+    <div class="pill-group" id="detailStyleSwitch" title="手表详情页布局风格">
+      <button class="pill-btn active" data-s3="circular">详情: ◎ 环形圆表</button>
+      <button class="pill-btn" data-s3="card">详情: ▭ 经典卡片</button>
     </div>
     <button class="scene-chip" id="guideToggle" title="切换 450×450 圆表安全内圈标注">
-      <span>◎ 显示圆屏安全圈</span>
+      <span>◎ 安全圈</span>
     </button>
   </div>
 </header>
 
-<div class="scenario-bar" id="scenarioBar">
-  <span class="scenario-label">场景模板：</span>
-</div>
+<div class="scenario-bar" id="scenarioBar"></div>
 
 <main class="main">
   <section class="stage-area" id="stageArea"></section>
-
   <aside class="inspector" id="inspectorPanel"></aside>
 </main>
 
 <script>
+// 14 种完整实况场景（覆盖小米 HyperOS / 三星 Now Bar 手机&手表 / Android 16 ProgressStyle & CallStyle 全类型）
 const SCENARIOS = {
   meituan: {
-    name: '美团外卖（多节点）',
-    color: '#FFD100',
-    iconText: '美',
-    iconFg: '#1F2937',
-    appName: '美团外卖',
-    pillText: '距 350m',
-    expandType: 'general',
-    expandPrimary: '美团外卖 · 骑手距您 350m',
-    expandSecondary: '预计 19:50 送达 · 已取餐',
+    name: '外卖多节点', category: '履约进度', color: '#FFD100', iconText: '美', iconFg: '#1F2937', iconKey: 'meituan',
+    appName: '美团外卖', pkg: 'com.sankuai.meituan.takeoutnew',
+    pillText: '距 350m', miLeft: '配送中', miRight: '350m',
+    expandType: 'general', expandPrimary: '美团外卖 · 骑手距您 350m', expandSecondary: '预计 19:50 送达 · 麻辣香锅等',
     expandGradient: ['rgba(120, 96, 20, 0.80)', 'rgba(28, 30, 35, 0.55)'],
-    detailTitle: '骑手正在赶来',
-    detailSubtitle: '预计 19:50 送达 · 麻辣香锅等 2 件商品',
-    kind: 'nodes',
-    progress: 68,
-    nodes: ['下单', '接单', '取餐', '配送中', '送达'],
-    currentNode: 3,
-    heroValue: '350m',
-    secondaryCardTitle: '滴滴出行 · 快车京A·8821X',
-    secondaryCardSub: '距您 920m · 预计 3 分钟到达',
-    sourceRef: 'SuperIsland2NowBar 手机模拟协议 / ExpandGeneralViewHolder',
-    toastHint: '高亮显示距您的距离（350m），节点与进度同步，氛围光随进度分布移动。'
+    detailTitle: '骑手正在赶来', detailSubtitle: '预计 19:50 送达 · 麻辣香锅等 2 件商品',
+    kind: 'nodes', progress: 75, nodes: ['下单', '接单', '取餐', '配送中', '送达'], currentNode: 3, heroValue: '350m',
+    aospStyle: 'Notification.ProgressStyle (Segment + Point)', miTemplate: 'multiProgressInfo (points=5)', samPhoneMode: 'Live Updates / 通知卡片',
+    actions: ['联系骑手', '查看位置'], secondaryCardTitle: '滴滴出行 · 京A·D8821', secondaryCardSub: '距您 920m · 预计 3 分钟',
+    sourceRef: 'multiProgressInfo + ProgressStyle', toastHint: '多节点进度：圆环刻度与进度精确锁在 75%（配送中），移动滑块可查看平滑同步效果。'
   },
   didi: {
-    name: '滴滴出行（接驾进度）',
-    color: '#FF7D00',
-    iconText: '滴',
-    iconFg: '#FFFFFF',
-    appName: '滴滴出行',
-    pillText: '3分到达',
-    expandType: 'general',
-    expandPrimary: '快车 · 距您 920m 约3分钟',
-    expandSecondary: '白色广汽埃安 · 京A·D8821',
+    name: '网约车接驾', category: '出行接驾', color: '#FF7D00', iconText: '滴', iconFg: '#FFFFFF', iconKey: 'didi',
+    appName: '滴滴出行', pkg: 'com.sdu.didi.psnger',
+    pillText: '3分到达', miLeft: '京A·D8821', miRight: '3分',
+    expandType: 'general', expandPrimary: '快车 · 距您 920m 约3分钟', expandSecondary: '白色广汽埃安 S · 即将上车',
     expandGradient: ['rgba(155, 76, 12, 0.82)', 'rgba(28, 30, 35, 0.55)'],
-    detailTitle: '距您 920m',
-    detailSubtitle: '白色广汽埃安 S · 京A·D8821',
-    kind: 'nodes',
-    progress: 55,
-    nodes: ['呼叫', '接单', '赶往中', '上车', '行程中'],
-    currentNode: 2,
-    heroValue: '3 分钟',
-    secondaryCardTitle: '美团外卖 · 配送中',
-    secondaryCardSub: '骑手距您 350m · 预计 19:50 送达',
-    sourceRef: 'SuperIsland progressInfo + colorReach #FF7D00',
-    toastHint: '外圈使用纯白高亮刻度区分进度节点，下方提示当前状态与即将进入的下一阶段。'
+    detailTitle: '距您 920m', detailSubtitle: '白色广汽埃安 S · 京A·D8821',
+    kind: 'nodes', progress: 50, nodes: ['呼叫', '接单', '赶往中', '上车', '行程中'], currentNode: 2, heroValue: '3 分钟',
+    aospStyle: 'Notification.ProgressStyle (Transport + Tracker)', miTemplate: 'param_island + multiProgressInfo', samPhoneMode: 'Now Bar 出行接驾卡',
+    actions: ['发消息', '联系司机'], secondaryCardTitle: '美团外卖 · 配送中', secondaryCardSub: '骑手距您 350m',
+    sourceRef: 'multiProgressInfo + colorReach #FF7D00', toastHint: '纯白表盘刻度点清晰分割 5 个接驾阶段，下方提示“赶往中 · 即将上车”。'
   },
-  stopwatch: {
-    name: '原厂秒表（无进度环）',
-    color: '#727FFF',
-    iconText: '⏱',
-    iconFg: '#FFFFFF',
-    appName: '秒表',
-    pillText: '01:24',
-    expandType: 'rich_stopwatch',
-    expandPrimary: '01:24.68',
-    expandSecondary: '计次 2 · 运行中',
-    expandGradient: ['rgba(114, 127, 255, 0.82)', 'rgba(35, 35, 53, 0.92)'],
-    detailTitle: '秒表计时',
-    detailSubtitle: '计次 02 · 上次 00:41.12',
-    kind: 'chrono',
-    heroValue: '01:24.68',
-    secondaryCardTitle: '媒体控制器 · 晴天',
-    secondaryCardSub: '周杰伦 · 正在播放',
-    sourceRef: 'com.samsung.android.watch.stopwatch (stopwatch_now_bar_expanded.xml)',
-    toastHint: '无目标上限的秒表不强行绘制进度条/进度环，保持纯净字重层级与顶部呼吸光晕。'
+  amap: {
+    name: '实时导航', category: '地图导航', color: '#00C853', iconText: '高', iconFg: '#FFFFFF', iconKey: 'amap',
+    appName: '高德地图', pkg: 'com.autonavi.minimap',
+    pillText: '120m 右转', miLeft: '↱ 120m', miRight: '8分',
+    expandType: 'general', expandPrimary: '前方 120m 右转进入科技园路', expandSecondary: '剩余 8 分钟 · 2.4km · 19:50 到达',
+    expandGradient: ['rgba(16, 120, 62, 0.82)', 'rgba(20, 32, 26, 0.6)'],
+    detailTitle: '右转进入科技园路', detailSubtitle: '剩余 8 分钟 · 2.4 km · 19:50 到达',
+    kind: 'progress_nav', progress: 64, heroValue: '↱ 120m',
+    metrics: [{ k: '2.4 km', v: '剩余里程' }, { k: '8 分钟', v: '预计到达' }],
+    aospStyle: 'CATEGORY_NAVIGATION + ProgressStyle', miTemplate: 'bigIslandArea(导航箭标) + progressInfo', samPhoneMode: 'Now Bar Google Maps / 导航芯片',
+    actions: ['静音播报', '结束导航'], secondaryCardTitle: '网易云音乐 · 晴天', secondaryCardSub: '周杰伦 · 正在播放',
+    sourceRef: 'CATEGORY_NAVIGATION / Watch Turn Card', toastHint: '连续导航进度条 + 转向箭头主焦距，手表端低头一目了然下一路口。'
+  },
+  flight: {
+    name: '航班 / 高铁', category: '行程凭证', color: '#38BDF8', iconText: '铁', iconFg: '#0B1220', iconKey: 'rail',
+    appName: '铁路12306', pkg: 'com.MobileTicket',
+    pillText: '8B 检票', miLeft: 'G1204', miRight: '8B口',
+    expandType: 'general', expandPrimary: 'G1204 · 深圳北 → 广州南', expandSecondary: '08B 检票口 · 14车06A · 距发车 18分',
+    expandGradient: ['rgba(14, 116, 144, 0.82)', 'rgba(15, 23, 42, 0.62)'],
+    detailTitle: 'G1204 正在检票', detailSubtitle: '深圳北 → 广州南 · 14车 06A · 20:00 开车',
+    kind: 'transit', progress: 82, heroValue: '08B',
+    metrics: [{ k: '14车06A', v: '座位号' }, { k: '18 分钟', v: '距开车' }],
+    aospStyle: 'BigTextStyle + shortCriticalText', miTemplate: 'highlightInfo + hintInfo (强高亮凭证)', samPhoneMode: 'Now Brief / 交通日程卡',
+    actions: ['乘车码', '车厢图'], secondaryCardTitle: '计时器 · 14:28', secondaryCardSub: '泡面计时器',
+    sourceRef: 'HyperOS highlightInfo + AOD Card', toastHint: '检票口 / 登机口作为超大地标数字居中突出，适配车票/航班实况窗。'
+  },
+  pickup: {
+    name: '取餐 / 取件码', category: '高亮凭证', color: '#D97706', iconText: '茶', iconFg: '#FFFFFF', iconKey: 'tea',
+    appName: '霸王茶姬', pkg: 'com.bwcj.tea',
+    pillText: '取餐 #A308', miLeft: '请取餐', miRight: '#A308',
+    expandType: 'general', expandPrimary: '取餐码 #A308 · 请到台面取饮', expandSecondary: '伯牙绝弦(大杯/少冰) · 科技园店',
+    expandGradient: ['rgba(161, 88, 12, 0.80)', 'rgba(28, 25, 23, 0.62)'],
+    detailTitle: '请凭码取餐', detailSubtitle: '伯牙绝弦(大杯/少冰) · 科技园万象店',
+    kind: 'code', heroValue: '#A308',
+    metrics: [{ k: '已备好', v: '门店状态' }, { k: '1 杯', v: '待取饮品' }],
+    aospStyle: 'BigTextStyle (Promoted)', miTemplate: 'animTextInfo / highlightInfo (无进度环)', samPhoneMode: '通知中心高亮置顶卡',
+    actions: ['我已取餐', '门店导航'], secondaryCardTitle: '快递驿站 · 3-2-1048', secondaryCardSub: '菜鸟驿站待取件',
+    sourceRef: 'HyperOS baseInfo + animTextInfo', toastHint: '纯文本与取餐码/取件码场景不画进度环，只靠大字号 + 顶部柔和呼吸光晕突出取餐码。'
+  },
+  download: {
+    name: '文件 / 系统下载', category: '连续进度', color: '#3B82F6', iconText: '载', iconFg: '#FFFFFF', iconKey: 'download',
+    appName: '系统更新', pkg: 'com.android.updater',
+    pillText: '下载 68%', miLeft: '下载中', miRight: '68%',
+    expandType: 'general', expandPrimary: 'HyperOS 3.0.12 · 68% (18.4 MB/s)', expandSecondary: '2.1 GB / 3.1 GB · 预计剩余 54 秒',
+    expandGradient: ['rgba(37, 99, 235, 0.80)', 'rgba(15, 23, 42, 0.62)'],
+    detailTitle: '正在下载更新包', detailSubtitle: '2.1 GB / 3.1 GB · 18.4 MB/s · 剩 54 秒',
+    kind: 'continuous', progress: 68, heroValue: '68%',
+    aospStyle: 'ProgressStyle (Continuous Bar)', miTemplate: 'progressInfo (colorReach #3B82F6)', samPhoneMode: 'Now Bar 系统任务进度',
+    actions: ['暂停下载', '取消'], secondaryCardTitle: '录音机 · 00:46', secondaryCardSub: '会议录音',
+    sourceRef: 'continuous progressInfo (0..100)', toastHint: '单条平滑连续进度模式：有明确百分比上限，背景氛围光随 68% 弧线位置移动。'
+  },
+  media: {
+    name: '媒体播放控制', category: '媒体控制', color: '#EC4899', iconText: '音', iconFg: '#FFFFFF', iconKey: 'music',
+    appName: '网易云音乐', pkg: 'com.netease.cloudmusic',
+    pillText: '晴天 · 周杰伦', miLeft: '♫ 晴天', miRight: '02:41',
+    expandType: 'rich_stopwatch', expandPrimary: '晴天 · 02:41 / 04:29', expandSecondary: '周杰伦 · 叶惠美',
+    expandGradient: ['rgba(190, 24, 93, 0.82)', 'rgba(32, 16, 28, 0.88)'],
+    detailTitle: '晴天', detailSubtitle: '周杰伦 · 叶惠美 (无损音质)',
+    kind: 'media', progress: 60, heroValue: '02:41',
+    aospStyle: 'MediaStyle (Lockscreen Player)', miTemplate: '小米音乐/媒体胶囊 (频谱+封面)', samPhoneMode: 'Now Bar 原生媒体控制卡',
+    actions: ['⏮ 上一首', '⏸ 暂停', '⏭ 下一首'], secondaryCardTitle: '户外跑步 · 4.28km', secondaryCardSub: '心率 152 bpm',
+    sourceRef: 'com.samsung.android.wearable.media.sessions', toastHint: '媒体模式兼顾专辑色调光晕与播放进度，在手机/手表 Now Bar 均为第一梯队原厂支持场景。'
+  },
+  call: {
+    name: '语音通话 / 会议', category: '实时通话', color: '#22C55E', iconText: '话', iconFg: '#FFFFFF', iconKey: 'call',
+    appName: '微信语音', pkg: 'com.tencent.mm',
+    pillText: '04:18', miLeft: '张工(语音)', miRight: '04:18',
+    expandType: 'general', expandPrimary: '张工 · 微信语音通话中', expandSecondary: '已通话 04:18 · 高清降噪',
+    expandGradient: ['rgba(22, 163, 74, 0.82)', 'rgba(15, 32, 22, 0.68)'],
+    detailTitle: '张工 · 语音通话', detailSubtitle: 'Wi-Fi 高清语音 · 麦克风已开启',
+    kind: 'chrono', heroValue: '04:18',
+    aospStyle: 'Notification.CallStyle (Promoted)', miTemplate: 'chatInfo / 通话胶囊 + timerType=1', samPhoneMode: 'Now Bar 实时通话胶囊',
+    actions: ['静音', '挂断'], secondaryCardTitle: '网易云音乐 · 已暂停', secondaryCardSub: '通话结束后恢复',
+    sourceRef: 'Android CallStyle + HyperOS Call Capsule', toastHint: '通话为无限时长正计时，不强加进度环；顶部保持柔和绿色呼吸光晕。'
+  },
+  workout: {
+    name: '运动健康监测', category: '健康锻炼', color: '#10B981', iconText: '跑', iconFg: '#FFFFFF', iconKey: 'workout',
+    appName: '三星健康', pkg: 'com.sec.android.app.shealth',
+    pillText: '22:14 跑', miLeft: '户外跑', miRight: '4.28km',
+    expandType: 'general', expandPrimary: '户外跑步 · 4.28 km', expandSecondary: '22:14 · 5\'12"/km · 152 bpm',
+    expandGradient: ['rgba(16, 185, 129, 0.80)', 'rgba(14, 34, 28, 0.68)'],
+    detailTitle: '户外跑步中', detailSubtitle: '耗时 22:14 · 消耗 318 kcal',
+    kind: 'workout', heroValue: '4.28 km',
+    metrics: [{ k: '5\'12"', v: '当前配速' }, { k: '♥ 152', v: '心率 bpm' }],
+    aospStyle: 'CATEGORY_WORKOUT + Chronometer', miTemplate: '小米运动健康岛 (配速/心率双栏)', samPhoneMode: 'Samsung Health Now Bar 锻炼卡',
+    actions: ['分段计圈', '结束运动'], secondaryCardTitle: '音乐 · 晴天', secondaryCardSub: '正在伴随播放',
+    sourceRef: 'com.samsung.android.wear.shealth APK', toastHint: '运动场景突出距离/配速/心率关键数据，无进度上限时不绘环形弧。'
   },
   timer: {
-    name: '原厂计时器（倒计时）',
-    color: '#7F73FF',
-    iconText: '⏳',
-    iconFg: '#FFFFFF',
-    appName: '计时器',
-    pillText: '14:28',
-    expandType: 'general',
-    expandPrimary: '14:28',
-    expandSecondary: '泡面计时器 · 剩余',
+    name: '倒计时器', category: '原厂计时', color: '#7F73FF', iconText: '计', iconFg: '#FFFFFF', iconKey: 'timer',
+    appName: '计时器', pkg: 'com.samsung.android.watch.timer',
+    pillText: '14:28', miLeft: '泡面计时', miRight: '14:28',
+    expandType: 'general', expandPrimary: '14:28', expandSecondary: '泡面计时器 · 将在 19:56 响铃',
     expandGradient: ['rgba(59, 69, 181, 0.72)', 'rgba(53, 53, 53, 0.30)'],
-    detailTitle: '泡面计时器',
-    detailSubtitle: '15 分钟倒计时 · 将在 19:56 响铃',
-    kind: 'chrono',
-    progress: 62,
-    heroValue: '14:28',
-    secondaryCardTitle: '系统秒表 · 01:24.68',
-    secondaryCardSub: '计次 2',
-    sourceRef: 'com.samsung.android.watch.timer (colors.xml #b63b45b5 → #00353535)',
-    toastHint: '计时器展开底色使用 #b63b45b5 → #00353535，与我们项目 timerMode 倒计时本地跳秒一致。'
+    detailTitle: '泡面计时器', detailSubtitle: '15 分钟倒计时 · 19:56 响铃',
+    kind: 'chrono', progress: 62, heroValue: '14:28',
+    aospStyle: 'CountDown Chronometer + ShortText', miTemplate: 'timerInfo (timerType=-1)', samPhoneMode: 'Now Bar 原生计时器胶囊',
+    actions: ['暂停', '取消'], secondaryCardTitle: '秒表 · 01:24.68', secondaryCardSub: '计次 2',
+    sourceRef: 'com.samsung.android.watch.timer APK', toastHint: '有总额度上限的倒计时保留弧形进度环，去除了实心灰框以免遮挡紫蓝光晕。'
+  },
+  stopwatch: {
+    name: '秒表正计时', category: '原厂秒表', color: '#727FFF', iconText: '秒', iconFg: '#FFFFFF', iconKey: 'stopwatch',
+    appName: '秒表', pkg: 'com.samsung.android.watch.stopwatch',
+    pillText: '01:24', miLeft: '秒表', miRight: '01:24.68',
+    expandType: 'rich_stopwatch', expandPrimary: '01:24.68', expandSecondary: '计次 2 · 运行中',
+    expandGradient: ['rgba(114, 127, 255, 0.82)', 'rgba(35, 35, 53, 0.92)'],
+    detailTitle: '秒表计时', detailSubtitle: '计次 02 · 上次 00:41.12',
+    kind: 'chrono', heroValue: '01:24.68',
+    aospStyle: 'Chronometer + Live Chip', miTemplate: 'sameWidthDigitInfo + timerType=1', samPhoneMode: 'Now Bar 原生秒表胶囊',
+    actions: ['计次', '复位'], secondaryCardTitle: '计时器 · 14:28', secondaryCardSub: '剩余 14 分',
+    sourceRef: 'com.samsung.android.watch.stopwatch APK', toastHint: '无上限正计时不画任何进度条/环，靠纯字重与顶部呼吸紫蓝光呈现专注计时感。'
   },
   recorder: {
-    name: '原厂录音机（波形态）',
-    color: '#B2454A',
-    iconText: '🎙',
-    iconFg: '#FFFFFF',
-    appName: '录音机',
-    pillText: '00:46',
-    expandType: 'general',
-    expandPrimary: '00:46',
-    expandSecondary: '会议录音 · 正在录制',
+    name: '录音机波形态', category: '原厂录音', color: '#B2454A', iconText: '录', iconFg: '#FFFFFF', iconKey: 'recorder',
+    appName: '录音机', pkg: 'com.samsung.android.wear.voicerecorder',
+    pillText: '00:46', miLeft: '录音中', miRight: '00:46',
+    expandType: 'general', expandPrimary: '00:46', expandSecondary: '会议录音 · 正在录制',
     expandGradient: ['rgba(138, 52, 56, 0.80)', 'rgba(43, 21, 22, 0.45)'],
-    detailTitle: '正在录音',
-    detailSubtitle: '高音质模式 · 已录制 00:46',
-    kind: 'wave',
-    heroValue: '00:46',
-    secondaryCardTitle: '高德导航 · 步行导航中',
-    secondaryCardSub: '前方 120 米右转进入科技路',
-    sourceRef: 'com.samsung.android.wear.voicerecorder (colors.xml #cb8a3438 → #002b1516)',
-    toastHint: '录音机使用深红渐变 #cb8a3438 → #002b1516，详情页底部常驻暂停与停止圆形/胶囊按钮。'
+    detailTitle: '正在录音', detailSubtitle: '高音质模式 · 已录制 00:46',
+    kind: 'wave', heroValue: '00:46',
+    aospStyle: 'Ongoing Chronometer + Audio Cue', miTemplate: 'bigIslandArea(波形动效) + timerType=1', samPhoneMode: 'Now Bar 原生录音机胶囊',
+    actions: ['标记重点', '停止保存'], secondaryCardTitle: '高德导航 · 120m', secondaryCardSub: '前方右转',
+    sourceRef: 'com.samsung.android.wear.voicerecorder APK', toastHint: '去掉外框与进度环，采用 12 根固定伪随机种子低功耗呼吸波形。'
+  },
+  chat: {
+    name: '即时聊天 / AI 助手', category: '聊天摘要', color: '#07C160', iconText: '信', iconFg: '#FFFFFF', iconKey: 'chat',
+    appName: '微信 / AI 摘要', pkg: 'com.tencent.mm.chat',
+    pillText: '产品群: 确认发版', miLeft: '产品群', miRight: '新消息',
+    expandType: 'general', expandPrimary: '林敏：今晚 22:00 发版检查 ok 吗？', expandSecondary: '产品发布群 · 2 分钟前 · 含 3 条未读',
+    expandGradient: ['rgba(7, 193, 96, 0.72)', 'rgba(18, 28, 24, 0.65)'],
+    detailTitle: '林敏 @ 产品发布群', detailSubtitle: '“今晚 22:00 发版检查 ok 吗？UI 原型我们看了很赞”',
+    kind: 'chat', heroValue: '3 条新消息',
+    metrics: [{ k: '21:48', v: '最新到达' }, { k: '@我', v: '提及提醒' }],
+    aospStyle: 'MessagingStyle (重要对话)', miTemplate: 'chatInfo (头像 + 对话正文)', samPhoneMode: '通知中心重点对话折叠卡',
+    actions: ['回复“OK”', '标为已读'], secondaryCardTitle: '超级小爱 · 任务完成', secondaryCardSub: '摘要生成完毕',
+    sourceRef: 'SuperIsland chatInfo JSON Template', toastHint: '对应小米 chatInfo 模板：展示发送者消息片段与快捷回复动作，无进度环。'
+  },
+  system: {
+    name: '设备模式 / 闪充', category: '系统状态', color: '#0EA5E9', iconText: '电', iconFg: '#FFFFFF', iconKey: 'system',
+    appName: '系统模式 · 120W', pkg: 'com.android.settings',
+    pillText: '睡眠模式 / 78%', miLeft: '⚡120W', miRight: '78%',
+    expandType: 'general', expandPrimary: '120W 澎湃秒充 · 距充满约 7 分钟', expandSecondary: '睡眠模式与勿扰同步已开启',
+    expandGradient: ['rgba(14, 165, 233, 0.78)', 'rgba(15, 23, 42, 0.65)'],
+    detailTitle: '极速充电 & 睡眠模式', detailSubtitle: '电量 78% · 预计 7 分钟充满 · 勿扰已联动',
+    kind: 'continuous', progress: 78, heroValue: '78%',
+    aospStyle: 'Device State / System Chip', miTemplate: '小米系统充电/热点大岛', samPhoneMode: 'Now Bar Current mode / DND / 手电筒',
+    actions: ['关闭勿扰', '低速保护'], secondaryCardTitle: '个人热点 · 2 台已连', secondaryCardSub: '消耗流量 184 MB',
+    sourceRef: 'One UI Now Bar System Toggles + HyperOS Charge', toastHint: '补全三星 Now Bar 原生 Current Mode / 勿扰 / 手电筒与小米充电状态场景。'
   }
 };
 
+// ==================== STATE ====================
 let currentScenarioKey = 'meituan';
-let viewMode = 'single';     // 'single' | 'trio' | 'compare'
-let currentStage = 1;        // 1 | 2 | 3
+let viewMode = 'single';      // 'single' | 'trio' | 'compare' | 'ecosystem'
+let currentStage = 1;         // 1 | 2 | 3
 let showGuides = false;
-let expandVariant = 'general'; // 'general' | 'rich'
-let stage1Style = 'pill';    // 'pill' | 'icon'
+let expandVariant = 'general';
+let stage1Style = 'pill';     // 'pill' | 'icon'
 let detailStyle = 'circular'; // 'circular' | 'card'
+let logoMode = 'extracted';   // 'extracted' | 'monogram'
 let liveSeconds = 84.68;
 
 setInterval(() => {
@@ -1100,47 +851,165 @@ setInterval(() => {
   }
 }, 100);
 
-function renderScenarioBar() {
-  const bar = document.getElementById('scenarioBar');
-  bar.innerHTML = '<span class="scenario-label">场景模板：</span>';
-  Object.entries(SCENARIOS).forEach(([key, sc]) => {
-    const btn = document.createElement('button');
-    btn.className = 'scene-chip' + (key === currentScenarioKey ? ' active' : '');
-    btn.style.setProperty('--chip-color', sc.color);
-    btn.innerHTML = `<span class="scene-dot"></span><span>${sc.name}</span>`;
-    btn.onclick = () => {
-      currentScenarioKey = key;
-      expandVariant = sc.expandType === 'rich_stopwatch' ? 'rich' : 'general';
-      renderAll();
-    };
-    bar.appendChild(btn);
-  });
+// ==================== UNIFIED LOGO RENDERER (EXTRACTED ICON VS MONOGRAM) ====================
+function getExtractedGlyphSvg(iconKey, fg) {
+  switch (iconKey) {
+    case 'meituan':
+      return `<svg viewBox="0 0 64 64"><circle cx="22" cy="20" r="7" fill="${fg}"/><circle cx="42" cy="20" r="7" fill="${fg}"/><path d="M16 33c0-8 7-13 16-13s16 5 16 13c0 9-7 15-16 15s-16-6-16-15z" fill="${fg}"/><circle cx="26" cy="31" r="2.4" fill="#FFD100"/><circle cx="38" cy="31" r="2.4" fill="#FFD100"/><path d="M27 37q5 4 10 0" fill="none" stroke="#FFD100" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+    case 'didi':
+      return `<svg viewBox="0 0 64 64"><path d="M18 22h28v11c0 9-6.5 16-14 16s-14-7-14-16V22z" fill="none" stroke="${fg}" stroke-width="6" stroke-linejoin="round"/><path d="M32 22v10" stroke="${fg}" stroke-width="5" stroke-linecap="round"/></svg>`;
+    case 'amap':
+      return `<svg viewBox="0 0 64 64"><path d="M32 13L49 48 32 40 15 48z" fill="${fg}"/></svg>`;
+    case 'rail':
+      return `<svg viewBox="0 0 64 64"><rect x="18" y="14" width="28" height="30" rx="8" fill="${fg}"/><rect x="22" y="20" width="20" height="10" rx="3" fill="#38BDF8"/><circle cx="24" cy="37" r="2.5" fill="#38BDF8"/><circle cx="40" cy="37" r="2.5" fill="#38BDF8"/><path d="M22 47l-5 6M42 47l5 6" stroke="${fg}" stroke-width="4" stroke-linecap="round"/></svg>`;
+    case 'tea':
+      return `<svg viewBox="0 0 64 64"><path d="M20 24h24l-3.5 24h-17z" fill="${fg}"/><path d="M32 13l4 11M18 24h28" stroke="${fg}" stroke-width="4.2" stroke-linecap="round"/></svg>`;
+    case 'download':
+      return `<svg viewBox="0 0 64 64"><path d="M32 15v23m-10-9l10 10 10-10M18 47h28" fill="none" stroke="${fg}" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    case 'music':
+      return `<svg viewBox="0 0 64 64"><circle cx="25" cy="43" r="6.5" fill="${fg}"/><circle cx="43" cy="39" r="6.5" fill="${fg}"/><path d="M30 42V20l18-4v22" fill="none" stroke="${fg}" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    case 'call':
+      return `<svg viewBox="0 0 64 64"><path d="M21 16c2-1 5 0 6 2l3 6c1 2 0 4-1 5l-3 3c2 4 6 8 10 10l3-3c1-1 3-2 5-1l6 3c2 1 3 4 2 6-3 5-9 6-15 3-9-4-17-12-21-21-3-6-2-12 3-15z" fill="${fg}"/></svg>`;
+    case 'workout':
+      return `<svg viewBox="0 0 64 64"><circle cx="37" cy="17" r="5" fill="${fg}"/><path d="M23 29l9-5 7 6 8-2M32 24l-4 13-9 9M31 37l8 6 2 10" fill="none" stroke="${fg}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    case 'timer':
+      return `<svg viewBox="0 0 64 64"><path d="M21 15h22M21 49h22M23 15c0 10 9 12 9 17s-9 7-9 17M41 15c0 10-9 12-9 17s9 7 9 17" fill="none" stroke="${fg}" stroke-width="4.2" stroke-linecap="round"/></svg>`;
+    case 'stopwatch':
+      return `<svg viewBox="0 0 64 64"><circle cx="32" cy="35" r="15" fill="none" stroke="${fg}" stroke-width="4.4"/><path d="M26 14h12M32 35V25m0 10l8 3" fill="none" stroke="${fg}" stroke-width="4.2" stroke-linecap="round"/></svg>`;
+    case 'recorder':
+      return `<svg viewBox="0 0 64 64"><rect x="26" y="14" width="12" height="22" rx="6" fill="${fg}"/><path d="M20 31a12 12 0 0024 0M32 43v7m-7 0h14" fill="none" stroke="${fg}" stroke-width="4.2" stroke-linecap="round"/></svg>`;
+    case 'chat':
+      return `<svg viewBox="0 0 64 64"><ellipse cx="26" cy="29" rx="13" ry="11" fill="${fg}"/><ellipse cx="40" cy="37" rx="10" ry="8.5" fill="#d1fae5"/><circle cx="22" cy="28" r="1.8" fill="#07C160"/><circle cx="30" cy="28" r="1.8" fill="#07C160"/></svg>`;
+    default:
+      return `<svg viewBox="0 0 64 64"><path d="M35 13L20 35h11l-3 16 16-22H33z" fill="${fg}"/></svg>`;
+  }
 }
 
+function renderAppLogo(sc, sizePx, radiusCss = '50%') {
+  const fontSize = Math.max(10, Math.round(sizePx * 0.48));
+  const inner = logoMode === 'extracted'
+    ? getExtractedGlyphSvg(sc.iconKey, sc.iconFg)
+    : `<span>${sc.iconText}</span>`;
+  return `<span class="app-logo-box" style="width:${sizePx}px;height:${sizePx}px;border-radius:${radiusCss};background:${sc.color};color:${sc.iconFg};font-size:${fontSize}px;">${inner}</span>`;
+}
+
+// ==================== SHARED HELPERS (TYPOGRAPHY, WAVE, GLOW, ALIGNED NODES) ====================
+const WAVE_SEED = [
+  [0.32, 0.76, 0.45, 0.88, 0.0], [0.58, 0.34, 0.92, 0.50, 0.3], [0.84, 0.52, 0.36, 0.78, 0.7],
+  [0.44, 0.94, 0.62, 0.38, 1.1], [0.72, 0.40, 0.86, 0.54, 1.5], [0.96, 0.60, 0.42, 0.90, 0.5],
+  [0.50, 0.88, 0.56, 0.34, 0.9], [0.68, 0.36, 0.95, 0.62, 1.3], [0.82, 0.48, 0.40, 0.84, 0.2],
+  [0.38, 0.74, 0.64, 0.46, 0.8], [0.62, 0.44, 0.78, 0.52, 1.4], [0.34, 0.66, 0.38, 0.58, 0.4]
+];
+
+function buildPseudoWaveHtml(color) {
+  return `<div class="wave-bars">${WAVE_SEED.map(([a, b, c, d, delay]) =>
+    `<div class="wave-bar" style="height:26px;--w-a:${a};--w-b:${b};--w-c:${c};--w-d:${d};animation-delay:-${delay}s;background:${color}"></div>`
+  ).join('')}</div>`;
+}
+
+function getEffectiveNodeIndex(sc) {
+  if (!sc.nodes || sc.nodes.length < 2) return 0;
+  const pct = typeof sc.progress === 'number' ? Math.max(0, Math.min(100, sc.progress)) : 0;
+  const step = 100 / (sc.nodes.length - 1);
+  return Math.min(sc.nodes.length - 1, Math.floor((pct + 0.0001) / step));
+}
+
+function buildNodeStatusText(sc) {
+  if (!sc.nodes || !sc.nodes.length) return '';
+  const curIdx = getEffectiveNodeIndex(sc);
+  const cur = sc.nodes[curIdx];
+  return curIdx < sc.nodes.length - 1 ? `${cur} · 即将${sc.nodes[curIdx + 1]}` : `已${cur}`;
+}
+
+function polarToXY(cx, cy, r, degFromTop) {
+  const rad = ((degFromTop - 90) * Math.PI) / 180;
+  return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+}
+
+function buildArcPath(cx, cy, r, startDeg, endDeg) {
+  const [sx, sy] = polarToXY(cx, cy, r, startDeg);
+  const [ex, ey] = polarToXY(cx, cy, r, endDeg);
+  const large = endDeg - startDeg > 180 ? 1 : 0;
+  return `M ${sx.toFixed(1)} ${sy.toFixed(1)} A ${r} ${r} 0 ${large} 1 ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+}
+
+function computeGlowPos(sc) {
+  if (typeof sc.progress === 'number' && sc.progress > 0) {
+    const startDeg = -132, endDeg = 132;
+    const deg = startDeg + ((endDeg - startDeg) * Math.max(0, Math.min(100, sc.progress))) / 100;
+    const [gx, gy] = polarToXY(50, 50, 34, deg);
+    return { x: `${gx.toFixed(1)}%`, y: `${gy.toFixed(1)}%`, breathing: false };
+  }
+  return { x: '50%', y: '14%', breathing: true };
+}
+
+function buildRadialRingSvg(sc) {
+  const hasProgress = typeof sc.progress === 'number' && sc.progress > 0;
+  if (!hasProgress) return '';
+  const cx = 225, cy = 225, r = 206;
+  const startDeg = -132, endDeg = 132, totalSpan = endDeg - startDeg;
+  const pct = Math.max(2, Math.min(100, sc.progress));
+  const activeEndDeg = startDeg + (totalSpan * pct) / 100;
+  const bgPath = buildArcPath(cx, cy, r, startDeg, endDeg);
+  const fgPath = buildArcPath(cx, cy, r, startDeg, activeEndDeg);
+
+  let nodesSvg = '';
+  if (sc.kind === 'nodes' && sc.nodes && sc.nodes.length > 1) {
+    const activeIdx = getEffectiveNodeIndex(sc);
+    nodesSvg = sc.nodes.map((_, idx) => {
+      const nodePct = (idx * 100) / (sc.nodes.length - 1);
+      const deg = startDeg + (totalSpan * nodePct) / 100;
+      const [nx, ny] = polarToXY(cx, cy, r, deg);
+      if (idx === activeIdx) {
+        return `<circle class="svg-dot-ripple" cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="6.5" fill="none" stroke="rgba(255,255,255,0.82)" stroke-width="1.8"/><circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="8.5" fill="#fff" opacity="0.22"/><circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="5.2" fill="${sc.color}" stroke="#fff" stroke-width="1.6"/>`;
+      }
+      if (nodePct <= pct + 0.01) {
+        return `<circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="4.5" fill="#fff"/>`;
+      }
+      return `<circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="3.5" fill="rgba(255,255,255,0.34)"/>`;
+    }).join('');
+    // If progress is between two milestones, show a crisp head tick right at the arc tip
+    const activeNodePct = (activeIdx * 100) / (sc.nodes.length - 1);
+    if (Math.abs(pct - activeNodePct) > 2) {
+      const [hx, hy] = polarToXY(cx, cy, r, activeEndDeg);
+      nodesSvg += `<circle class="svg-dot-ripple" cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="6" fill="none" stroke="rgba(255,255,255,0.78)" stroke-width="1.6"/><circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="4.8" fill="${sc.color}" stroke="#fff" stroke-width="1.8"/>`;
+    }
+  } else {
+    const [tx, ty] = polarToXY(cx, cy, r, activeEndDeg);
+    nodesSvg = `<circle class="svg-dot-ripple" cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="6.5" fill="none" stroke="rgba(255,255,255,0.78)" stroke-width="1.8"/><circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="8.5" fill="#fff" opacity="0.22"/><circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="5.2" fill="${sc.color}" stroke="#fff" stroke-width="1.6"/>`;
+  }
+
+  return `
+    <svg class="radial-svg-ring" viewBox="0 0 450 450" shape-rendering="geometricPrecision">
+      <path d="${bgPath}" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="10" stroke-linecap="round"/>
+      <path d="${fgPath}" fill="none" stroke="${sc.color}" stroke-width="10" stroke-linecap="round"/>
+      ${nodesSvg}
+    </svg>
+  `;
+}
+
+// ==================== WATCH STAGE BUILDERS ====================
 function buildStage1HTML(sc, interactive) {
-  const clickable = interactive ? 'onclick="goStage(2)" title="点击表盘 Now Bar 展开列表"' : '';
+  const click = interactive ? 'onclick="goStage(2)" title="点击表盘 Now Bar 展开"' : '';
   const overlay = stage1Style === 'icon' ? `
-      <div class="nowbar-overlay-wrap">
-        <div class="nowbar-orb-wrap" ${clickable}>
-          <div class="nowbar-orb" style="background:${sc.color}; color:${sc.iconFg}">${sc.iconText}</div>
-          <div class="orb-dots">
-            <span class="orb-dot active"></span>
-            <span class="orb-dot"></span>
-          </div>
-        </div>
+    <div class="nowbar-overlay-wrap">
+      <div class="nowbar-orb-wrap" ${click}>
+        <div class="nowbar-orb" style="background:${sc.color}">${renderAppLogo(sc, 42, '50%')}</div>
+        <div class="orb-dots"><span class="orb-dot active"></span><span class="orb-dot"></span></div>
       </div>
+    </div>
   ` : `
-      <div class="nowbar-overlay-wrap">
-        <div class="pill-stack-group" ${clickable}>
-          <div class="nowbar-pill" style="--pill-start: rgba(129,144,168,0.88); --pill-end: rgba(45,53,68,0.72);">
-            <div class="pill-icon" style="background:${sc.color}; color:${sc.iconFg}">${sc.iconText}</div>
-            <div class="pill-text">${sc.pillText}</div>
-          </div>
-          <div class="pill-stack-mid"></div>
-          <div class="pill-stack-bot"></div>
+    <div class="nowbar-overlay-wrap">
+      <div class="pill-stack-group" ${click}>
+        <div class="nowbar-pill">
+          ${renderAppLogo(sc, 34, '50%')}
+          <div class="pill-text">${sc.pillText}</div>
         </div>
-        <div class="pill-cue" ${clickable}>+1</div>
+        <div class="pill-stack-mid"></div>
+        <div class="pill-stack-bot"></div>
       </div>
+      <div class="pill-cue" ${click}>+1</div>
+    </div>
   `;
   return `
     <div class="layer wf-bg">
@@ -1157,12 +1026,11 @@ function buildStage1HTML(sc, interactive) {
 }
 
 function buildStage2HTML(sc, interactive) {
-  const clickCard = interactive ? 'onclick="goStage(3)" title="点击卡片进入详情页"' : '';
-  const backBtn = interactive ? `<button class="expand-back-chip" onclick="goStage(1)">← 返回表盘</button>` : `<span class="expand-back-chip">ExpandView2 · 滚动列表</span>`;
-
+  const clickCard = interactive ? 'onclick="goStage(3)"' : '';
+  const backBtn = interactive ? `<button class="expand-back-chip" onclick="goStage(1)">← 表盘</button>` : `<span class="expand-back-chip">ExpandView2</span>`;
   const mainCard = expandVariant === 'rich' ? `
-    <div class="rich-expand-card" style="--rich-start:${sc.expandGradient[0]}; --rich-end:${sc.expandGradient[1]}" ${clickCard}>
-      <div class="rich-title">${sc.appName} · 自定义富卡片模板 (182×132dp)</div>
+    <div class="rich-expand-card" style="--rich-start:${sc.expandGradient[0]};--rich-end:${sc.expandGradient[1]}" ${clickCard}>
+      <div class="rich-title">${sc.appName} · 富卡片 (182×132dp)</div>
       <div class="rich-hero" data-live-chrono="${sc.kind === 'chrono'}">${sc.expandPrimary}</div>
       <div class="rich-sub">${sc.expandSecondary}</div>
       <div class="rich-btn-row" onclick="event.stopPropagation()">
@@ -1171,28 +1039,25 @@ function buildStage2HTML(sc, interactive) {
       </div>
     </div>
   ` : `
-    <div class="expand-card" style="--exp-start:${sc.expandGradient[0]}; --exp-end:${sc.expandGradient[1]}" ${clickCard}>
-      <div class="expand-icon-34" style="background:${sc.color}; color:${sc.iconFg}">${sc.iconText}</div>
+    <div class="expand-card" style="--exp-start:${sc.expandGradient[0]};--exp-end:${sc.expandGradient[1]}" ${clickCard}>
+      ${renderAppLogo(sc, 54, '50%')}
       <div class="expand-texts">
         <div class="expand-primary">${sc.expandPrimary}</div>
         <div class="expand-secondary">${sc.expandSecondary}</div>
-        ${sc.progress ? `<div class="expand-progress-mini"><div class="expand-progress-fill" style="width:${sc.progress}%; background:${sc.color}"></div></div>` : ''}
+        ${typeof sc.progress === 'number' && sc.progress > 0 ? `<div class="expand-progress-mini"><div class="expand-progress-fill" style="width:${sc.progress}%;background:${sc.color}"></div></div>` : ''}
       </div>
     </div>
   `;
-
   return `
     <div class="layer expand-bg">
       <div class="expand-header">
         ${backBtn}
-        <button class="expand-back-chip" onclick="toggleExpandVariant(event)">
-          ${expandVariant === 'rich' ? '切换：标准通用卡 (30dp)' : '切换：自定义富卡 (66dp)'}
-        </button>
+        <button class="expand-back-chip" onclick="toggleExpandVariant(event)">${expandVariant === 'rich' ? '切至通用卡(30dp)' : '切至富卡片(66dp)'}</button>
       </div>
       <div class="expand-list">
         ${mainCard}
         <div class="expand-card fisheye-dim" ${clickCard}>
-          <div class="expand-icon-34" style="background:#334155; color:#fff">✦</div>
+          <span class="app-logo-box" style="width:52px;height:52px;border-radius:50%;background:#334155;color:#fff;font-size:20px;">✦</span>
           <div class="expand-texts">
             <div class="expand-primary">${sc.secondaryCardTitle}</div>
             <div class="expand-secondary">${sc.secondaryCardSub}</div>
@@ -1203,221 +1068,107 @@ function buildStage2HTML(sc, interactive) {
   `;
 }
 
-const WAVE_SEED = [
-  [0.32, 0.76, 0.45, 0.88, 0.0],
-  [0.58, 0.34, 0.92, 0.50, 0.3],
-  [0.84, 0.52, 0.36, 0.78, 0.7],
-  [0.44, 0.94, 0.62, 0.38, 1.1],
-  [0.72, 0.40, 0.86, 0.54, 1.5],
-  [0.96, 0.60, 0.42, 0.90, 0.5],
-  [0.50, 0.88, 0.56, 0.34, 0.9],
-  [0.68, 0.36, 0.95, 0.62, 1.3],
-  [0.82, 0.48, 0.40, 0.84, 0.2],
-  [0.38, 0.74, 0.64, 0.46, 0.8],
-  [0.62, 0.44, 0.78, 0.52, 1.4],
-  [0.34, 0.66, 0.38, 0.58, 0.4]
-];
-
-function buildPseudoWaveHtml(color) {
-  const bars = WAVE_SEED.map(([a, b, c, d, delay]) =>
-    `<div class="wave-bar" style="height:28px; --w-a:${a}; --w-b:${b}; --w-c:${c}; --w-d:${d}; animation-delay:-${delay}s; background:${color}"></div>`
-  ).join('');
-  return `<div class="wave-bars">${bars}</div>`;
+function buildMetricsHtml(sc) {
+  if (!sc.metrics || !sc.metrics.length) return '';
+  return `<div class="metrics-grid-mini">${sc.metrics.map(m => `<div class="metric-kv"><b>${m.k}</b><span>${m.v}</span></div>`).join('')}</div>`;
 }
 
-function buildNodeStatusText(sc) {
-  if (!sc.nodes || !sc.nodes.length) return '';
-  const cur = sc.nodes[sc.currentNode];
-  if (sc.currentNode < sc.nodes.length - 1) {
-    return `${cur} · 即将${sc.nodes[sc.currentNode + 1]}`;
-  }
-  return `已${cur}`;
-}
-
-function computeGlowPos(sc) {
-  if (typeof sc.progress === 'number' && sc.progress > 0) {
-    const startDeg = -132, endDeg = 132;
-    const deg = startDeg + ((endDeg - startDeg) * Math.max(0, Math.min(100, sc.progress))) / 100;
-    const [gx, gy] = polarToXY(50, 50, 34, deg);
-    return { x: `${gx.toFixed(1)}%`, y: `${gy.toFixed(1)}%`, breathing: false };
-  }
-  return { x: '50%', y: '14%', breathing: true };
-}
-
-function buildHeroZone(sc) {
+function buildHeroZoneCard(sc) {
   if (sc.kind === 'nodes') {
-    const pct = Math.max(0, Math.min(100, sc.progress));
-    const linePct = Math.round((sc.currentNode / (sc.nodes.length - 1)) * 84);
-    const nodesHtml = sc.nodes.map((label, idx) => {
-      const done = idx < sc.currentNode;
-      const cur = idx === sc.currentNode;
-      const dotStyle = (done || cur) ? `background:${cur ? '#ffffff' : sc.color}; border-color:${cur ? '#ffffff' : sc.color};` : '';
-      return `
-        <div class="node-item">
-          <div class="node-dot ${done ? 'done' : ''} ${cur ? 'current' : ''}" style="${dotStyle}"></div>
-          <div class="node-label ${cur ? 'active' : ''}">${label}</div>
-        </div>
-      `;
+    const pct = Math.max(0, Math.min(100, sc.progress || 0));
+    const n = sc.nodes.length;
+    const edgePct = (50 / n).toFixed(2) + '%';
+    const fillTrackW = ((100 - 100 / n) * (pct / 100)).toFixed(2) + '%';
+    const activeIdx = getEffectiveNodeIndex(sc);
+    const items = sc.nodes.map((label, idx) => {
+      const nodePct = (idx * 100) / (n - 1);
+      const cur = idx === activeIdx;
+      const done = !cur && nodePct <= pct + 0.01;
+      const dotStyle = cur
+        ? `background:${sc.color};border-color:rgba(255,255,255,0.85);`
+        : done
+          ? `background:${sc.color};border-color:${sc.color};`
+          : '';
+      return `<div class="node-item"><div class="node-dot ${done ? 'done' : ''} ${cur ? 'current' : ''}" style="${dotStyle}"></div><div class="node-label ${cur ? 'active' : ''}">${label}</div></div>`;
     }).join('');
     return `
       <div class="detail-hero-box">
         <div style="font-size:32px;font-weight:800;color:#fff;line-height:1.05;">${sc.heroValue}</div>
-        <div class="detail-bar-track">
-          <div class="detail-bar-fill" style="width:${pct}%; background:${sc.color}"></div>
-        </div>
-        <div class="nodes-row">
-          <div class="nodes-line"></div>
-          <div class="nodes-line-fill" style="width:${linePct}%; background:${sc.color}"></div>
-          ${nodesHtml}
+        <div class="detail-bar-track"><div class="detail-bar-fill" style="width:${pct}%;background:${sc.color}"></div></div>
+        <div class="nodes-grid-wrap" style="--node-count:${n};--edge-pct:${edgePct};--fill-track-w:${fillTrackW};">
+          <div class="nodes-track-bg"></div>
+          <div class="nodes-track-fill" style="background:${sc.color}"></div>
+          <div class="nodes-grid">${items}</div>
         </div>
         <div style="font-size:12px;color:#cbd5e1;">${buildNodeStatusText(sc)}</div>
       </div>
     `;
   }
   if (sc.kind === 'wave') {
-    return `
-      <div class="detail-hero-plain">
-        <div class="hero-chrono">${sc.heroValue}</div>
-        ${buildPseudoWaveHtml(sc.color)}
-      </div>
-    `;
+    return `<div class="detail-hero-plain"><div class="hero-chrono">${sc.heroValue}</div>${buildPseudoWaveHtml(sc.color)}</div>`;
   }
-  if (typeof sc.progress === 'number' && sc.progress > 0) {
-    return `
-      <div class="detail-hero-plain">
-        <div class="hero-chrono" data-live-chrono="true">${sc.heroValue}</div>
-        <div class="detail-bar-track" style="width:76%; margin-top:4px;">
-          <div class="detail-bar-fill" style="width:${sc.progress}%; background:${sc.color}"></div>
-        </div>
-      </div>
-    `;
-  }
+  const barHtml = (typeof sc.progress === 'number' && sc.progress > 0)
+    ? `<div class="detail-bar-track" style="width:76%;"><div class="detail-bar-fill" style="width:${sc.progress}%;background:${sc.color}"></div></div>`
+    : '';
   return `
     <div class="detail-hero-plain">
-      <div class="hero-chrono" data-live-chrono="true">${sc.heroValue}</div>
+      <div class="hero-chrono" ${sc.kind === 'chrono' ? 'data-live-chrono="true"' : ''}>${sc.heroValue}</div>
+      ${buildMetricsHtml(sc)}
+      ${barHtml}
     </div>
   `;
 }
 
-function polarToXY(cx, cy, r, degFromTop) {
-  const rad = ((degFromTop - 90) * Math.PI) / 180;
-  return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
-}
-
-function buildArcPath(cx, cy, r, startDeg, endDeg) {
-  const [sx, sy] = polarToXY(cx, cy, r, startDeg);
-  const [ex, ey] = polarToXY(cx, cy, r, endDeg);
-  const large = endDeg - startDeg > 180 ? 1 : 0;
-  return `M ${sx.toFixed(1)} ${sy.toFixed(1)} A ${r} ${r} 0 ${large} 1 ${ex.toFixed(1)} ${ey.toFixed(1)}`;
-}
-
-function buildRadialRingSvg(sc) {
-  const hasProgress = typeof sc.progress === 'number' && sc.progress > 0;
-  if (!hasProgress) {
-    // 录音机 / 秒表等无进度上限场景不强行画进度环
-    return '';
-  }
-  const cx = 225, cy = 225, r = 206;
-  const startDeg = -132, endDeg = 132;
-  const totalSpan = endDeg - startDeg;
-  const pct = Math.max(4, Math.min(100, sc.progress));
-  const activeEndDeg = startDeg + (totalSpan * pct) / 100;
-  const bgPath = buildArcPath(cx, cy, r, startDeg, endDeg);
-  const fgPath = buildArcPath(cx, cy, r, startDeg, activeEndDeg);
-
-  let nodesSvg = '';
-  if (sc.kind === 'nodes' && sc.nodes && sc.nodes.length > 1) {
-    nodesSvg = sc.nodes.map((lbl, idx) => {
-      const deg = startDeg + (totalSpan * idx) / (sc.nodes.length - 1);
-      const [nx, ny] = polarToXY(cx, cy, r, deg);
-      const done = idx < sc.currentNode;
-      const cur = idx === sc.currentNode;
-      if (cur) {
-        return `<circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="8" fill="#ffffff" opacity="0.28"/><circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="5" fill="#ffffff"/>`;
-      }
-      if (done) {
-        return `<circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="4.5" fill="#ffffff"/>`;
-      }
-      return `<circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="3.5" fill="rgba(255,255,255,0.34)"/>`;
-    }).join('');
-  } else {
-    const [tx, ty] = polarToXY(cx, cy, r, activeEndDeg);
-    nodesSvg = `<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="6" fill="#ffffff"/>`;
-  }
-
-  return `
-    <svg class="radial-svg-ring" viewBox="0 0 450 450">
-      <path d="${bgPath}" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="10" stroke-linecap="round"/>
-      <path d="${fgPath}" fill="none" stroke="${sc.color}" stroke-width="10" stroke-linecap="round"/>
-      ${nodesSvg}
-    </svg>
-  `;
-}
-
 function buildStage3HTML(sc, interactive, variantOverride = null) {
-  const mode = variantOverride || detailStyle; // 'legacy' | 'card' | 'circular'
+  const mode = variantOverride || detailStyle;
   if (mode === 'legacy') {
     return `
       <div class="layer detail-bg">
         <div class="legacy-detail-wrap">
-          <div style="width:44px;height:44px;border-radius:10px;background:${sc.color};color:${sc.iconFg};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;">${sc.iconText}</div>
+          ${renderAppLogo(sc, 44, '10px')}
           <div style="font-size:11px;color:${sc.color}">${sc.appName}</div>
           <div style="font-size:16px;font-weight:700;color:#fff">${sc.detailTitle}</div>
           <div style="font-size:13px;color:${sc.color}">${sc.pillText}</div>
           <div style="font-size:12px;color:#d0d7de">${sc.detailSubtitle}</div>
-          <div style="width:88%;height:8px;background:#334155;border-radius:2px;overflow:hidden;margin-top:4px;">
-            <div style="width:${sc.progress || 65}%;height:100%;background:${sc.color}"></div>
-          </div>
-          ${sc.nodes ? `<div style="font-size:12px;color:${sc.color};margin-top:4px">● ── ● ── ◉ ── ○ (${sc.nodes[sc.currentNode]})</div>` : ''}
+          <div style="width:88%;height:8px;background:#334155;border-radius:2px;overflow:hidden;"><div style="width:${sc.progress || 65}%;height:100%;background:${sc.color}"></div></div>
           <button class="legacy-btn">关闭此实况</button>
-          <div style="font-size:11px;color:#64748b;margin-top:6px;">当前 IslandDetailActivity.java：普通灰色方块按钮 + 缺失顶部时间与胶囊层级</div>
+          <div style="font-size:11px;color:#64748b;">现状基线：灰方按钮 + 无顶部时间/氛围光</div>
         </div>
       </div>
     `;
   }
-
   const backAction = interactive ? `onclick="goStage(2)"` : '';
-  const dismissAction = interactive ? `onclick="alert('触发回传手机端: {type: island_dismiss}'); goStage(1)"` : '';
+  const dismissAction = interactive ? `onclick="alert('回传手机: island_dismiss'); goStage(1)"` : '';
   const glow = computeGlowPos(sc);
-  const glowClass = glow.breathing ? 'detail-glow breathing' : 'detail-glow';
-  const glowStyle = `--detail-glow:${sc.color}42; --glow-x:${glow.x}; --glow-y:${glow.y};`;
+  const glowHtml = `<div class="${glow.breathing ? 'detail-glow breathing' : 'detail-glow'}"></div>`;
+  const glowStyle = `--detail-glow:${sc.color}42;--glow-x:${glow.x};--glow-y:${glow.y};`;
+  const badgeHtml = `
+    <div class="detail-top" ${mode === 'circular' ? 'style="margin-top:6px;"' : ''}>
+      <div class="detail-clock">19:42</div>
+      <div class="detail-app-badge" style="--badge-bg:${sc.color}24;--badge-border:${sc.color}55;--badge-text:${sc.color}">
+        ${renderAppLogo(sc, 20, '50%')}
+        <span>${sc.appName}</span>
+      </div>
+    </div>
+  `;
 
   if (mode === 'circular') {
-    const stepText = sc.nodes
-      ? `<div class="radial-node-pill"><span style="color:#fff">●</span> ${buildNodeStatusText(sc)}</div>`
-      : '';
-    const waveMini = sc.kind === 'wave'
-      ? `<div style="margin-top:6px">${buildPseudoWaveHtml(sc.color)}</div>`
-      : '';
+    const stepText = sc.nodes ? `<div class="radial-node-pill"><span class="status-pulse-dot" style="--dot-color:${sc.color}"></span> ${buildNodeStatusText(sc)}</div>` : '';
+    const extraMiddle = sc.kind === 'wave' ? `<div style="margin-top:4px">${buildPseudoWaveHtml(sc.color)}</div>` : buildMetricsHtml(sc);
     return `
-      <div class="layer detail-bg" style="${glowStyle} padding:34px 48px 34px;">
-        <div class="${glowClass}"></div>
+      <div class="layer detail-bg" style="${glowStyle} padding:32px 46px 30px;">
+        ${glowHtml}
         ${buildRadialRingSvg(sc)}
-        <div class="detail-top" style="margin-top:8px;">
-          <div class="detail-clock">19:42</div>
-          <div class="detail-app-badge" style="--badge-bg:${sc.color}24; --badge-border:${sc.color}55; --badge-text:${sc.color}">
-            <span class="mini-ico" style="background:${sc.color}; color:${sc.iconFg}">${sc.iconText}</span>
-            <span>${sc.appName}</span>
-          </div>
-        </div>
-
+        ${badgeHtml}
         <div class="detail-center" style="gap:6px;">
           <div class="radial-center-hero" ${sc.kind === 'chrono' ? 'data-live-chrono="true"' : ''}>${sc.heroValue}</div>
-          <div class="detail-title" style="font-size:21px; font-weight:700;">${sc.detailTitle}</div>
-          <div class="detail-subtitle" style="font-size:13.5px; font-weight:400; max-width:290px;">${sc.detailSubtitle}</div>
-          ${stepText}
-          ${waveMini}
+          <div class="detail-title" style="font-size:20px;">${sc.detailTitle}</div>
+          <div class="detail-subtitle" style="font-size:13px;max-width:280px;">${sc.detailSubtitle}</div>
+          ${stepText}${extraMiddle}
         </div>
-
         <div class="circular-btn-row">
-          <div>
-            <button class="circular-action-btn" ${backAction} title="返回展开列表">↩</button>
-            <div class="circular-btn-label">列表</div>
-          </div>
-          <div>
-            <button class="circular-action-btn danger" ${dismissAction} title="关闭此实况">✕</button>
-            <div class="circular-btn-label">关闭</div>
-          </div>
+          <div><button class="circular-action-btn" ${backAction}>↩</button><div class="circular-btn-label">列表</div></div>
+          <div><button class="circular-action-btn danger" ${dismissAction}>✕</button><div class="circular-btn-label">关闭</div></div>
         </div>
       </div>
     `;
@@ -1425,21 +1176,13 @@ function buildStage3HTML(sc, interactive, variantOverride = null) {
 
   return `
     <div class="layer detail-bg" style="${glowStyle}">
-      <div class="${glowClass}"></div>
-      <div class="detail-top">
-        <div class="detail-clock">19:42</div>
-        <div class="detail-app-badge" style="--badge-bg:${sc.color}24; --badge-border:${sc.color}55; --badge-text:${sc.color}">
-          <span class="mini-ico" style="background:${sc.color}; color:${sc.iconFg}">${sc.iconText}</span>
-          <span>${sc.appName}</span>
-        </div>
-      </div>
-
+      ${glowHtml}
+      ${badgeHtml}
       <div class="detail-center">
         <div class="detail-title">${sc.detailTitle}</div>
         <div class="detail-subtitle">${sc.detailSubtitle}</div>
-        ${buildHeroZone(sc)}
+        ${buildHeroZoneCard(sc)}
       </div>
-
       <div class="detail-actions">
         <button class="samsung-capsule-btn" ${backAction}>返回卡片</button>
         <button class="samsung-capsule-btn danger" ${dismissAction}>关闭实况</button>
@@ -1454,7 +1197,7 @@ function wrapWatch(innerHtml, caption, subcaption) {
       ${caption ? `<div class="watch-caption">${caption}</div>` : ''}
       <div class="watch-bezel ${showGuides ? 'show-guides' : ''}">
         <div class="watch-screen">
-          <div class="watch-guide-ring" title="圆表安全内容内框"></div>
+          <div class="watch-guide-ring"></div>
           ${innerHtml}
         </div>
       </div>
@@ -1463,139 +1206,286 @@ function wrapWatch(innerHtml, caption, subcaption) {
   `;
 }
 
+// ==================== 4-PLATFORM ECOSYSTEM COMPARATOR ====================
+function buildAospSegmentsHtml(sc) {
+  const pct = typeof sc.progress === 'number' ? sc.progress : 0;
+  if (sc.kind === 'wave') return `<div style="margin:2px 0;">${buildPseudoWaveHtml(sc.color)}</div>`;
+  if (!(typeof sc.progress === 'number' && sc.progress > 0)) return '';
+  const segCount = (sc.kind === 'nodes' && sc.nodes) ? sc.nodes.length - 1 : 1;
+  const segs = Array.from({ length: segCount }, (_, i) => {
+    const start = (i * 100) / segCount, span = 100 / segCount;
+    const fill = Math.max(0, Math.min(100, ((pct - start) / span) * 100));
+    return `<div class="aosp-seg"><div class="aosp-seg-fill" style="width:${fill.toFixed(0)}%;background:${sc.color}"></div></div>`;
+  }).join('');
+  return `
+    <div class="aosp-seg-bar">
+      ${segs}
+      <div class="aosp-tracker" style="left:${Math.max(4, Math.min(96, pct))}%;background:${sc.color};color:${sc.iconFg}">${renderAppLogo(sc, 14, '50%')}</div>
+    </div>
+  `;
+}
+
+function buildEcosystemHTML(sc) {
+  const pct = typeof sc.progress === 'number' ? sc.progress : 0;
+  const showBar = typeof sc.progress === 'number' && sc.progress > 0;
+  const nCount = sc.nodes ? sc.nodes.length : 0;
+  const miNodesRow = nCount > 1 ? `
+    <div class="nodes-grid-wrap" style="--node-count:${nCount};--edge-pct:${(50/nCount).toFixed(2)}%;--fill-track-w:${((100-100/nCount)*(pct/100)).toFixed(2)}%;margin-top:2px;">
+      <div class="nodes-track-bg"></div>
+      <div class="nodes-track-fill" style="background:${sc.color}"></div>
+      <div class="nodes-grid">${sc.nodes.map((lbl, idx) => {
+        const cur = idx === getEffectiveNodeIndex(sc);
+        const done = !cur && (idx * 100) / (nCount - 1) <= pct + 0.01;
+        return `<div class="node-item"><div class="node-dot ${done?'done':''} ${cur?'current':''}" style="${cur?`background:${sc.color};border-color:rgba(255,255,255,0.85);`:done?`background:${sc.color};border-color:${sc.color};`:''}width:12px;height:12px;"></div><div class="node-label ${cur?'active':''}" style="font-size:10px;">${lbl}</div></div>`;
+      }).join('')}</div>
+    </div>
+  ` : (showBar ? `<div class="detail-bar-track" style="height:8px;"><div class="detail-bar-fill" style="width:${pct}%;background:${sc.color}"></div></div>` : (sc.kind === 'wave' ? buildPseudoWaveHtml(sc.color) : ''));
+
+  const actionsBtns = (sc.actions || ['查看', '关闭']).slice(0, 3).map(a => `<button class="mi-btn">${a}</button>`).join('');
+
+  return `
+    <div class="eco-grid">
+      <!-- 1. 小米澎湃 OS 3 超级岛 -->
+      <div class="eco-col">
+        <div class="eco-head"><span class="eco-brand">小米 HyperOS 3 超级岛</span><span class="eco-tag mi">手机源端</span></div>
+        <div class="eco-section-lbl"><span>摘要态：居中挖孔包络药丸</span><span>bigIslandArea</span></div>
+        <div class="phone-statusbar-box">
+          <span class="sb-meta">19:42</span>
+          <div class="mi-punchhole-pill" style="--mi-glow:${sc.color}44;">
+            <span class="mi-pill-left">${renderAppLogo(sc, 20, '50%')}<span>${sc.miLeft}</span></span>
+            <span class="mi-cam-dot" title="前置摄像头挖孔"></span>
+            <span class="mi-pill-right" style="color:${sc.color}" ${sc.kind==='chrono'?'data-live-chrono="true"':''}>${sc.miRight}</span>
+          </div>
+          <span class="sb-meta">5G 82%</span>
+        </div>
+        <div class="eco-section-lbl"><span>展开态：焦点大卡 (${sc.miTemplate})</span></div>
+        <div class="mi-expand-card" style="--card-tint:${sc.color}26;">
+          <div class="card-top-row">
+            <div class="card-app-row">${renderAppLogo(sc, 28, '8px')}<span class="card-app-name">${sc.appName}</span></div>
+            <span class="card-badge-pill" style="background:${sc.color}24;color:${sc.color}">${sc.heroValue}</span>
+          </div>
+          <div>
+            <div class="card-main-h">${sc.detailTitle}</div>
+            <div class="card-sub-p">${sc.detailSubtitle}</div>
+          </div>
+          ${miNodesRow}
+          <div class="mi-action-row">${actionsBtns}</div>
+        </div>
+        <div class="eco-notes">特点：绕挖孔左右分栏 (<code>imageTextInfoLeft/Right</code>) + 固定宽跳秒 (<code>sameWidthDigitInfo</code>)，下拉流畅放大成大圆角焦点卡。</div>
+      </div>
+
+      <!-- 2. 三星 One UI 7/8 手机端 Now Bar -->
+      <div class="eco-col">
+        <div class="eco-head"><span class="eco-brand">三星 One UI 7/8 Now Bar</span><span class="eco-tag sam">手机对比</span></div>
+        <div class="eco-section-lbl"><span>摘要态：状态栏药丸 & 锁屏底部 Now Bar</span></div>
+        <div class="sam-lock-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="sb-meta">19:42</span>
+              <span class="sam-sb-chip" style="background:${sc.color}36;border:1px solid ${sc.color}66;">
+                ${renderAppLogo(sc, 16, '50%')}<span>${sc.pillText}</span>
+              </span>
+            </div>
+            <span class="sb-meta">LTE · 82%</span>
+          </div>
+          <div style="text-align:center;padding:8px 0 4px;">
+            <div style="font-size:28px;font-weight:700;color:#fff;line-height:1;">19:42</div>
+            <div style="font-size:10.5px;color:#94a3b8;margin-top:2px;">5月18日 周日 · AOD/锁屏态</div>
+          </div>
+          <div class="sam-lock-bottom">
+            <div class="sam-lock-shortcut">📞</div>
+            <div class="sam-phone-nowbar">
+              ${renderAppLogo(sc, 28, '50%')}
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:12px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${sc.detailTitle}</div>
+                <div style="font-size:10px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${sc.pillText}</div>
+              </div>
+              <span style="font-size:11px;font-weight:700;color:${sc.color}">${sc.heroValue}</span>
+            </div>
+            <div class="sam-lock-shortcut">📷</div>
+          </div>
+        </div>
+        <div class="eco-section-lbl"><span>展开态：锁屏半浮层卡</span><span>${sc.samPhoneMode}</span></div>
+        <div class="sam-expand-card" style="--exp-s:${sc.expandGradient[0]}">
+          <div class="card-top-row">
+            <div class="card-app-row">${renderAppLogo(sc, 32, '50%')}<span class="card-app-name" style="color:#fff">${sc.appName}</span></div>
+            <span style="font-size:16px;font-weight:800;color:#fff">${sc.heroValue}</span>
+          </div>
+          <div class="card-main-h">${sc.detailTitle}</div>
+          <div class="card-sub-p">${sc.detailSubtitle}</div>
+          ${showBar ? `<div class="detail-bar-track" style="height:8px;"><div class="detail-bar-fill" style="width:${pct}%;background:${sc.color}"></div></div>` : ''}
+          <div class="mi-action-row">${actionsBtns}</div>
+        </div>
+        <div class="eco-notes">特点：锁屏位于底部双快捷键正中（单手拇指热区），支持上下滑切换堆叠卡片。</div>
+      </div>
+
+      <!-- 3. Android 16/17 原生 Live Updates -->
+      <div class="eco-col">
+        <div class="eco-head"><span class="eco-brand">Android 16/17 Live Updates</span><span class="eco-tag aosp">谷歌原生</span></div>
+        <div class="eco-section-lbl"><span>摘要态：shortCriticalText 芯片</span><span>API 36</span></div>
+        <div class="phone-statusbar-box">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="sb-meta">19:42</span>
+            <span class="aosp-chip" style="background:${sc.color};color:${sc.iconFg}">
+              ${renderAppLogo(sc, 16, '50%')}<span>${sc.pillText}</span>
+            </span>
+          </div>
+          <span class="sb-meta">● ▲ 82%</span>
+        </div>
+        <div class="eco-section-lbl"><span>锁屏/通知栏常驻置顶展开态</span><span>${sc.aospStyle}</span></div>
+        <div class="aosp-card">
+          <div class="card-top-row">
+            <div class="card-app-row">${renderAppLogo(sc, 26, '50%')}<span class="card-app-name">${sc.appName} · Promoted</span></div>
+            <span class="card-badge-pill" style="background:rgba(255,255,255,0.09);color:#f8fafc;">${sc.heroValue}</span>
+          </div>
+          <div class="card-main-h">${sc.detailTitle}</div>
+          <div class="card-sub-p">${sc.detailSubtitle}</div>
+          ${buildAospSegmentsHtml(sc)}
+          <div style="display:flex;justify-content:space-between;font-size:10.5px;color:#94a3b8;margin-top:2px;">
+            <span>${sc.nodes ? buildNodeStatusText(sc) : sc.category}</span>
+            <span>禁用 RemoteViews</span>
+          </div>
+        </div>
+        <div class="eco-notes">特点：锁屏默认全展开不可误滑折叠，<code>ProgressStyle</code> 原生带分段色彩、Point 里程碑与移动 Tracker 图标。</div>
+      </div>
+
+      <!-- 4. Galaxy Watch8 One UI 8 Watch 转发目标 -->
+      <div class="eco-col">
+        <div class="eco-head"><span class="eco-brand">Galaxy Watch8 Now Bar</span><span class="eco-tag watch">本项目落地</span></div>
+        <div class="eco-section-lbl"><span>表盘胶囊 / 仅图标 (${stage1Style})</span><span>450×450</span></div>
+        <div class="eco-watch-scale">
+          <div class="watch-bezel"><div class="watch-screen">${buildStage1HTML(sc, false)}</div></div>
+        </div>
+        <div class="eco-section-lbl"><span>手表详情页 (${detailStyle === 'circular' ? '官方环形圆表' : '经典卡片'})</span></div>
+        <div class="eco-watch-scale">
+          <div class="watch-bezel"><div class="watch-screen">${buildStage3HTML(sc, false)}</div></div>
+        </div>
+        <div class="eco-notes">映射自小米 <code>miui.focus.param</code> 与 Android <code>ProgressStyle</code>，蓝牙直推到手表 Ongoing Activity + 专属圆屏详情页。</div>
+      </div>
+    </div>
+  `;
+}
+
+// ==================== RENDER PIPELINE & CONTROLS ====================
+function renderScenarioBar() {
+  const bar = document.getElementById('scenarioBar');
+  const sc = SCENARIOS[currentScenarioKey];
+  const hasProgress = typeof sc.progress === 'number';
+  bar.innerHTML = '<span class="scenario-label">全模式场景 (14)：</span>';
+  Object.entries(SCENARIOS).forEach(([key, item]) => {
+    const btn = document.createElement('button');
+    btn.className = 'scene-chip' + (key === currentScenarioKey ? ' active' : '');
+    btn.style.setProperty('--chip-color', item.color);
+    btn.innerHTML = `<span class="scene-dot"></span><span>${item.name}</span>`;
+    btn.onclick = () => {
+      currentScenarioKey = key;
+      expandVariant = item.expandType === 'rich_stopwatch' ? 'rich' : 'general';
+      renderAll();
+    };
+    bar.appendChild(btn);
+  });
+
+  const tune = document.createElement('div');
+  tune.className = 'progress-tune-bar' + (hasProgress ? '' : ' disabled');
+  tune.innerHTML = `<span>进度测试:</span><input type="range" min="0" max="100" value="${hasProgress ? sc.progress : 0}" id="progSlider"/><b id="progVal">${hasProgress ? sc.progress + '%' : '无上限'}</b>`;
+  bar.appendChild(tune);
+  if (hasProgress) {
+    tune.querySelector('#progSlider').oninput = (e) => {
+      sc.progress = Number(e.target.value);
+      tune.querySelector('#progVal').textContent = sc.progress + '%';
+      renderStageArea();
+      renderInspector();
+    };
+  }
+}
+
 function renderStageArea() {
   const sc = SCENARIOS[currentScenarioKey];
   const area = document.getElementById('stageArea');
-
+  if (viewMode === 'ecosystem') {
+    area.className = 'stage-area';
+    area.innerHTML = buildEcosystemHTML(sc);
+    return;
+  }
   if (viewMode === 'single') {
-    const inner = currentStage === 1
-      ? buildStage1HTML(sc, true)
-      : currentStage === 2
-        ? buildStage2HTML(sc, true)
-        : buildStage3HTML(sc, true);
-
+    const inner = currentStage === 1 ? buildStage1HTML(sc, true) : currentStage === 2 ? buildStage2HTML(sc, true) : buildStage3HTML(sc, true);
     area.className = 'stage-area';
     area.innerHTML = `
       <div class="stage-breadcrumbs">
-        <button class="crumb ${currentStage === 1 ? 'active' : ''}" onclick="goStage(1)">Stage 1 · ${stage1Style === 'icon' ? '圆形图标' : '表盘胶囊'}</button>
+        <button class="crumb ${currentStage === 1 ? 'active' : ''}" onclick="goStage(1)">Stage 1 · ${stage1Style === 'icon' ? '仅图标' : '表盘胶囊'}</button>
         <span class="crumb-arrow">➔</span>
-        <button class="crumb ${currentStage === 2 ? 'active' : ''}" onclick="goStage(2)">Stage 2 · 点击展开 (${expandVariant === 'rich' ? '富卡片' : 'ExpandView2'})</button>
+        <button class="crumb ${currentStage === 2 ? 'active' : ''}" onclick="goStage(2)">Stage 2 · 展开卡片</button>
         <span class="crumb-arrow">➔</span>
-        <button class="crumb ${currentStage === 3 ? 'active' : ''}" onclick="goStage(3)">Stage 3 · 详情页 (${detailStyle === 'circular' ? '官方环形圆表' : '经典卡片'})</button>
+        <button class="crumb ${currentStage === 3 ? 'active' : ''}" onclick="goStage(3)">Stage 3 · 详情页 (${detailStyle === 'circular' ? '环形圆表' : '经典卡片'})</button>
       </div>
       ${wrapWatch(inner, '', sc.toastHint)}
     `;
   } else if (viewMode === 'trio') {
     area.className = 'stage-area trio-mode';
-    area.innerHTML = `
-      <div class="trio-grid">
-        ${wrapWatch(buildStage1HTML(sc, false), `Stage 1 · ${stage1Style === 'icon' ? '仅圆形图标' : '表盘底部胶囊'}`, '支持设置切换：胶囊条 vs 仅小图标')}
-        ${wrapWatch(buildStage2HTML(sc, false), 'Stage 2 · 点击展开列表', 'ExpandView2 (30dp 圆角渐变 / 182×132dp 富卡)')}
-        ${wrapWatch(buildStage3HTML(sc, false), `Stage 3 · ${detailStyle === 'circular' ? '官方环形圆表 UI' : '经典卡片 UI'}`, '两种布局风格可并存切换')}
-      </div>
-    `;
+    area.innerHTML = `<div class="trio-grid">
+      ${wrapWatch(buildStage1HTML(sc, false), `Stage 1 · ${stage1Style === 'icon' ? '仅圆形图标' : '表盘胶囊'}`, '支持切换：胶囊 vs 仅图标')}
+      ${wrapWatch(buildStage2HTML(sc, false), 'Stage 2 · ExpandView2', '30dp 渐变卡 / 182×132dp 富卡')}
+      ${wrapWatch(buildStage3HTML(sc, false), `Stage 3 · ${detailStyle === 'circular' ? '环形圆表 UI' : '经典卡片 UI'}`, '两种布局可并存切换')}
+    </div>`;
   } else {
     area.className = 'stage-area trio-mode';
-    area.innerHTML = `
-      <div class="trio-grid">
-        ${wrapWatch(buildStage3HTML(sc, false, 'legacy'), '现状 · 当前实装版本', '默认方正进度条 + 灰色按钮')}
-        ${wrapWatch(buildStage3HTML(sc, false, 'card'), '共存方案 A · 经典卡片风', '保留结构清晰的圆角中心卡 + 横向节点轨')}
-        ${wrapWatch(buildStage3HTML(sc, false, 'circular'), '共存方案 B · 官方环形圆表风', '外圈 264° 贴边弧形进度/节点 + 58dp 圆形按键')}
-      </div>
-    `;
+    area.innerHTML = `<div class="trio-grid">
+      ${wrapWatch(buildStage3HTML(sc, false, 'legacy'), '现状 · 当前实装版', '方正进度条 + 默认灰按钮')}
+      ${wrapWatch(buildStage3HTML(sc, false, 'card'), '共存方案 A · 经典卡片风', 'CSS Grid 精确等分节点轨道')}
+      ${wrapWatch(buildStage3HTML(sc, false, 'circular'), '共存方案 B · 官方环形圆表风', '外圈 264° 弧形 + 纯白表盘刻度点')}
+    </div>`;
   }
 }
 
 function renderInspector() {
   const sc = SCENARIOS[currentScenarioKey];
   const panel = document.getElementById('inspectorPanel');
-  const stageNames = { 1: 'Stage 1 · 表盘胶囊', 2: 'Stage 2 · 点击展开层', 3: 'Stage 3 · 详情页' };
-
   panel.innerHTML = `
-    <h2><span>规范参数检查器</span><span class="tag">${viewMode === 'single' ? stageNames[currentStage] : sc.name}</span></h2>
-
+    <h2><span>多端映射与规范检查器</span><span class="tag">${sc.category}</span></h2>
     <div class="spec-block">
-      <h3>表盘胶囊 (sysui · overlay2_nowbar)</h3>
+      <h3>当前模式 · ${sc.name}</h3>
       <table class="spec-table">
-        <tr><td>主药丸尺寸</td><td>68~90dp × 28dp (r=16dp)</td></tr>
-        <tr><td>底部偏移 / 模糊</td><td>marginBottom 9dp · blur 14dp</td></tr>
-        <tr><td>图标 & 字体</td><td>18dp · 13dp sec weight 600</td></tr>
-        <tr><td>堆叠指示条</td><td>64×6dp (#998d9194) / 53×6dp</td></tr>
+        <tr><td>应用与包名</td><td>${sc.appName}<br/><span style="color:#64748b">${sc.pkg}</span></td></tr>
+        <tr><td>强调色 / 首字</td><td><span class="swatch" style="background:${sc.color}"></span>${sc.color} / 「${sc.iconText}」</td></tr>
+        <tr><td>Logo 模式</td><td>${logoMode === 'extracted' ? '提取本地 App Icon (SVG 模拟)' : '品牌强调色底 + 首字'}</td></tr>
+        <tr><td>进度与节点</td><td>${typeof sc.progress === 'number' ? sc.progress + '%' : '无进度条/环'}${sc.nodes ? ' · ' + buildNodeStatusText(sc) : ''}</td></tr>
       </table>
     </div>
-
     <div class="spec-block">
-      <h3>点击展开层 (ExpandView2 / 自定义富卡)</h3>
+      <h3>三系统协议与 UI 对照</h3>
       <table class="spec-table">
-        <tr><td>遮罩与容器</td><td><span class="swatch" style="background:#59000000"></span>#59000000 模糊 · 边距 21dp</td></tr>
-        <tr><td>通用卡圆角/图标</td><td>r=30dp · minH 60dp · icon 34dp</td></tr>
-        <tr><td>通用卡字号</td><td>主 16sp #FFF · 副 12dp #E1E1E1</td></tr>
-        <tr><td>默认渐变底</td><td>315° #cc4b505b → #001c1e23</td></tr>
-        <tr><td>富卡尺寸/按钮</td><td>182×132dp (r=66dp) · 按钮 58×38dp</td></tr>
+        <tr><td>小米超级岛</td><td>${sc.miTemplate}</td></tr>
+        <tr><td>三星手机端</td><td>${sc.samPhoneMode}</td></tr>
+        <tr><td>安卓 16/17</td><td>${sc.aospStyle}</td></tr>
+        <tr><td>手表参考源</td><td>${sc.sourceRef}</td></tr>
       </table>
     </div>
-
-    <div class="spec-block">
-      <h3>当前场景 Token · ${sc.name}</h3>
-      <table class="spec-table">
-        <tr><td>主题强调色</td><td><span class="swatch" style="background:${sc.color}"></span>${sc.color}</td></tr>
-        <tr><td>展开卡片渐变</td><td>${sc.expandGradient[0]} → ${sc.expandGradient[1]}</td></tr>
-        <tr><td>原厂/协议来源</td><td>${sc.sourceRef}</td></tr>
-      </table>
-    </div>
-
     <div class="tip-box">
-      <strong>SuperIsland2NowBar 改造建议：</strong><br/>
-      1. 通知展开卡（<code>nowbar_progress_card.xml</code>）：升级为 30dp 圆角半透明渐层底 + 34dp 源图标 + 加粗圆角进度条。<br/>
-      2. 点击详情页（<code>IslandDetailActivity</code>）：加入顶部系统时间与源 App 胶囊徽章，升级纯文本节点轨为图形连线圆点，并用 38dp 胶囊按钮替代默认灰色 Button。
+      <strong>圆点错位成因已修复：</strong><br/>
+      1. 并非 HTML 限制：此前因 <code>meituan</code> 节点在 <code>75%</code> 而进度在 <code>68%</code> 导致亮白点悬空；卡片模式因 <code>space-between</code> 受汉字宽窄影响，现已改用 <code>CSS Grid</code> 居中对齐且与弧线刻度完全同步。<br/>
+      2. 可拖动顶部 <b>进度测试滑块</b> 实时验证环形圆点、发光光标与氛围光跟随效果。
     </div>
   `;
 }
 
-function goStage(s) {
-  currentStage = s;
-  renderStageArea();
-  renderInspector();
+function goStage(s) { currentStage = s; renderStageArea(); renderInspector(); }
+function toggleExpandVariant(ev) { ev.stopPropagation(); expandVariant = expandVariant === 'rich' ? 'general' : 'rich'; renderStageArea(); }
+function renderAll() { renderScenarioBar(); renderStageArea(); renderInspector(); }
+
+function bindGroup(id, onSelect) {
+  document.querySelectorAll(`#${id} .pill-btn`).forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(`#${id} .pill-btn`).forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      onSelect(btn);
+      renderAll();
+    };
+  });
 }
-
-function toggleExpandVariant(ev) {
-  ev.stopPropagation();
-  expandVariant = expandVariant === 'rich' ? 'general' : 'rich';
-  renderStageArea();
-}
-
-function renderAll() {
-  renderScenarioBar();
-  renderStageArea();
-  renderInspector();
-}
-
-document.querySelectorAll('#modeSwitch .pill-btn').forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll('#modeSwitch .pill-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    viewMode = btn.dataset.mode;
-    renderAll();
-  };
-});
-
-document.querySelectorAll('#stage1StyleSwitch .pill-btn').forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll('#stage1StyleSwitch .pill-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    stage1Style = btn.dataset.s1;
-    renderAll();
-  };
-});
-
-document.querySelectorAll('#detailStyleSwitch .pill-btn').forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll('#detailStyleSwitch .pill-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    detailStyle = btn.dataset.s3;
-    renderAll();
-  };
-});
+bindGroup('modeSwitch', b => { viewMode = b.dataset.mode; });
+bindGroup('logoModeSwitch', b => { logoMode = b.dataset.logo; });
+bindGroup('stage1StyleSwitch', b => { stage1Style = b.dataset.s1; });
+bindGroup('detailStyleSwitch', b => { detailStyle = b.dataset.s3; });
 
 document.getElementById('guideToggle').onclick = function() {
   showGuides = !showGuides;

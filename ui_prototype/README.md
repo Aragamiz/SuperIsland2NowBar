@@ -143,3 +143,18 @@ WFOverlayNowBarCardView                     ExpandActivity / ExpandView2        
 - [Samsung Members 韩国社区 — One UI Watch 8 实测贴](https://community.samsung.com/kr/conversations/%EC%9B%A8%EC%96%B4%EB%9F%AC%EB%B8%94-%EC%9B%8C%EC%B9%98-%EB%B2%84%EC%A6%88-%EA%B8%B0%ED%83%80/oneui-watch-8-%EC%9B%8C%EC%B9%987%EC%8B%9C%EB%A6%AC%EC%A6%88-oneui-watch-%EB%B2%A0%ED%83%80-%EC%82%B4%ED%8E%B4%EB%B3%B4%EA%B8%B0/r1_34032755)：底部 Now Bar、堆叠提示与设置项对比截图。
 - [Android Central — One UI 8 Watch 解包与 Now Bar 预览图](https://www.androidcentral.com/wearables/samsung-galaxy-watch/it-looks-like-samsung-isnt-holding-anything-back-for-one-ui-8-watch-and-im-pumped)：固件提取的 Now Bar 预览图与支持能力说明。
 - [Samsung Design — Galaxy Watch 8 系列官方设计解析](https://design.samsung.com/global/contents/galaxy-watch-8/index.html)：One UI 8 Watch 圆形语言与微动效官方设计原则。
+
+---
+
+## 七、全模式实况场景、跨端 UI 对比与 Logo/节点动效规范
+
+1. **四端生态横向对比模式（`📱⌚ 四端生态对比`）**：
+   - **小米澎湃 OS 3 超级岛（手机源端）**：挖孔居中包络胶囊（`bigIslandArea` 左右图文 / 定宽数字）+ 下拉展开焦点大卡（`multiProgressInfo` / `highlightInfo` / `chatInfo` / `timerInfo` / `animTextInfo`）；
+   - **三星 One UI 7/8 Now Bar（手机对比）**：状态栏实况胶囊 + 锁屏/AOD 底部居中胶囊 + 点击展开半浮层卡；
+   - **Android 16/17 原生 Live Updates（谷歌原生）**：状态栏 `shortCriticalText` 芯片 + 通知栏/锁屏默认展开的 `ProgressStyle`（分段 `Segment` + 里程碑 `Point` + 移动 Tracker）/ `CallStyle` / `BigTextStyle`；
+   - **Galaxy Watch8 One UI 8 Watch（本项目落地）**：表盘胶囊 / 仅图标 + `ExpandView2` 展开卡 + 圆表全屏详情页（环形 / 经典卡片共存）。
+2. **14 种完整实况场景覆盖**：外卖多节点、网约车接驾、实时导航、航班/高铁凭证、取餐/取件码、文件/系统下载（连续进度）、媒体播放控制、语音通话/会议、运动健康监测、倒计时器、秒表正计时（无环）、录音机伪随机波形（无环）、即时聊天 / AI 助手摘要、设备模式 / 120W 闪充。
+3. **Logo 双模式切换**：支持 **「提取本地图标（模拟 `PackageManager` 原生图标提取）」** 与 **「强调色 + 首字」** 实时全局切换。
+4. **节点对齐与当前状态光晕动效**：
+   - 经典卡片节点轨改用等宽 `CSS Grid` 居中锁定圆点与进度轨中心；环形外圈圆点与顶部进度测试滑块实时同步；
+   - 当前进行中状态的圆点（环形刻度点、卡片节点点、状态胶囊圆点 `.status-pulse-dot`）均采用 **主题强调色圆芯 + 半透明白外环 + 缓缓向外扩散的波纹光晕动效**（`dotRipple` / `svgDotRipple`）。
