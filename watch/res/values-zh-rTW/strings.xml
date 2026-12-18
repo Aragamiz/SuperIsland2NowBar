@@ -63,4 +63,7 @@
     <string name="dbg_progress_fmt">進度: %1$d%%</string>
     <string name="dbg_progress_none">進度: 無進度環場景</string>
     <string name="dbg_push_web_demo">▶ 啟用所選網頁場景</string>
+    <string name="btn_grant_permissions">🔐 申請附近裝置與通知權限</string>
+    <string name="toast_perms_ready">權限已就緒</string>
+    <string name="state_bt_ungranted">未授權附近裝置</string>
 </resources>

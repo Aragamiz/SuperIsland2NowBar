@@ -136,4 +136,17 @@
     <string name="dbg_progress_fmt">Live Progress: %1$d%%</string>
     <string name="dbg_progress_none">Live Progress: No progress bar (Non-bounded)</string>
     <string name="dbg_push_web_demo">▶ Push Selected Web Scene</string>
+    <string name="btn_grant_permissions">🔐 Grant Nearby Devices &amp; Notification Permissions</string>
+    <string name="btn_watch_setup_guide">📖 Watch Wi-Fi ADB Setup Guide</string>
+    <string name="toast_perms_ready">Nearby Devices &amp; notification permissions ready</string>
+    <string name="toast_open_nls_fallback">Open Notification Access in System Settings</string>
+    <string name="state_granted_connecting">Granted (Connecting)</string>
+    <string name="state_bt_ungranted">Nearby Devices Not Granted</string>
+    <string name="perm_granted_wait">Access Granted ⏳</string>
+    <string name="dlg_onboard_title">First-Time Setup &amp; Watch Wi-Fi ADB Install</string>
+    <string name="dlg_onboard_body_fmt">1. Phone Permissions\n• Tap below to grant Nearby Devices &amp; Notifications.\n• Grant Notification Access (top-right pill) and set Battery to Unrestricted + Auto-start.\n\n2. Enable Watch Wi-Fi ADB (Galaxy Watch)\n• Ensure Watch is on Wi-Fi: Watch Settings → About watch → Software info → tap Software version 7 times.\n• Go back to Developer options → enable ADB debugging &amp; Debug over Wi-Fi, then note the IP:Port (and pairing code if first time).\n\n3. Install si2nb-watch.apk via Wi-Fi ADB\n• PC: adb connect &lt;IP:Port&gt; &amp;&amp; adb install -r si2nb-watch.apk\n• Phone-only (no PC): download si2nb-watch.apk from Releases below and push via Wear Installer 2 / Bugjaeger over Wi-Fi ADB.\n\n4. On Watch\n• Open SI2NowBar to grant permissions, and enable &quot;Capsule &amp; Text&quot; in Watch Settings → Now Bar.\n\nReleases: %1$s</string>
+    <string name="btn_onboard_grant">🔐 Grant Phone Permissions Now</string>
+    <string name="btn_onboard_nls">🔔 Open Notification Access Settings</string>
+    <string name="btn_download_watch_apk">⬇ Watch APK (Releases)</string>
+    <string name="btn_got_it">Got It</string>
 </resources>

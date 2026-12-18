@@ -136,4 +136,17 @@
     <string name="dbg_progress_fmt">即時進度調整: %1$d%%</string>
     <string name="dbg_progress_none">即時進度調整: 此場景無進度條</string>
     <string name="dbg_push_web_demo">▶ 傳送所選網頁版場景</string>
+    <string name="btn_grant_permissions">🔐 申請附近裝置與通知權限</string>
+    <string name="btn_watch_setup_guide">📖 手錶 Wi-Fi ADB 安裝指南</string>
+    <string name="toast_perms_ready">附近裝置與通知權限已就緒</string>
+    <string name="toast_open_nls_fallback">請於系統設定開啟通知存取權限</string>
+    <string name="state_granted_connecting">已授權，等待連線</string>
+    <string name="state_bt_ungranted">未授權附近裝置</string>
+    <string name="perm_granted_wait">監聽已授權 ⏳</string>
+    <string name="dlg_onboard_title">初次使用與手錶 Wi-Fi ADB 安裝引導</string>
+    <string name="dlg_onboard_body_fmt">1. 手機端權限授權\n• 點擊下方申請「附近裝置」與「通知」權限。\n• 點擊右上角「授權通知監聽」開啟存取，並將省電策略設為「無限制」+「自啟動」。\n\n2. 開啟手錶 Wi-Fi 與無線 ADB 偵錯\n• 手錶連上同一 Wi-Fi，進入「設定 → 關於手錶 → 軟體資訊」連點「軟體版本」7 次開啟開發者選項。\n• 進入「開發者選項 → 開啟“ADB 偵錯”與“透過 Wi-Fi 偵錯”」，記下 IP:埠號。\n\n3. 透過 Wi-Fi ADB 安裝手錶端（si2nb-watch.apk）\n• 電腦執行：adb connect &lt;IP:埠號&gt; 後 adb install -r si2nb-watch.apk。\n• 免電腦純手機：點下方下載 Watch APK，使用 Wear Installer 2 / Bugjaeger 連線手錶 Wi-Fi 推送安裝。\n\n4. 手錶端啟用\n• 開啟手錶 SI2NowBar 授予權限，並於「設定 → Now Bar」選用「膠囊與文字」。\n\nReleases: %1$s</string>
+    <string name="btn_onboard_grant">🔐 立即申請手機權限</string>
+    <string name="btn_onboard_nls">🔔 開啟通知存取設定</string>
+    <string name="btn_download_watch_apk">⬇ 下載手錶 APK</string>
+    <string name="btn_got_it">我知道了</string>
 </resources>

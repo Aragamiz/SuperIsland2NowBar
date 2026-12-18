@@ -1,14 +1,17 @@
 package io.github.aragamiz.superisland2nowbar.watch;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.app.Notification;
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -24,12 +27,14 @@ import android.widget.Toast;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
+    private static final int REQUEST_APP_PERMISSIONS = 0x5349;
     private static final int C_CARD = 0xFF131823;
     private static final int C_BORDER = 0xFF232C3F;
     private static final int C_SUB = 0xFF94A3B8;
     private static final int C_ACCENT = 0xFF3B82F6;
 
     private TextView statusInfo;
+    private Button permBtn;
     private TextView styleCircBtn;
     private TextView styleCardBtn;
     private TextView debugToggle;
@@ -47,7 +52,6 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
-        RfcommClientService.startLink(this);
 
         ScrollView scroll = new ScrollView(this);
         scroll.setBackgroundColor(Color.BLACK);
@@ -92,9 +96,22 @@ public class MainActivity extends Activity {
         heroCard.addView(statusInfo);
 
         heroCard.addView(makeActionBtn(getString(R.string.btn_reconnect), true, () -> {
+            if (!RfcommClientService.hasBluetoothPermission(this)) {
+                requestAppPermissions();
+                return;
+            }
             RfcommClientService.startLink(this);
             toast(getString(R.string.toast_reconnecting));
         }));
+
+        permBtn = makeActionBtn(getString(R.string.btn_grant_permissions), false, this::requestAppPermissions);
+        permBtn.setBackground(roundBg(0xFF92400E, 0xFFF59E0B, dp(14)));
+        permBtn.setTextColor(0xFFFEF3C7);
+        LinearLayout.LayoutParams pblp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        pblp.topMargin = dp(6);
+        heroCard.addView(permBtn, pblp);
+
         root.addView(heroCard);
 
         // 2. Detail Style Settings Card
@@ -414,11 +431,51 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        RfcommClientService.startLink(this);
         refresh();
     }
 
+    @Override
+    public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(request, permissions, results);
+        if (request != REQUEST_APP_PERMISSIONS) return;
+        RfcommClientService.startLink(this);
+        refresh();
+        if (missingRuntimePermissions().isEmpty()) {
+            toast(getString(R.string.toast_perms_ready));
+        }
+    }
+
+    private java.util.List<String> missingRuntimePermissions() {
+        java.util.List<String> missing = new java.util.ArrayList<>();
+        if (!RfcommClientService.hasBluetoothPermission(this)) {
+            missing.add(Manifest.permission.BLUETOOTH_CONNECT);
+        }
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                        != PackageManager.PERMISSION_GRANTED) {
+            missing.add(Manifest.permission.POST_NOTIFICATIONS);
+        }
+        return missing;
+    }
+
+    private void requestAppPermissions() {
+        java.util.List<String> missing = missingRuntimePermissions();
+        if (missing.isEmpty()) {
+            toast(getString(R.string.toast_perms_ready));
+            refresh();
+            return;
+        }
+        requestPermissions(missing.toArray(new String[0]), REQUEST_APP_PERMISSIONS);
+    }
+
     private void refresh() {
-        statusInfo.setText(getString(R.string.status_fmt, RfcommClientService.statusText, NowBarPublisher.lastShort));
+        boolean btOk = RfcommClientService.hasBluetoothPermission(this);
+        String btState = btOk ? RfcommClientService.statusText : getString(R.string.state_bt_ungranted);
+        statusInfo.setText(getString(R.string.status_fmt, btState, NowBarPublisher.lastShort));
+        if (permBtn != null) {
+            permBtn.setVisibility(missingRuntimePermissions().isEmpty() ? View.GONE : View.VISIBLE);
+        }
         boolean circ = !WatchSettings.STYLE_CARD.equals(WatchSettings.getDetailStyle(this));
         styleCircBtn.setTextColor(circ ? Color.WHITE : C_SUB);
         styleCircBtn.setBackground(roundBg(circ ? C_ACCENT : Color.TRANSPARENT, 0, dp(99)));

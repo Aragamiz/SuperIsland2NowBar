@@ -1,8 +1,12 @@
 package io.github.aragamiz.superisland2nowbar.phone;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
+import android.app.NotificationManager;
+import android.content.ActivityNotFoundException;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
@@ -11,9 +15,11 @@ import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.InputType;
+import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -36,6 +42,8 @@ import java.util.List;
 import java.util.Set;
 
 public class MainActivity extends Activity {
+    private static final int REQUEST_APP_PERMISSIONS = 0x5349;
+    private static final String KEY_ONBOARDING_SHOWN = "onboarding_shown";
     private static final int C_BG = 0xFF0A0E17;
     private static final int C_CARD = 0xFF131B29;
     private static final int C_CARD_BORDER = 0xFF223047;
@@ -49,6 +57,7 @@ public class MainActivity extends Activity {
     private TextView statusSubView;
     private View statusDot;
     private TextView nlsPermBtn;
+    private Button permReqBtn;
     private TextView logoExtBtn;
     private TextView logoMonoBtn;
     private TextView chatSummaryView;
@@ -73,7 +82,7 @@ public class MainActivity extends Activity {
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         getWindow().setStatusBarColor(C_BG);
         getWindow().setNavigationBarColor(C_BG);
-        startForegroundService(new Intent(this, RfcommServerService.class));
+        startBluetoothServiceIfPermitted();
 
         ScrollView scroll = new ScrollView(this);
         scroll.setBackgroundColor(C_BG);
@@ -92,6 +101,7 @@ public class MainActivity extends Activity {
         scroll.addView(root);
         setContentView(scroll);
         refresh();
+        maybeShowOnboarding();
     }
 
     private void buildHeader(LinearLayout root) {
@@ -141,7 +151,7 @@ public class MainActivity extends Activity {
         nlsPermBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         nlsPermBtn.setTypeface(Typeface.DEFAULT_BOLD);
         nlsPermBtn.setPadding(dp(10), dp(6), dp(10), dp(6));
-        nlsPermBtn.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)));
+        nlsPermBtn.setOnClickListener(v -> openNotificationAccessSettings());
         top.addView(nlsPermBtn);
 
         root.addView(top);
@@ -191,12 +201,27 @@ public class MainActivity extends Activity {
 
         card.addView(btns);
 
+        permReqBtn = makeActionBtn(getString(R.string.btn_grant_permissions), true, this::requestAppPermissions);
+        permReqBtn.setBackground(roundBg(0xFF92400E, 0xFFF59E0B, dp(12)));
+        permReqBtn.setTextColor(0xFFFEF3C7);
+        LinearLayout.LayoutParams prlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        prlp.topMargin = dp(8);
+        card.addView(permReqBtn, prlp);
+
+        LinearLayout row2 = new LinearLayout(this);
+        row2.setOrientation(LinearLayout.HORIZONTAL);
+        row2.setPadding(0, dp(8), 0, 0);
+
         Button clearWatchBtn = makeActionBtn(getString(R.string.btn_clear_watch), false, this::clearAllWithFeedback);
         clearWatchBtn.setTextColor(0xFFFCA5A5);
-        LinearLayout.LayoutParams cwlp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        cwlp.topMargin = dp(8);
-        card.addView(clearWatchBtn, cwlp);
+        row2.addView(clearWatchBtn, rowWeightLp(0, dp(6)));
+
+        Button guideBtn = makeActionBtn(getString(R.string.btn_watch_setup_guide), false, () -> showOnboardingDialog(true));
+        guideBtn.setTextColor(0xFF7DD3FC);
+        row2.addView(guideBtn, rowWeightLp(dp(6), 0));
+
+        card.addView(row2);
 
         root.addView(card);
     }
@@ -758,25 +783,188 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        startBluetoothServiceIfPermitted();
         refresh();
     }
 
-    private void refresh() {
-        boolean connected = RfcommServerService.isConnected();
-        boolean nlsOk = SuperIslandListenerService.nlsConnected;
+    @Override
+    public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(request, permissions, results);
+        if (request != REQUEST_APP_PERMISSIONS) return;
+        startBluetoothServiceIfPermitted();
+        refresh();
+        if (missingRuntimePermissions().isEmpty()) {
+            toast(getString(R.string.toast_perms_ready));
+        }
+    }
 
-        statusDot.setBackground(roundBg(connected ? C_GREEN : (nlsOk ? C_AMBER : 0xFFEF4444), 0, dp(99)));
-        statusTitleView.setText(connected
-                ? getString(R.string.status_connected_fmt, RfcommServerService.statusText)
-                : RfcommServerService.statusText);
-        String permText = getString(nlsOk ? R.string.state_granted : R.string.state_ungranted);
+    private void startBluetoothServiceIfPermitted() {
+        try {
+            RfcommServerService.startIfPermitted(this);
+        } catch (IllegalStateException | SecurityException e) {
+            Log.w(RfcommServerService.TAG, "Could not start Bluetooth service", e);
+        }
+    }
+
+    private List<String> missingRuntimePermissions() {
+        List<String> missing = new ArrayList<>();
+        if (!RfcommServerService.hasBluetoothPermission(this)) {
+            missing.add(Manifest.permission.BLUETOOTH_CONNECT);
+        }
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                        != PackageManager.PERMISSION_GRANTED) {
+            missing.add(Manifest.permission.POST_NOTIFICATIONS);
+        }
+        return missing;
+    }
+
+    private void requestAppPermissions() {
+        List<String> missing = missingRuntimePermissions();
+        if (missing.isEmpty()) {
+            toast(getString(R.string.toast_perms_ready));
+            refresh();
+            return;
+        }
+        requestPermissions(missing.toArray(new String[0]), REQUEST_APP_PERMISSIONS);
+    }
+
+    private void openNotificationAccessSettings() {
+        try {
+            startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+        } catch (ActivityNotFoundException e) {
+            toast(getString(R.string.toast_open_nls_fallback));
+        }
+    }
+
+    private boolean isNlsSystemGranted() {
+        try {
+            NotificationManager nm = getSystemService(NotificationManager.class);
+            if (nm == null) return false;
+            return nm.isNotificationListenerAccessGranted(new ComponentName(this, SuperIslandListenerService.class));
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private void maybeShowOnboarding() {
+        android.content.SharedPreferences sp = getSharedPreferences(ChatIslandRuleEngine.PREFS, MODE_PRIVATE);
+        if (!sp.getBoolean(KEY_ONBOARDING_SHOWN, false)) {
+            sp.edit().putBoolean(KEY_ONBOARDING_SHOWN, true).apply();
+            showOnboardingDialog(false);
+        }
+    }
+
+    private void showOnboardingDialog(boolean manualOpen) {
+        final Dialog dlg = new Dialog(this);
+        dlg.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        if (dlg.getWindow() != null) {
+            dlg.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        }
+
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(20), dp(20), dp(20), dp(18));
+        box.setBackground(roundBg(C_CARD, C_CARD_BORDER, dp(22)));
+
+        TextView ttl = new TextView(this);
+        ttl.setText(R.string.dlg_onboard_title);
+        ttl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
+        ttl.setTypeface(Typeface.DEFAULT_BOLD);
+        ttl.setTextColor(Color.WHITE);
+        box.addView(ttl);
+
+        TextView body = new TextView(this);
+        body.setText(getString(R.string.dlg_onboard_body_fmt, GitHubUpdater.REPO_URL + "/releases"));
+        body.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        body.setLineSpacing(dp(3), 1.16f);
+        body.setTextColor(0xFFCBD5E1);
+        body.setPadding(0, dp(10), 0, dp(14));
+        box.addView(body);
+
+        boolean needsRuntime = !missingRuntimePermissions().isEmpty();
+        boolean needsNls = !isNlsSystemGranted();
+        if (needsRuntime) {
+            Button grantBtn = makeActionBtn(getString(R.string.btn_onboard_grant), true, () -> {
+                dlg.dismiss();
+                requestAppPermissions();
+            });
+            LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            glp.bottomMargin = dp(8);
+            box.addView(grantBtn, glp);
+        } else if (needsNls) {
+            Button nlsBtn = makeActionBtn(getString(R.string.btn_onboard_nls), true, () -> {
+                dlg.dismiss();
+                openNotificationAccessSettings();
+            });
+            LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            nlp.bottomMargin = dp(8);
+            box.addView(nlsBtn, nlp);
+        }
+
+        LinearLayout btnRow = new LinearLayout(this);
+        btnRow.setOrientation(LinearLayout.HORIZONTAL);
+        btnRow.addView(makeActionBtn(getString(R.string.btn_download_watch_apk), false, () -> {
+            dlg.dismiss();
+            openUrl(GitHubUpdater.REPO_URL + "/releases/latest");
+        }), rowWeightLp(0, dp(6)));
+        btnRow.addView(makeActionBtn(getString(manualOpen ? R.string.btn_close : R.string.btn_got_it),
+                !needsRuntime && !needsNls, dlg::dismiss), rowWeightLp(dp(6), 0));
+        box.addView(btnRow);
+
+        ScrollView sv = new ScrollView(this);
+        sv.addView(box);
+        dlg.setContentView(sv);
+        if (dlg.getWindow() != null) {
+            int maxW = Math.round(getResources().getDisplayMetrics().widthPixels * 0.92f);
+            dlg.getWindow().setLayout(maxW, LinearLayout.LayoutParams.WRAP_CONTENT);
+        }
+        dlg.show();
+    }
+
+    private void refresh() {
+        boolean btOk = RfcommServerService.hasBluetoothPermission(this);
+        boolean connected = btOk && RfcommServerService.isConnected();
+        boolean nlsGranted = isNlsSystemGranted();
+        boolean nlsConnected = SuperIslandListenerService.nlsConnected;
+
+        if (permReqBtn != null) {
+            permReqBtn.setVisibility(missingRuntimePermissions().isEmpty() ? View.GONE : View.VISIBLE);
+        }
+
+        statusDot.setBackground(roundBg(connected ? C_GREEN : (btOk && nlsGranted ? C_AMBER : 0xFFEF4444), 0, dp(99)));
+        String btTitle = !btOk
+                ? getString(R.string.state_bt_ungranted)
+                : (connected ? getString(R.string.status_connected_fmt, RfcommServerService.statusText) : RfcommServerService.statusText);
+        statusTitleView.setText(btTitle);
+
+        String permText;
+        if (!nlsGranted) {
+            permText = getString(R.string.state_ungranted);
+        } else if (nlsConnected) {
+            permText = getString(R.string.state_granted);
+        } else {
+            permText = getString(R.string.state_granted_connecting);
+        }
         statusSubView.setText(getString(R.string.status_sub_fmt,
                 permText, RfcommServerService.lastRttText,
                 SuperIslandListenerService.forwardCount, SuperIslandListenerService.lastForwardedSummary));
 
-        nlsPermBtn.setText(nlsOk ? R.string.perm_ready : R.string.perm_grant);
-        nlsPermBtn.setTextColor(nlsOk ? 0xFF86EFAC : 0xFFFDE68A);
-        nlsPermBtn.setBackground(roundBg(nlsOk ? 0x2222C55E : 0x28F59E0B, nlsOk ? 0x4422C55E : 0x55F59E0B, dp(99)));
+        if (!nlsGranted) {
+            nlsPermBtn.setText(R.string.perm_grant);
+            nlsPermBtn.setTextColor(0xFFFDE68A);
+            nlsPermBtn.setBackground(roundBg(0x28F59E0B, 0x55F59E0B, dp(99)));
+        } else if (nlsConnected) {
+            nlsPermBtn.setText(R.string.perm_ready);
+            nlsPermBtn.setTextColor(0xFF86EFAC);
+            nlsPermBtn.setBackground(roundBg(0x2222C55E, 0x4422C55E, dp(99)));
+        } else {
+            nlsPermBtn.setText(R.string.perm_granted_wait);
+            nlsPermBtn.setTextColor(0xFF93C5FD);
+            nlsPermBtn.setBackground(roundBg(0x283B82F6, 0x553B82F6, dp(99)));
+        }
 
         boolean extLogo = !"monogram".equals(ChatIslandRuleEngine.getLogoMode(this));
         styleSegBtn(logoExtBtn, extLogo);

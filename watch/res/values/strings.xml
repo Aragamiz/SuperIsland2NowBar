@@ -63,4 +63,7 @@
     <string name="dbg_progress_fmt">Progress: %1$d%%</string>
     <string name="dbg_progress_none">Progress: Unbounded</string>
     <string name="dbg_push_web_demo">▶ Activate Selected Scene</string>
+    <string name="btn_grant_permissions">🔐 Grant Nearby Devices &amp; Notifications</string>
+    <string name="toast_perms_ready">Permissions ready</string>
+    <string name="state_bt_ungranted">Nearby Devices Not Granted</string>
 </resources>

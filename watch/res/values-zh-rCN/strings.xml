@@ -63,4 +63,7 @@
     <string name="dbg_progress_fmt">进度: %1$d%%</string>
     <string name="dbg_progress_none">进度: 无进度环场景</string>
     <string name="dbg_push_web_demo">▶ 激活所选网页场景</string>
+    <string name="btn_grant_permissions">🔐 申请附近设备与通知权限</string>
+    <string name="toast_perms_ready">权限已就绪</string>
+    <string name="state_bt_ungranted">未授权附近设备</string>
 </resources>

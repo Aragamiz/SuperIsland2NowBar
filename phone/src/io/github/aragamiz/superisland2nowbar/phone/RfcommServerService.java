@@ -1,5 +1,6 @@
 package io.github.aragamiz.superisland2nowbar.phone;
 
+import android.Manifest;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -9,7 +10,9 @@ import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothManager;
 import android.bluetooth.BluetoothServerSocket;
 import android.bluetooth.BluetoothSocket;
+import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.os.IBinder;
 import android.util.Log;
 
@@ -42,6 +45,16 @@ public class RfcommServerService extends Service {
     private volatile DataOutputStream activeOut;
     private final Object writeLock = new Object();
     private final ExecutorService sendPool = Executors.newSingleThreadExecutor();
+
+    static boolean hasBluetoothPermission(Context context) {
+        return context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    static void startIfPermitted(Context context) {
+        if (!hasBluetoothPermission(context)) return;
+        context.startForegroundService(new Intent(context, RfcommServerService.class));
+    }
 
     @Override
     public void onCreate() {

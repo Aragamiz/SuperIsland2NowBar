@@ -16,8 +16,14 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
 产物位于 `build/out/si2nb-phone.apk` 与 `build/out/si2nb-watch.apk`。
 
-### 2. 一键安装与授权（可选脚本）
-连接手机 USB 调试与手表无线 ADB 后，可直接运行辅助脚本：
+### 2. 直接安装 APK 与初次引导（免脚本）或一键脚本
+- **直接安装 APK（推荐普通用户）**：
+  1. 手机端安装 `si2nb-phone.apk` 后首次打开会弹出 **「初次使用与手表 Wi-Fi ADB 安装引导」**（也可随时在主页点击 **「📖 手表 Wi-Fi ADB 安装向导」** 重开）。
+  2. 点击 **「🔐 申请附近设备与通知权限」** 授出蓝牙/通知权限，再点击右上角 **「授权通知监听 ↗」** 开启系统通知访问权限。
+  3. 按引导在手表开启 **`开发者选项 → ADB 调试 → 通过 Wi-Fi 调试`**，通过电脑 `adb pair/connect + adb install -r si2nb-watch.apk` 或手机端 Wear Installer 2 / Bugjaeger 安装手表端 APK。
+  4. 手表端打开 **SI2NowBar**，点击 **「🔐 申请附近设备与通知权限」**（手表 CDM 关联仍可按原流程或通过下方脚本完成）。
+
+连接手机 USB 调试与手表无线 ADB 后，也可直接运行辅助脚本一键安装并授权：
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\setup_adb.ps1 `
   -PhoneSerial <phone_adb_serial> `

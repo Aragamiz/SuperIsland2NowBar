@@ -63,4 +63,7 @@
     <string name="dbg_progress_fmt">進捗: %1$d%%</string>
     <string name="dbg_progress_none">進捗: バーなしモード</string>
     <string name="dbg_push_web_demo">▶ 選択シーンを起動</string>
+    <string name="btn_grant_permissions">🔐 付近のデバイスと通知を許可</string>
+    <string name="toast_perms_ready">権限が有効になりました</string>
+    <string name="state_bt_ungranted">付近のデバイス未許可</string>
 </resources>

@@ -136,4 +136,17 @@
     <string name="dbg_progress_fmt">進捗調整: %1$d%%</string>
     <string name="dbg_progress_none">進捗調整: 進捗バーなしモード</string>
     <string name="dbg_push_web_demo">▶ 選択シーンを送信</string>
+    <string name="btn_grant_permissions">🔐 付近のデバイスと通知の権限を許可</string>
+    <string name="btn_watch_setup_guide">📖 ウォッチ Wi-Fi ADB 導入ガイド</string>
+    <string name="toast_perms_ready">付近のデバイスと通知の権限が有効です</string>
+    <string name="toast_open_nls_fallback">システム設定から通知アクセスを有効にしてください</string>
+    <string name="state_granted_connecting">許可済み（接続待ち）</string>
+    <string name="state_bt_ungranted">付近のデバイス未許可</string>
+    <string name="perm_granted_wait">通知許可済み ⏳</string>
+    <string name="dlg_onboard_title">初期設定とウォッチ Wi-Fi ADB 導入</string>
+    <string name="dlg_onboard_body_fmt">1. スマホ側の権限\n• 下のボタンから「付近のデバイス」と「通知」を許可し、右上の「通知アクセス許可」もオンにします。\n\n2. ウォッチの Wi-Fi ADB デバッグを有効化\n• ウォッチを同じ Wi-Fi に接続し、「設定 → ウォッチ情報 → ソフトウェア情報 → ソフトウェアバージョン」を 7 回タップ。\n• 「開発者向けオプション → ADB デバッグ / Wi-Fi 経由でデバッグ」を有効化し、IP:ポートを確認します。\n\n3. Wi-Fi ADB でウォッチ版を導入\n• PC: adb connect &lt;IP:ポート&gt; の後に adb install -r si2nb-watch.apk\n• スマホ単体: 下から Watch APK を入手し Wear Installer 2 / Bugjaeger で送信。\n\n4. ウォッチ初回起動\n• SI2NowBar で権限を許可し、「設定 → Now Bar」を「カプセル＋テキスト」に設定してください。\n\nReleases: %1$s</string>
+    <string name="btn_onboard_grant">🔐 今すぐスマホ権限を許可</string>
+    <string name="btn_onboard_nls">🔔 通知アクセス設定を開く</string>
+    <string name="btn_download_watch_apk">⬇ ウォッチ版 APK</string>
+    <string name="btn_got_it">完了</string>
 </resources>

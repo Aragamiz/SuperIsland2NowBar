@@ -11,7 +11,7 @@ public class BootReceiver extends BroadcastReceiver {
         FileLogger.init(context);
         FileLogger.i(RfcommServerService.TAG, "BootReceiver triggered: " + intent.getAction());
         try {
-            context.startForegroundService(new Intent(context, RfcommServerService.class));
+            RfcommServerService.startIfPermitted(context);
         } catch (Exception e) {
             FileLogger.w(RfcommServerService.TAG, "BootReceiver start FGS failed: " + e.getMessage());
         }

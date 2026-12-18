@@ -136,4 +136,17 @@
     <string name="dbg_progress_fmt">实时进度调节: %1$d%%</string>
     <string name="dbg_progress_none">实时进度调节: 此场景无进度环/条</string>
     <string name="dbg_push_web_demo">▶ 发送当前所选场景</string>
+    <string name="btn_grant_permissions">🔐 申请附近设备与通知权限</string>
+    <string name="btn_watch_setup_guide">📖 手表 Wi-Fi ADB 安装向导</string>
+    <string name="toast_perms_ready">附近设备与通知权限已就绪</string>
+    <string name="toast_open_nls_fallback">请在系统设置中打开通知访问权限</string>
+    <string name="state_granted_connecting">已授权，等待连接</string>
+    <string name="state_bt_ungranted">未授权附近设备</string>
+    <string name="perm_granted_wait">监听已授权 ⏳</string>
+    <string name="dlg_onboard_title">初次使用与手表 Wi-Fi ADB 安装引导</string>
+    <string name="dlg_onboard_body_fmt">1. 手机端权限授权\n• 点击下方「立即申请手机权限」，允许「附近设备」与「通知」权限。\n• 点击右上角「授权通知监听」开启访问，并设省电策略为「无限制」+「自启动」。\n\n2. 打开手表 Wi-Fi 与无线 ADB 调试\n• 手表连上同一 Wi-Fi（建议临时关手表蓝牙以防自动断开 Wi-Fi）。\n• 进入手表「设置 → 关于手表 → 软件信息」，连点「软件版本」7 次开启开发者选项。\n• 进入「开发者选项 → 开启“ADB 调试”→ 开启“通过 Wi-Fi 调试”」，记下显示的 IP:端口（首次配对需记配对端口与 6 位配对码）。\n\n3. Wi-Fi ADB 安装手表端（si2nb-watch.apk）\n• 有电脑：先 adb pair &lt;IP:配对端口&gt;，再 adb connect &lt;IP:调试端口&gt;，执行 adb install -r si2nb-watch.apk。\n• 免电脑纯手机安装：点下方下载 Watch APK，用 Wear Installer 2 / 甲壳虫 ADB 助手连上手表 Wi-Fi IP:端口直接推送安装。\n\n4. 手表初次启动\n• 打开手表 SI2NowBar 点「申请附近设备与通知权限」，并在手表「设置 → Now Bar」开启“胶囊与文字”样式。\n\n安装包发布页：%1$s</string>
+    <string name="btn_onboard_grant">🔐 立即申请手机权限</string>
+    <string name="btn_onboard_nls">🔔 打开通知访问设置</string>
+    <string name="btn_download_watch_apk">⬇ 下载手表 APK</string>
+    <string name="btn_got_it">我知道了</string>
 </resources>
