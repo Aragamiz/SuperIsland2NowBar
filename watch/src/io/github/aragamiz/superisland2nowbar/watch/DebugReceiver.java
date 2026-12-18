@@ -81,7 +81,8 @@ public class DebugReceiver extends BroadcastReceiver {
                 RfcommClientService.startLink(context);
             } else if (ACTION_DISMISS_ONE.equals(action)) {
                 String k = intent.getStringExtra("key");
-                if (k != null) NowBarPublisher.dismissByUser(context, k);
+                int nid = intent.getIntExtra("notifId", -1);
+                if (k != null) NowBarPublisher.dismissByUser(context, k, nid);
             }
         } catch (Exception e) {
             Log.e(RfcommClientService.TAG, "DebugReceiver error", e);

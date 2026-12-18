@@ -28,10 +28,19 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class NowBarPublisher {
     private static final String TAG = "SI2NB_Watch";
     private static final String CHANNEL_ID = "si2nb_nowbar";
+    private static final String CHANNEL_CLEANUP = "si2nb_cleanup";
+    private static final String PREF_SLOTS = "si2nb_slots";
+    private static final String KEY_MAX_ID = "max_id";
     private static final int BASE_ID = 2000;
 
     private static final Map<String, Integer> keyToId = new ConcurrentHashMap<>();
     private static int nextId = BASE_ID;
+    private static final java.util.concurrent.ExecutorService EVICT_POOL =
+            java.util.concurrent.Executors.newSingleThreadExecutor();
+    private static final java.util.concurrent.atomic.AtomicInteger CLEAR_GEN =
+            new java.util.concurrent.atomic.AtomicInteger(0);
+    private static final java.util.concurrent.atomic.AtomicInteger POST_GEN =
+            new java.util.concurrent.atomic.AtomicInteger(0);
 
     public static volatile String lastTitle = "-";
     public static volatile String lastText = "-";
@@ -50,9 +59,20 @@ public final class NowBarPublisher {
         ch.setSound(null, null);
         ch.enableVibration(false);
         nm.createNotificationChannel(ch);
+
+        NotificationChannel cleanCh = new NotificationChannel(
+                CHANNEL_CLEANUP,
+                "NowBar Slot Cleanup",
+                NotificationManager.IMPORTANCE_MIN
+        );
+        cleanCh.setSound(null, null);
+        cleanCh.enableVibration(false);
+        cleanCh.setShowBadge(false);
+        nm.createNotificationChannel(cleanCh);
     }
 
     public static void post(Context ctx, JSONObject j) {
+        POST_GEN.incrementAndGet();
         ensureChannel(ctx);
         String key = j.optString("key", "default");
         String appName = j.optString("app", "");
@@ -139,6 +159,7 @@ public final class NowBarPublisher {
         Intent dismissIntent = new Intent(DebugReceiver.ACTION_DISMISS_ONE);
         dismissIntent.setClass(ctx, DebugReceiver.class);
         dismissIntent.putExtra("key", key);
+        dismissIntent.putExtra("notifId", notifId);
         PendingIntent dismissPi = PendingIntent.getBroadcast(
                 ctx, notifId + 10000, dismissIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
@@ -233,6 +254,7 @@ public final class NowBarPublisher {
 
         NotificationManager nm = ctx.getSystemService(NotificationManager.class);
         if (nm != null) {
+            recordMaxId(ctx, notifId);
             nm.notify(notifId, b.build());
             FileLogger.init(ctx);
             FileLogger.i(TAG, "Posted NowBar id=" + notifId + " key=" + key
@@ -467,6 +489,10 @@ public final class NowBarPublisher {
     }
 
     public static void remove(Context ctx, String key) {
+        remove(ctx, key, -1);
+    }
+
+    public static void remove(Context ctx, String key, int hintNotifId) {
         if (key == null || key.isEmpty()) return;
         Integer id = keyToId.remove(key);
         NotificationManager nm = ctx.getSystemService(NotificationManager.class);
@@ -485,13 +511,23 @@ public final class NowBarPublisher {
                 }
             }
         } catch (Throwable ignored) {}
+        int evictId = (hintNotifId >= BASE_ID) ? hintNotifId : (id != null ? id : -1);
+        if (cancelledCount == 0 && evictId >= BASE_ID) {
+            // Evict orphaned entry cached inside Samsung NowBarModule SystemUI
+            int pGen = POST_GEN.get();
+            EVICT_POOL.execute(() -> evictOrphanSlot(ctx.getApplicationContext(), evictId, pGen));
+        }
         FileLogger.init(ctx);
-        FileLogger.i(TAG, "Removed NowBar key=" + key + " primaryId=" + id + " cancels=" + cancelledCount);
+        FileLogger.i(TAG, "Removed NowBar key=" + key + " primaryId=" + id + " hint=" + hintNotifId + " cancels=" + cancelledCount);
     }
 
     /** Dismisses locally AND notifies the phone so active simulations stop immediately. */
     public static void dismissByUser(Context ctx, String key) {
-        remove(ctx, key);
+        dismissByUser(ctx, key, -1);
+    }
+
+    public static void dismissByUser(Context ctx, String key, int hintNotifId) {
+        remove(ctx, key, hintNotifId);
         try {
             JSONObject obj = new JSONObject();
             obj.put("type", "island_dismiss");
@@ -501,26 +537,130 @@ public final class NowBarPublisher {
     }
 
     public static void clearAll(Context ctx) {
-        NotificationManager nm = ctx.getSystemService(NotificationManager.class);
-        int activeCleared = 0;
+        final Context appCtx = ctx.getApplicationContext();
+        final int myClearGen = CLEAR_GEN.incrementAndGet();
+        final int myPostGen = POST_GEN.get();
+        ensureChannel(appCtx);
+        NotificationManager nm = appCtx.getSystemService(NotificationManager.class);
+        final java.util.List<StatusBarNotification> activeList = new java.util.ArrayList<>();
+        int maxTracked = getRecordedMaxId(appCtx);
         if (nm != null) {
             try {
                 for (StatusBarNotification sbn : nm.getActiveNotifications()) {
                     if (sbn != null) {
-                        nm.cancel(sbn.getTag(), sbn.getId());
-                        activeCleared++;
+                        maxTracked = Math.max(maxTracked, sbn.getId());
+                        activeList.add(sbn);
                     }
                 }
             } catch (Throwable ignored) {}
-            for (Integer id : keyToId.values()) {
-                nm.cancel(id);
-            }
-            try {
-                nm.cancelAll();
-            } catch (Throwable ignored) {}
         }
         keyToId.clear();
-        FileLogger.init(ctx);
-        FileLogger.i(TAG, "Cleared all NowBar items (activeCleared=" + activeCleared + ")");
+        nextId = BASE_ID;
+        final int endId = Math.min(BASE_ID + 40, Math.max(BASE_ID + 28, maxTracked + 2));
+        EVICT_POOL.execute(() -> {
+            NotificationManager m = appCtx.getSystemService(NotificationManager.class);
+            if (m != null) {
+                // Cancel active notifications one by one (200ms spaced) so Samsung NowBarModule never drops callbacks
+                for (StatusBarNotification sbn : activeList) {
+                    if (CLEAR_GEN.get() != myClearGen) return;
+                    m.cancel(sbn.getTag(), sbn.getId());
+                    try { Thread.sleep(200); } catch (InterruptedException ignored) { return; }
+                }
+            }
+            for (int slot = BASE_ID; slot <= endId; slot++) {
+                if (CLEAR_GEN.get() != myClearGen) return;
+                evictOrphanSlot(appCtx, slot);
+                try { Thread.sleep(160); } catch (InterruptedException ignored) { return; }
+            }
+            if (CLEAR_GEN.get() == myClearGen) {
+                resetRecordedMaxId(appCtx);
+                FileLogger.init(appCtx);
+                FileLogger.i(TAG, "Sweep finished cleanly (0.." + endId + "), reset max_id");
+            }
+        });
+        FileLogger.init(appCtx);
+        FileLogger.i(TAG, "Clearing NowBar items 1-by-1 (active=" + activeList.size() + ", sweep=" + BASE_ID + ".." + endId + ")");
+    }
+
+    private static void evictOrphanSlot(Context ctx, int id, int expectedPostGen) {
+        if (POST_GEN.get() != expectedPostGen) return;
+        evictOrphanSlot(ctx, id);
+    }
+
+    private static void evictOrphanSlot(Context ctx, int id) {
+        if (isIdActive(ctx, id)) return;
+        if (postOngoingEvictionSlot(ctx, id)) {
+            try { Thread.sleep(230); } catch (InterruptedException ignored) { return; }
+            cancelOnlyIfEvictionMarker(ctx, id);
+        }
+    }
+
+    private static boolean postOngoingEvictionSlot(Context ctx, int id) {
+        NotificationManager nm = ctx.getSystemService(NotificationManager.class);
+        if (nm == null || isIdActive(ctx, id)) return false;
+        try {
+            Bitmap b = Bitmap.createBitmap(32, 32, Bitmap.Config.ARGB_8888);
+            Icon ic = Icon.createWithBitmap(b);
+            Intent i = new Intent(ctx, MainActivity.class);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            PendingIntent pi = PendingIntent.getActivity(
+                    ctx, id, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            Notification.Builder nb = new Notification.Builder(ctx, CHANNEL_ID)
+                    .setSmallIcon(ic)
+                    .setContentTitle("")
+                    .setContentText("")
+                    .setOngoing(true)
+                    .setOnlyAlertOnce(true)
+                    .setLocalOnly(true)
+                    .setCategory(Notification.CATEGORY_EVENT)
+                    .setContentIntent(pi);
+            Bundle ev = new Bundle();
+            ev.putBoolean("si2nb_evict", true);
+            nb.addExtras(ev);
+            OngoingBridgeHelper.attach(nb, ic, pi, id, Notification.CATEGORY_EVENT, "", "", 0, 0L);
+            nm.notify(id, nb.build());
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static void cancelOnlyIfEvictionMarker(Context ctx, int id) {
+        NotificationManager nm = ctx.getSystemService(NotificationManager.class);
+        if (nm == null) return;
+        try {
+            for (StatusBarNotification sbn : nm.getActiveNotifications()) {
+                if (sbn != null && sbn.getId() == id && sbn.getNotification() != null
+                        && sbn.getNotification().extras != null
+                        && sbn.getNotification().extras.getBoolean("si2nb_evict", false)) {
+                    nm.cancel(sbn.getTag(), id);
+                    return;
+                }
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    private static void resetRecordedMaxId(Context ctx) {
+        try {
+            ctx.getSharedPreferences(PREF_SLOTS, Context.MODE_PRIVATE)
+                    .edit().putInt(KEY_MAX_ID, BASE_ID + 3).apply();
+        } catch (Throwable ignored) {}
+    }
+
+    private static void recordMaxId(Context ctx, int id) {
+        if (id < BASE_ID) return;
+        try {
+            android.content.SharedPreferences sp = ctx.getSharedPreferences(PREF_SLOTS, Context.MODE_PRIVATE);
+            int cur = sp.getInt(KEY_MAX_ID, BASE_ID);
+            if (id > cur) sp.edit().putInt(KEY_MAX_ID, id).apply();
+        } catch (Throwable ignored) {}
+    }
+
+    private static int getRecordedMaxId(Context ctx) {
+        try {
+            return ctx.getSharedPreferences(PREF_SLOTS, Context.MODE_PRIVATE).getInt(KEY_MAX_ID, BASE_ID + 25);
+        } catch (Throwable ignored) {
+            return BASE_ID + 25;
+        }
     }
 }
