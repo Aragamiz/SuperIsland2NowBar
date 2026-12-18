@@ -47,6 +47,7 @@ SuperIsland2NowBar/
 │  └─ setup_adb.ps1             # Windows PowerShell ADB 一键装包、授权与 CDM 绑定脚本
 ├─ libs/                        # 手表端编译依赖（collection / versionedparcelable / wear-ongoing）
 ├─ phone/                       # 小米手机端 Android 源码与清单
+├─ ui_prototype/                # 三星 One UI 8 Watch Now Bar UI 提取规范与可视化原型（HTML + SVG）
 ├─ watch/                       # Galaxy Watch 手表端 Wear OS 源码、布局与清单
 └─ watch_refs/                  # 本地逆向参考用三星原厂手表 APK 说明（.apk 本身不入库）
 ```
@@ -60,6 +61,7 @@ SuperIsland2NowBar/
 | **[外部联调快速上手](./docs/tester_quickstart.md)** | 5 分钟跑通手机端 + 手表端测试与日志反馈流程 |
 | **[手机端测试与抓包说明](./docs/phone_guide.md)** | 权限授予、HyperOS 省电策略「无限制」、真实第三方超级岛测试与 `RAW_FOCUS` 日志导出 |
 | **[手表端测试与样式说明](./docs/watch_guide.md)** | 手表端安装、CDM 无通知保活、切换「图标和文字」宽药丸样式、原生 QA 与日志拉取 |
+| **[Now Bar 三态 UI 原型](./ui_prototype/README.md)** | 三星原厂表盘胶囊 → 点击展开 (`ExpandView2`) → 详情页 (`IslandDetailActivity`) 尺寸色值提取、SVG 蓝图与交互 HTML 原型 |
 | **[原厂手表参考规范](./watch_refs/README.md)** | Galaxy Watch 原厂应用 Now Bar 逆向分析规划（`.apk` 仅本地保留，不上传仓库） |
 
 ---

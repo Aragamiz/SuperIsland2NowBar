@@ -1,0 +1,223 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 660" width="1560" height="660" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <radialGradient id="watchBgGlow" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#1b2232"/>
+      <stop offset="65%" stop-color="#0a0c12"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </radialGradient>
+
+    <radialGradient id="detailRedGlow" cx="50%" cy="20%" r="65%">
+      <stop offset="0%" stop-color="#ffd100" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#3a2f10" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="expandDefaultGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4b505b" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#1c1e23" stop-opacity="0.55"/>
+    </linearGradient>
+
+    <linearGradient id="stopwatchGrad" x1="15%" y1="85%" x2="85%" y2="15%">
+      <stop offset="0%" stop-color="#727fff" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#232335" stop-opacity="0.92"/>
+    </linearGradient>
+
+    <linearGradient id="meituanCardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6b5618" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#1c1e23" stop-opacity="0.82"/>
+    </linearGradient>
+
+    <linearGradient id="pillDefaultGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8190a8" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#3b4352" stop-opacity="0.75"/>
+    </linearGradient>
+
+    <clipPath id="clipWatch1">
+      <circle cx="250" cy="320" r="210"/>
+    </clipPath>
+    <clipPath id="clipWatch2">
+      <circle cx="780" cy="320" r="210"/>
+    </clipPath>
+    <clipPath id="clipWatch3">
+      <circle cx="1310" cy="320" r="210"/>
+    </clipPath>
+
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto">
+      <polygon points="0 0, 8 3.5, 0 7" fill="#64B5F6"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1560" height="660" fill="#0B0F17"/>
+
+  <!-- Header -->
+  <text x="44" y="42" fill="#F8FAFC" font-size="22" font-weight="700">Samsung One UI 8 Watch Now Bar — 三态 UI 架构与尺寸蓝图（Galaxy Watch8 450×450）</text>
+  <text x="44" y="66" fill="#94A3B8" font-size="13">提取自 sysui (SecClockworkSysUi) / stopwatch / timer / voicerecorder / media.sessions · 用于指导 SuperIsland2NowBar 卡片与详情页重构</text>
+
+  <!-- ==================== STAGE 1: WATCHFACE PILL ==================== -->
+  <g id="stage1">
+    <text x="250" y="96" text-anchor="middle" fill="#E2E8F0" font-size="15" font-weight="700">Stage 1 · 表盘底部胶囊 (WFOverlayNowBar)</text>
+    <!-- Watch Bezel -->
+    <circle cx="250" cy="320" r="222" fill="#1E293B" stroke="#334155" stroke-width="2"/>
+    <circle cx="250" cy="320" r="212" fill="#000000" stroke="#0F172A" stroke-width="3"/>
+
+    <g clip-path="url(#clipWatch1)">
+      <circle cx="250" cy="320" r="210" fill="url(#watchBgGlow)"/>
+      <!-- Watchface minimal dial -->
+      <circle cx="250" cy="320" r="190" fill="none" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="2" stroke-dasharray="2 14"/>
+      <text x="250" y="218" text-anchor="middle" fill="#94A3B8" font-size="14" font-weight="600">5月18日 周日 · 24°</text>
+      <text x="250" y="305" text-anchor="middle" fill="#F8FAFC" font-size="74" font-weight="700" letter-spacing="-2">19:42</text>
+      <!-- Complications -->
+      <circle cx="155" cy="368" r="24" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.12"/>
+      <text x="155" y="366" text-anchor="middle" fill="#F43F5E" font-size="12" font-weight="700">♥ 76</text>
+      <text x="155" y="381" text-anchor="middle" fill="#94A3B8" font-size="9">bpm</text>
+
+      <circle cx="345" cy="368" r="24" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.12"/>
+      <text x="345" y="366" text-anchor="middle" fill="#38BDF8" font-size="12" font-weight="700">6,420</text>
+      <text x="345" y="381" text-anchor="middle" fill="#94A3B8" font-size="9">步</text>
+
+      <!-- Stacked Card Indicators (under pill) -->
+      <rect x="197" y="507" width="106" height="9" rx="4.5" fill="#878787" fill-opacity="0.40"/>
+      <rect x="186" y="499" width="128" height="10" rx="5" fill="#8d9194" fill-opacity="0.60"/>
+
+      <!-- Main Pill (68..90dp x 28dp scaled ~2x -> ~176x54px) -->
+      <rect x="162" y="454" width="176" height="52" rx="26" fill="#727272" fill-opacity="0.46" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="1.2"/>
+      <rect x="163" y="455" width="174" height="50" rx="25" fill="url(#pillDefaultGrad)" fill-opacity="0.32"/>
+      <!-- App Icon 18dp -->
+      <circle cx="192" cy="480" r="17" fill="#FFD100"/>
+      <text x="192" y="485" text-anchor="middle" fill="#1F2937" font-size="13" font-weight="800">美</text>
+      <!-- Pill shortText -->
+      <text x="220" y="485" fill="#FFFFFF" font-size="20" font-weight="600">送达中 · 68%</text>
+
+      <!-- Side Cue Bubble 18dp -->
+      <circle cx="364" cy="480" r="17" fill="#475569" fill-opacity="0.65" stroke="#FFFFFF" stroke-opacity="0.2"/>
+      <text x="364" y="485" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">+1</text>
+    </g>
+
+    <!-- Callout Specs -->
+    <line x1="250" y1="454" x2="250" y2="432" stroke="#64B5F6" stroke-width="1" stroke-dasharray="3 2"/>
+    <rect x="70" y="556" width="360" height="82" rx="10" fill="#111827" stroke="#1E293B"/>
+    <text x="86" y="578" fill="#64B5F6" font-size="12" font-weight="700">watchface_overlay_nowbar_card_view.xml</text>
+    <text x="86" y="597" fill="#CBD5E1" font-size="11.5">• 药丸：68~90dp × 28dp，圆角 16dp，距底 marginBottom=9dp</text>
+    <text x="86" y="614" fill="#CBD5E1" font-size="11.5">• 图标：18dp (fg_padding 2dp)，文字 13dp sec w600，blur=14dp</text>
+    <text x="86" y="631" fill="#CBD5E1" font-size="11.5">• 堆叠条：中 64×6dp (#998d9194) / 底 53×6dp (#66878787)</text>
+  </g>
+
+  <!-- Transition Arrow 1 -> 2 -->
+  <line x1="478" y1="320" x2="554" y2="320" stroke="#64B5F6" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+  <rect x="482" y="286" width="68" height="24" rx="12" fill="#1E3A5F" stroke="#60A5FA"/>
+  <text x="516" y="302" text-anchor="middle" fill="#E0F2FE" font-size="11" font-weight="700">点击胶囊</text>
+
+  <!-- ==================== STAGE 2: EXPAND VIEW ==================== -->
+  <g id="stage2">
+    <text x="780" y="96" text-anchor="middle" fill="#E2E8F0" font-size="15" font-weight="700">Stage 2 · 点击后的展开层 (ExpandView2 / 富卡片)</text>
+    <circle cx="780" cy="320" r="222" fill="#1E293B" stroke="#334155" stroke-width="2"/>
+    <circle cx="780" cy="320" r="212" fill="#000000" stroke="#0F172A" stroke-width="3"/>
+
+    <g clip-path="url(#clipWatch2)">
+      <!-- Blurred background dim #59000000 over dark backdrop -->
+      <circle cx="780" cy="320" r="210" fill="#0E131D"/>
+      <circle cx="780" cy="250" r="140" fill="#3B82F6" fill-opacity="0.12"/>
+      <circle cx="780" cy="320" r="210" fill="#000000" fill-opacity="0.35"/>
+
+      <!-- Top Fisheye Card 1 (Standard General View: nowbar_expand_general_view) -->
+      <rect x="618" y="160" width="324" height="110" rx="46" fill="url(#meituanCardGrad)" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1"/>
+      <!-- 34dp icon -->
+      <circle cx="670" cy="215" r="26" fill="#FFD100"/>
+      <text x="670" y="222" text-anchor="middle" fill="#1F2937" font-size="19" font-weight="800">美</text>
+      <!-- primary 16sp + secondary 12dp -->
+      <text x="712" y="200" fill="#FFFFFF" font-size="22" font-weight="600">美团外卖 · 骑手距您 350m</text>
+      <text x="712" y="226" fill="#E1E1E1" font-size="16" font-weight="400">预计 19:50 送达 (已取餐 68%)</text>
+      <!-- Progress bar reference 12dp height -->
+      <rect x="712" y="242" width="194" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.18"/>
+      <rect x="712" y="242" width="132" height="10" rx="5" fill="#FFD100"/>
+
+      <!-- Bottom Card 2: Custom Rich Card (Stopwatch 182x132dp, 66dp radius, 40deg gradient) -->
+      <rect x="614" y="286" width="332" height="202" rx="66" fill="url(#stopwatchGrad)" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1"/>
+      <text x="780" y="318" text-anchor="middle" fill="#E2E8F0" font-size="16" font-weight="600">原厂富卡片模板 (182×132dp · r=66dp)</text>
+      <text x="780" y="358" text-anchor="middle" fill="#FFFFFF" font-size="30" font-weight="700" letter-spacing="1">01:24.68</text>
+      <text x="780" y="388" text-anchor="middle" fill="#CBD5E1" font-size="15">计次 2 · 节点 3/4 进行中</text>
+
+      <!-- Dual 58x38dp Capsule Action Buttons -->
+      <rect x="668" y="408" width="104" height="54" rx="27" fill="#ADADAD" fill-opacity="0.30" stroke="#FFFFFF" stroke-opacity="0.15"/>
+      <text x="720" y="441" text-anchor="middle" fill="#FAFAFA" font-size="18" font-weight="600">节点</text>
+
+      <rect x="788" y="408" width="104" height="54" rx="27" fill="#ADADAD" fill-opacity="0.30" stroke="#FFFFFF" stroke-opacity="0.15"/>
+      <text x="840" y="441" text-anchor="middle" fill="#FAFAFA" font-size="18" font-weight="600">暂停</text>
+
+      <!-- Dismiss hint dot at top -->
+      <text x="780" y="136" text-anchor="middle" fill="#94A3B8" font-size="12">WearableRecyclerView 鱼眼滚动</text>
+    </g>
+
+    <rect x="598" y="556" width="364" height="82" rx="10" fill="#111827" stroke="#1E293B"/>
+    <text x="614" y="578" fill="#64B5F6" font-size="12" font-weight="700">nowbar_expand_general_view &amp; stopwatch_now_bar_expanded</text>
+    <text x="614" y="597" fill="#CBD5E1" font-size="11.5">• 列表卡：marginHorizontal=21dp，minH=60dp，r=30dp，icon=34dp</text>
+    <text x="614" y="614" fill="#CBD5E1" font-size="11.5">• 字号/色：primary 16sp #FFFFFF / secondary 12dp #E1E1E1</text>
+    <text x="614" y="631" fill="#CBD5E1" font-size="11.5">• 富卡/按钮：182×132dp r=66dp；按钮 58×38dp #4dadadad 间距 8dp</text>
+  </g>
+
+  <!-- Transition Arrow 2 -> 3 -->
+  <line x1="1008" y1="320" x2="1084" y2="320" stroke="#64B5F6" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+  <rect x="1012" y="286" width="68" height="24" rx="12" fill="#1E3A5F" stroke="#60A5FA"/>
+  <text x="1046" y="302" text-anchor="middle" fill="#E0F2FE" font-size="11" font-weight="700">点击卡片</text>
+
+  <!-- ==================== STAGE 3: DETAIL SCREEN ==================== -->
+  <g id="stage3">
+    <text x="1310" y="96" text-anchor="middle" fill="#E2E8F0" font-size="15" font-weight="700">Stage 3 · 详情页原型 (对标重构 IslandDetailActivity)</text>
+    <circle cx="1310" cy="320" r="222" fill="#1E293B" stroke="#334155" stroke-width="2"/>
+    <circle cx="1310" cy="320" r="212" fill="#000000" stroke="#0F172A" stroke-width="3"/>
+
+    <g clip-path="url(#clipWatch3)">
+      <circle cx="1310" cy="320" r="210" fill="#000000"/>
+      <circle cx="1310" cy="320" r="210" fill="url(#detailRedGlow)"/>
+
+      <!-- Top Curvature Current Time & App Tag -->
+      <text x="1310" y="144" text-anchor="middle" fill="#94A3B8" font-size="15" font-weight="600">19:42</text>
+
+      <!-- Source App Capsule Tag -->
+      <rect x="1244" y="156" width="132" height="32" rx="16" fill="#FFD100" fill-opacity="0.16" stroke="#FFD100" stroke-opacity="0.35"/>
+      <circle cx="1263" cy="172" r="10" fill="#FFD100"/>
+      <text x="1263" y="176" text-anchor="middle" fill="#1F2937" font-size="10" font-weight="800">美</text>
+      <text x="1320" y="177" text-anchor="middle" fill="#FDE047" font-size="14" font-weight="600">美团外卖</text>
+
+      <!-- Hero Metric & Headline -->
+      <text x="1310" y="226" text-anchor="middle" fill="#FFFFFF" font-size="24" font-weight="700">骑手正在赶来 · 350m</text>
+      <text x="1310" y="256" text-anchor="middle" fill="#D1D5DB" font-size="15">预计 19:50 送达 · 麻辣香锅等 2 件</text>
+
+      <!-- Hero Progress + Multi-Node Rail Card -->
+      <rect x="1152" y="274" width="316" height="106" rx="28" fill="#1E293B" fill-opacity="0.65" stroke="#FFFFFF" stroke-opacity="0.12"/>
+      <!-- Thick 12dp Progress Track -->
+      <rect x="1178" y="302" width="264" height="14" rx="7" fill="#FFFFFF" fill-opacity="0.14"/>
+      <rect x="1178" y="302" width="180" height="14" rx="7" fill="#FFD100"/>
+
+      <!-- 4 Multi-node timeline dots -->
+      <line x1="1192" y1="344" x2="1428" y2="344" stroke="#475569" stroke-width="3"/>
+      <line x1="1192" y1="344" x2="1352" y2="344" stroke="#FFD100" stroke-width="3"/>
+
+      <circle cx="1192" cy="344" r="7" fill="#FFD100"/>
+      <text x="1192" y="366" text-anchor="middle" fill="#E2E8F0" font-size="11">下单</text>
+
+      <circle cx="1272" cy="344" r="7" fill="#FFD100"/>
+      <text x="1272" y="366" text-anchor="middle" fill="#E2E8F0" font-size="11">取餐</text>
+
+      <circle cx="1352" cy="344" r="10" fill="#FFD100" stroke="#FEF08A" stroke-width="3"/>
+      <text x="1352" y="366" text-anchor="middle" fill="#FDE047" font-size="11.5" font-weight="700">配送中</text>
+
+      <circle cx="1428" cy="344" r="7" fill="#334155" stroke="#64748B" stroke-width="2"/>
+      <text x="1428" y="366" text-anchor="middle" fill="#94A3B8" font-size="11">送达</text>
+
+      <!-- Bottom Dual Capsule Buttons (One UI 8 Watch 58x38dp style) -->
+      <rect x="1196" y="408" width="106" height="54" rx="27" fill="#ADADAD" fill-opacity="0.28" stroke="#FFFFFF" stroke-opacity="0.14"/>
+      <text x="1249" y="441" text-anchor="middle" fill="#FAFAFA" font-size="17" font-weight="600">收起</text>
+
+      <rect x="1318" y="408" width="106" height="54" rx="27" fill="#EF4444" fill-opacity="0.28" stroke="#F87171" stroke-opacity="0.45"/>
+      <text x="1371" y="441" text-anchor="middle" fill="#FCA5A5" font-size="17" font-weight="600">关闭实况</text>
+    </g>
+
+    <rect x="1128" y="556" width="364" height="82" rx="10" fill="#111827" stroke="#1E293B"/>
+    <text x="1144" y="578" fill="#64B5F6" font-size="12" font-weight="700">详情页参考 (stopwatch / timer / voicerecorder 共性规范)</text>
+    <text x="1144" y="597" fill="#CBD5E1" font-size="11.5">• 纯黑 #000000 AMOLED 画布 + 顶部系统 TextClock 避让圆边</text>
+    <text x="1144" y="614" fill="#CBD5E1" font-size="11.5">• 主题色高光胶囊标签 + 居中核心视觉区 (12dp 进度 / 节点线)</text>
+    <text x="1144" y="631" fill="#CBD5E1" font-size="11.5">• 底部双胶囊按钮 (r=19dp) 替代原生灰色 Button，回传 island_dismiss</text>
+  </g>
+</svg>

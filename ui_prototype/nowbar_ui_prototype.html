@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>One UI 8 Watch Now Bar UI 提取原型 · SuperIsland2NowBar</title>
+<style>
+  :root {
+    --bg: #080b12;
+    --panel: #101622;
+    --panel-border: #1e293b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #64b5f6;
+    --watch-size: 450px;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 25% 15%, #121b2e 0%, #080b12 60%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+  }
+
+  /* Header & Controls */
+  .topbar {
+    padding: 18px 28px;
+    border-bottom: 1px solid var(--panel-border);
+    background: rgba(12, 17, 29, 0.85);
+    backdrop-filter: blur(12px);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+  .title-block h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+  .title-block p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .pill-group {
+    display: inline-flex;
+    background: #0b101b;
+    border: 1px solid var(--panel-border);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .pill-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .pill-btn:hover { color: #fff; }
+  .pill-btn.active {
+    background: #2563eb;
+    color: #fff;
+    box-shadow: 0 2px 10px rgba(37, 99, 235, 0.35);
+  }
+
+  .scenario-bar {
+    padding: 12px 28px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    border-bottom: 1px solid rgba(30, 41, 59, 0.65);
+    background: rgba(15, 23, 42, 0.45);
+  }
+  .scenario-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-right: 4px;
+    font-weight: 600;
+  }
+  .scene-chip {
+    border: 1px solid #263349;
+    background: #111827;
+    color: #cbd5e1;
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.16s ease;
+  }
+  .scene-chip:hover { border-color: #475569; color: #fff; }
+  .scene-chip.active {
+    border-color: var(--chip-color, #60a5fa);
+    background: rgba(30, 41, 59, 0.9);
+    color: #fff;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+  }
+  .scene-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--chip-color, #60a5fa);
+  }
+
+  /* Main Layout */
+  .main {
+    display: grid;
+    grid-template-columns: 1fr 390px;
+    gap: 24px;
+    padding: 24px 28px 40px;
+    max-width: 1680px;
+    margin: 0 auto;
+  }
+  @media (max-width: 1200px) {
+    .main { grid-template-columns: 1fr; }
+  }
+
+  .stage-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+  }
+
+  .stage-breadcrumbs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .crumb {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--panel-border);
+    background: var(--panel);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s;
+  }
+  .crumb.active {
+    background: #1d4ed8;
+    border-color: #3b82f6;
+    color: #fff;
+  }
+  .crumb-arrow { color: #475569; font-size: 13px; }
+
+  .trio-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .watch-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .watch-caption {
+    font-size: 13px;
+    font-weight: 700;
+    color: #e2e8f0;
+  }
+  .watch-subcaption {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* Watch Hardware Frame (450x450 true screen + thin bezel) */
+  .watch-bezel {
+    width: 472px;
+    height: 472px;
+    border-radius: 50%;
+    padding: 11px;
+    background: linear-gradient(145deg, #2b3446, #111722);
+    box-shadow:
+      0 26px 65px rgba(0, 0, 0, 0.72),
+      inset 0 1px 2px rgba(255, 255, 255, 0.2),
+      inset 0 -2px 6px rgba(0, 0, 0, 0.8);
+    position: relative;
+    flex-shrink: 0;
+  }
+  .trio-mode .watch-bezel {
+    transform: scale(0.84);
+    margin: -34px;
+  }
+  .watch-screen {
+    width: 450px;
+    height: 450px;
+    border-radius: 50%;
+    background: #000;
+    overflow: hidden;
+    position: relative;
+    user-select: none;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  }
+  .watch-guide-ring {
+    position: absolute;
+    inset: 14px;
+    border-radius: 50%;
+    border: 1px dashed rgba(100, 181, 246, 0.42);
+    pointer-events: none;
+    z-index: 30;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .show-guides .watch-guide-ring { opacity: 1; }
+
+  /* Watch Screen Layers */
+  .layer {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .layer.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.94);
+  }
+
+  /* ==================== STAGE 1: WATCHFACE PILL ==================== */
+  .wf-bg {
+    background: radial-gradient(circle at 50% 42%, #1a243b 0%, #090c14 68%, #000 100%);
+    justify-content: center;
+  }
+  .wf-ticks {
+    position: absolute;
+    inset: 12px;
+    border-radius: 50%;
+    border: 2px dotted rgba(255, 255, 255, 0.10);
+    pointer-events: none;
+  }
+  .wf-date {
+    font-size: 14px;
+    color: #94a3b8;
+    font-weight: 600;
+    margin-top: -42px;
+  }
+  .wf-clock {
+    font-size: 86px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -2px;
+    color: #f8fafc;
+    margin: 8px 0 18px;
+  }
+  .wf-comps {
+    display: flex;
+    gap: 108px;
+  }
+  .wf-comp {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .wf-comp small { font-size: 9px; color: #94a3b8; font-weight: 500; }
+
+  /* Now Bar Overlay2 Pill (68..90dp x 28dp @ ~2px/dp => 176x54px, bottom 18px) */
+  .nowbar-overlay-wrap {
+    position: absolute;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 10;
+  }
+  .pill-stack-group {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    transition: transform 0.16s ease;
+  }
+  .pill-stack-group:hover { transform: scale(1.04); }
+  .pill-stack-group:active { transform: scale(0.97); }
+  .nowbar-pill {
+    min-width: 146px;
+    max-width: 196px;
+    height: 54px;
+    padding: 0 14px 0 10px;
+    border-radius: 32px;
+    background: linear-gradient(90deg, var(--pill-start, rgba(129,144,168,0.85)), var(--pill-end, rgba(56,64,79,0.72)));
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 3;
+  }
+  .pill-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .pill-text {
+    color: #fff;
+    font-size: 21px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pill-stack-mid {
+    width: 128px;
+    height: 11px;
+    margin-top: -6px;
+    border-radius: 0 0 12px 12px;
+    background: rgba(141, 145, 148, 0.60);
+    z-index: 2;
+  }
+  .pill-stack-bot {
+    width: 106px;
+    height: 9px;
+    margin-top: -4px;
+    border-radius: 0 0 10px 10px;
+    background: rgba(135, 135, 135, 0.40);
+    z-index: 1;
+  }
+  .pill-cue {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(114, 114, 114, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 10px;
+    cursor: pointer;
+  }
+
+  /* ==================== STAGE 2: EXPAND VIEW ==================== */
+  .expand-bg {
+    background:
+      radial-gradient(circle at 50% 35%, rgba(56, 85, 150, 0.16), transparent 60%),
+      rgba(0, 0, 0, 0.88);
+    backdrop-filter: blur(18px);
+    padding: 36px 42px 32px;
+    justify-content: flex-start;
+    gap: 10px;
+  }
+  .expand-header {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 2px;
+  }
+  .expand-back-chip {
+    font-size: 11px;
+    color: #cbd5e1;
+    background: rgba(255, 255, 255, 0.10);
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .expand-list {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    overflow-y: auto;
+    padding: 4px 0 18px;
+    scrollbar-width: none;
+  }
+  .expand-list::-webkit-scrollbar { display: none; }
+
+  /* nowbar_expand_general_view (30dp corner radius -> 42px, minH=60dp -> 96px+, marginHorizontal=21dp -> 366px width) */
+  .expand-card {
+    width: 100%;
+    border-radius: 42px;
+    padding: 16px 20px;
+    background:
+      linear-gradient(135deg, var(--exp-start, rgba(75,80,91,0.80)), var(--exp-end, rgba(28,30,35,0.40))),
+      rgba(141, 141, 144, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: transform 0.16s ease, border-color 0.16s;
+  }
+  .expand-card:hover {
+    transform: scale(1.02);
+    border-color: rgba(255, 255, 255, 0.34);
+  }
+  .expand-card.fisheye-dim {
+    transform: scale(0.92);
+    opacity: 0.72;
+  }
+  .expand-icon-34 {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .expand-texts {
+    flex: 1;
+    min-width: 0;
+  }
+  .expand-primary {
+    font-size: 22px;
+    font-weight: 600;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .expand-secondary {
+    margin-top: 3px;
+    font-size: 16px;
+    font-weight: 400;
+    color: #e1e1e1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .expand-progress-mini {
+    margin-top: 8px;
+    height: 9px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.16);
+    overflow: hidden;
+  }
+  .expand-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+  }
+
+  /* Custom Rich Expanded Card (182x132dp, r=66dp -> 346x240px) */
+  .rich-expand-card {
+    width: 344px;
+    border-radius: 66px;
+    padding: 18px 22px 18px;
+    background: linear-gradient(40deg, var(--rich-start, rgba(114,127,255,0.82)), var(--rich-end, rgba(35,35,53,0.92)));
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.16s ease;
+  }
+  .rich-expand-card:hover { transform: scale(1.02); }
+  .rich-title { font-size: 15px; font-weight: 600; color: #e2e8f0; }
+  .rich-hero { font-size: 32px; font-weight: 700; color: #fff; margin-top: 6px; letter-spacing: 0.5px; }
+  .rich-sub { font-size: 14px; color: #cbd5e1; margin-top: 4px; }
+  .rich-btn-row {
+    margin-top: 14px;
+    display: flex;
+    gap: 12px;
+  }
+  .samsung-capsule-btn {
+    min-width: 104px;
+    height: 50px;
+    padding: 0 18px;
+    border-radius: 25px;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(173, 173, 173, 0.30);
+    color: #fafafa;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .samsung-capsule-btn:hover { background: rgba(173, 173, 173, 0.46); }
+  .samsung-capsule-btn.danger {
+    background: rgba(239, 68, 68, 0.28);
+    border-color: rgba(248, 113, 113, 0.45);
+    color: #fecaca;
+  }
+
+  /* ==================== STAGE 3: DETAIL ACTIVITY ==================== */
+  .detail-bg {
+    background: #000000;
+    padding: 20px 34px 28px;
+    justify-content: space-between;
+  }
+  .detail-glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 14%, var(--detail-glow, rgba(255,209,0,0.22)), transparent 62%);
+    pointer-events: none;
+  }
+  .detail-top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    z-index: 2;
+  }
+  .detail-clock {
+    font-size: 15px;
+    font-weight: 600;
+    color: #94a3b8;
+  }
+  .detail-app-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 14px 5px 8px;
+    border-radius: 999px;
+    background: var(--badge-bg, rgba(255,209,0,0.16));
+    border: 1px solid var(--badge-border, rgba(255,209,0,0.35));
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--badge-text, #fde047);
+  }
+  .detail-app-badge .mini-ico {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .detail-center {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+    z-index: 2;
+  }
+  .detail-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.25;
+  }
+  .detail-subtitle {
+    font-size: 15px;
+    color: #d1d5db;
+    line-height: 1.4;
+    max-width: 340px;
+  }
+  .detail-hero-box {
+    width: 100%;
+    margin-top: 6px;
+    padding: 16px 18px;
+    border-radius: 28px;
+    background: rgba(30, 41, 59, 0.56);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .detail-bar-track {
+    width: 100%;
+    height: 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+  }
+  .detail-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+  .nodes-row {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+    padding: 0 4px;
+  }
+  .nodes-line {
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    top: 8px;
+    height: 3px;
+    background: #334155;
+    z-index: 0;
+  }
+  .nodes-line-fill {
+    position: absolute;
+    left: 18px;
+    top: 8px;
+    height: 3px;
+    z-index: 1;
+  }
+  .node-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    z-index: 2;
+  }
+  .node-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #1e293b;
+    border: 2px solid #64748b;
+  }
+  .node-dot.done {
+    border-color: transparent;
+  }
+  .node-dot.current {
+    box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.22);
+  }
+  .node-label {
+    font-size: 11px;
+    color: #94a3b8;
+  }
+  .node-label.active {
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .hero-chrono {
+    font-size: 46px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #fff;
+    letter-spacing: 1px;
+  }
+  .wave-bars {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    height: 38px;
+  }
+  .wave-bar {
+    width: 5px;
+    border-radius: 3px;
+    background: #ef4444;
+    animation: wave 1.1s ease-in-out infinite alternate;
+  }
+  @keyframes wave {
+    from { height: 8px; opacity: 0.5; }
+    to { height: 34px; opacity: 1; }
+  }
+
+  .detail-actions {
+    display: flex;
+    gap: 12px;
+    z-index: 2;
+    margin-bottom: 6px;
+  }
+
+  /* Legacy Compare Card */
+  .legacy-detail-wrap {
+    width: 100%;
+    height: 100%;
+    padding: 36px 26px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+  }
+  .legacy-btn {
+    margin-top: 8px;
+    padding: 10px 18px;
+    background: #4b5563;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  /* Right Inspector Panel */
+  .inspector {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 18px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: fit-content;
+    position: sticky;
+    top: 84px;
+  }
+  .inspector h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(59, 130, 246, 0.16);
+    color: #93c5fd;
+    font-weight: 600;
+  }
+  .spec-block {
+    background: #0b101b;
+    border: 1px solid #1e293b;
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .spec-block h3 {
+    margin: 0 0 8px;
+    font-size: 12px;
+    color: #60a5fa;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .spec-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .spec-table td {
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(30, 41, 59, 0.5);
+    vertical-align: top;
+  }
+  .spec-table tr:last-child td { border-bottom: none; }
+  .spec-table td:first-child { color: var(--muted); width: 42%; padding-right: 8px; }
+  .spec-table td:last-child { color: #e2e8f0; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11.5px; }
+
+  .swatch {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    vertical-align: middle;
+    margin-right: 4px;
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+  .tip-box {
+    font-size: 12px;
+    line-height: 1.55;
+    color: #cbd5e1;
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(245, 158, 11, 0.28);
+    border-radius: 12px;
+    padding: 11px 13px;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="title-block">
+    <h1>Samsung One UI 8 Watch Now Bar — UI 原型工作台</h1>
+    <p>提取自 Galaxy Watch8 (`SM-L330`) 原厂 APK · 表盘胶囊 → 点击展开 (`ExpandView2`) → 详情页 (`IslandDetailActivity`) 全链路参考</p>
+  </div>
+  <div class="controls">
+    <div class="pill-group" id="modeSwitch">
+      <button class="pill-btn active" data-mode="single">单表交互演示</button>
+      <button class="pill-btn" data-mode="trio">三态平铺总览</button>
+      <button class="pill-btn" data-mode="compare">当前实现 vs 目标重构</button>
+    </div>
+    <button class="scene-chip" id="guideToggle" title="切换 450×450 圆表安全内圈标注">
+      <span>◎ 显示圆屏安全圈</span>
+    </button>
+  </div>
+</header>
+
+<div class="scenario-bar" id="scenarioBar">
+  <span class="scenario-label">场景模板：</span>
+</div>
+
+<main class="main">
+  <section class="stage-area" id="stageArea"></section>
+
+  <aside class="inspector" id="inspectorPanel"></aside>
+</main>
+
+<script>
+const SCENARIOS = {
+  meituan: {
+    name: '美团外卖（多节点）',
+    color: '#FFD100',
+    iconText: '美',
+    iconFg: '#1F2937',
+    appName: '美团外卖',
+    pillText: '送达中 68%',
+    expandType: 'general',
+    expandPrimary: '美团外卖 · 骑手距您 350m',
+    expandSecondary: '预计 19:50 送达 · 已取餐 68%',
+    expandGradient: ['rgba(120, 96, 20, 0.80)', 'rgba(28, 30, 35, 0.55)'],
+    detailTitle: '骑手正在赶来 · 350m',
+    detailSubtitle: '预计 19:50 送达 · 麻辣香锅等 2 件商品',
+    kind: 'nodes',
+    progress: 68,
+    nodes: ['下单', '接单', '取餐', '配送中', '送达'],
+    currentNode: 3,
+    heroValue: '68%',
+    secondaryCardTitle: '滴滴出行 · 快车京A·8821X',
+    secondaryCardSub: '距您 1.1km · 预计 3 分钟到达',
+    sourceRef: 'SuperIsland2NowBar 手机模拟协议 / ExpandGeneralViewHolder',
+    toastHint: '点击表盘胶囊 → 进入 ExpandView2 卡片列表 → 再点击卡片 → 跳转到目标版 IslandDetailActivity。'
+  },
+  didi: {
+    name: '滴滴出行（接驾进度）',
+    color: '#FF7D00',
+    iconText: '滴',
+    iconFg: '#FFFFFF',
+    appName: '滴滴出行',
+    pillText: '3分到达',
+    expandType: 'general',
+    expandPrimary: '快车 · 距您 920m 约3分钟',
+    expandSecondary: '白色广汽埃安 · 京A·D8821',
+    expandGradient: ['rgba(155, 76, 12, 0.82)', 'rgba(28, 30, 35, 0.55)'],
+    detailTitle: '司机正赶往起点 · 920m',
+    detailSubtitle: '白色广汽埃安 S · 京A·D8821 · 预计 3 分钟到达',
+    kind: 'nodes',
+    progress: 55,
+    nodes: ['呼叫', '接单', '赶往中', '上车', '行程中'],
+    currentNode: 2,
+    heroValue: '3 分钟',
+    secondaryCardTitle: '美团外卖 · 配送中',
+    secondaryCardSub: '骑手距您 350m · 预计 19:50 送达',
+    sourceRef: 'SuperIsland progressInfo + colorReach #FF7D00',
+    toastHint: '连续进度 + 车牌识别信息展示在圆屏视觉中心，方便抬腕一瞥。'
+  },
+  stopwatch: {
+    name: '原厂秒表（1:1 复刻）',
+    color: '#727FFF',
+    iconText: '⏱',
+    iconFg: '#FFFFFF',
+    appName: '秒表',
+    pillText: '01:24',
+    expandType: 'rich_stopwatch',
+    expandPrimary: '01:24.68',
+    expandSecondary: '计次 2 · 运行中',
+    expandGradient: ['rgba(114, 127, 255, 0.82)', 'rgba(35, 35, 53, 0.92)'],
+    detailTitle: '秒表计时',
+    detailSubtitle: '计次 02 · 上次 00:41.12',
+    kind: 'chrono',
+    heroValue: '01:24.68',
+    secondaryCardTitle: '媒体控制器 · 晴天',
+    secondaryCardSub: '周杰伦 · 正在播放',
+    sourceRef: 'com.samsung.android.watch.stopwatch (stopwatch_now_bar_expanded.xml)',
+    toastHint: '原厂秒表通知卡尺寸固定 182dp × 132dp，圆角 66dp，40° 渐变 #cc727fff → #e6232335。'
+  },
+  timer: {
+    name: '原厂计时器（倒计时）',
+    color: '#7F73FF',
+    iconText: '⏳',
+    iconFg: '#FFFFFF',
+    appName: '计时器',
+    pillText: '14:28',
+    expandType: 'general',
+    expandPrimary: '14:28',
+    expandSecondary: '泡面计时器 · 剩余',
+    expandGradient: ['rgba(59, 69, 181, 0.72)', 'rgba(53, 53, 53, 0.30)'],
+    detailTitle: '泡面计时器',
+    detailSubtitle: '15 分钟倒计时 · 将在 19:56 响铃',
+    kind: 'chrono',
+    progress: 62,
+    heroValue: '14:28',
+    secondaryCardTitle: '系统秒表 · 01:24.68',
+    secondaryCardSub: '计次 2',
+    sourceRef: 'com.samsung.android.watch.timer (colors.xml #b63b45b5 → #00353535)',
+    toastHint: '计时器展开底色使用 #b63b45b5 → #00353535，与我们项目 timerMode 倒计时本地跳秒一致。'
+  },
+  recorder: {
+    name: '原厂录音机（波形态）',
+    color: '#B2454A',
+    iconText: '🎙',
+    iconFg: '#FFFFFF',
+    appName: '录音机',
+    pillText: '00:46',
+    expandType: 'general',
+    expandPrimary: '00:46',
+    expandSecondary: '会议录音 · 正在录制',
+    expandGradient: ['rgba(138, 52, 56, 0.80)', 'rgba(43, 21, 22, 0.45)'],
+    detailTitle: '正在录音',
+    detailSubtitle: '高音质模式 · 已录制 00:46',
+    kind: 'wave',
+    heroValue: '00:46',
+    secondaryCardTitle: '高德导航 · 步行导航中',
+    secondaryCardSub: '前方 120 米右转进入科技路',
+    sourceRef: 'com.samsung.android.wear.voicerecorder (colors.xml #cb8a3438 → #002b1516)',
+    toastHint: '录音机使用深红渐变 #cb8a3438 → #002b1516，详情页底部常驻暂停与停止圆形/胶囊按钮。'
+  }
+};
+
+let currentScenarioKey = 'meituan';
+let viewMode = 'single'; // 'single' | 'trio' | 'compare'
+let currentStage = 1;    // 1 | 2 | 3
+let showGuides = false;
+let expandVariant = 'general'; // 'general' | 'rich'
+let liveSeconds = 84.68;
+
+setInterval(() => {
+  liveSeconds += 0.1;
+  const elList = document.querySelectorAll('[data-live-chrono="true"]');
+  if (elList.length) {
+    const m = String(Math.floor(liveSeconds / 60)).padStart(2, '0');
+    const s = String(Math.floor(liveSeconds % 60)).padStart(2, '0');
+    const cs = String(Math.floor((liveSeconds * 100) % 100)).padStart(2, '0');
+    const text = currentScenarioKey === 'stopwatch' ? `${m}:${s}.${cs}` : `${m}:${s}`;
+    elList.forEach(el => { el.textContent = text; });
+  }
+}, 100);
+
+function renderScenarioBar() {
+  const bar = document.getElementById('scenarioBar');
+  bar.innerHTML = '<span class="scenario-label">场景模板：</span>';
+  Object.entries(SCENARIOS).forEach(([key, sc]) => {
+    const btn = document.createElement('button');
+    btn.className = 'scene-chip' + (key === currentScenarioKey ? ' active' : '');
+    btn.style.setProperty('--chip-color', sc.color);
+    btn.innerHTML = `<span class="scene-dot"></span><span>${sc.name}</span>`;
+    btn.onclick = () => {
+      currentScenarioKey = key;
+      expandVariant = sc.expandType === 'rich_stopwatch' ? 'rich' : 'general';
+      renderAll();
+    };
+    bar.appendChild(btn);
+  });
+}
+
+function buildStage1HTML(sc, interactive) {
+  const clickable = interactive ? 'onclick="goStage(2)" title="点击表盘 Now Bar 胶囊展开"' : '';
+  return `
+    <div class="layer wf-bg">
+      <div class="wf-ticks"></div>
+      <div class="wf-date">5月18日 周日 · 24°</div>
+      <div class="wf-clock">19:42</div>
+      <div class="wf-comps">
+        <div class="wf-comp"><span style="color:#f43f5e">♥ 76</span><small>bpm</small></div>
+        <div class="wf-comp"><span style="color:#38bdf8">6,420</span><small>步</small></div>
+      </div>
+
+      <div class="nowbar-overlay-wrap">
+        <div class="pill-stack-group" ${clickable}>
+          <div class="nowbar-pill" style="--pill-start: rgba(129,144,168,0.88); --pill-end: rgba(45,53,68,0.72);">
+            <div class="pill-icon" style="background:${sc.color}; color:${sc.iconFg}">${sc.iconText}</div>
+            <div class="pill-text">${sc.pillText}</div>
+          </div>
+          <div class="pill-stack-mid"></div>
+          <div class="pill-stack-bot"></div>
+        </div>
+        <div class="pill-cue" ${clickable}>+1</div>
+      </div>
+    </div>
+  `;
+}
+
+function buildStage2HTML(sc, interactive) {
+  const clickCard = interactive ? 'onclick="goStage(3)" title="点击卡片进入详情页"' : '';
+  const backBtn = interactive ? `<button class="expand-back-chip" onclick="goStage(1)">← 返回表盘</button>` : `<span class="expand-back-chip">ExpandView2 · 滚动列表</span>`;
+
+  const mainCard = expandVariant === 'rich' ? `
+    <div class="rich-expand-card" style="--rich-start:${sc.expandGradient[0]}; --rich-end:${sc.expandGradient[1]}" ${clickCard}>
+      <div class="rich-title">${sc.appName} · 自定义富卡片模板 (182×132dp)</div>
+      <div class="rich-hero" data-live-chrono="${sc.kind === 'chrono'}">${sc.expandPrimary}</div>
+      <div class="rich-sub">${sc.expandSecondary}</div>
+      <div class="rich-btn-row" onclick="event.stopPropagation()">
+        <button class="samsung-capsule-btn" onclick="goStage(3)">详情</button>
+        <button class="samsung-capsule-btn" onclick="goStage(1)">收起</button>
+      </div>
+    </div>
+  ` : `
+    <div class="expand-card" style="--exp-start:${sc.expandGradient[0]}; --exp-end:${sc.expandGradient[1]}" ${clickCard}>
+      <div class="expand-icon-34" style="background:${sc.color}; color:${sc.iconFg}">${sc.iconText}</div>
+      <div class="expand-texts">
+        <div class="expand-primary">${sc.expandPrimary}</div>
+        <div class="expand-secondary">${sc.expandSecondary}</div>
+        ${sc.progress ? `<div class="expand-progress-mini"><div class="expand-progress-fill" style="width:${sc.progress}%; background:${sc.color}"></div></div>` : ''}
+      </div>
+    </div>
+  `;
+
+  return `
+    <div class="layer expand-bg">
+      <div class="expand-header">
+        ${backBtn}
+        <button class="expand-back-chip" onclick="toggleExpandVariant(event)">
+          ${expandVariant === 'rich' ? '切换：标准通用卡 (30dp)' : '切换：自定义富卡 (66dp)'}
+        </button>
+      </div>
+      <div class="expand-list">
+        ${mainCard}
+        <div class="expand-card fisheye-dim" ${clickCard}>
+          <div class="expand-icon-34" style="background:#334155; color:#fff">✦</div>
+          <div class="expand-texts">
+            <div class="expand-primary">${sc.secondaryCardTitle}</div>
+            <div class="expand-secondary">${sc.secondaryCardSub}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function buildHeroZone(sc) {
+  if (sc.kind === 'nodes') {
+    const pct = Math.max(0, Math.min(100, sc.progress));
+    const linePct = Math.round((sc.currentNode / (sc.nodes.length - 1)) * 84);
+    const nodesHtml = sc.nodes.map((label, idx) => {
+      const done = idx < sc.currentNode;
+      const cur = idx === sc.currentNode;
+      const dotStyle = (done || cur) ? `background:${sc.color}; border-color:${sc.color};` : '';
+      return `
+        <div class="node-item">
+          <div class="node-dot ${done ? 'done' : ''} ${cur ? 'current' : ''}" style="${dotStyle}"></div>
+          <div class="node-label ${cur ? 'active' : ''}">${label}</div>
+        </div>
+      `;
+    }).join('');
+    return `
+      <div class="detail-hero-box">
+        <div class="detail-bar-track">
+          <div class="detail-bar-fill" style="width:${pct}%; background:${sc.color}"></div>
+        </div>
+        <div class="nodes-row">
+          <div class="nodes-line"></div>
+          <div class="nodes-line-fill" style="width:${linePct}%; background:${sc.color}"></div>
+          ${nodesHtml}
+        </div>
+      </div>
+    `;
+  }
+  if (sc.kind === 'wave') {
+    const heights = [14, 28, 22, 34, 18, 30, 26, 16, 24, 12];
+    const bars = heights.map((h, i) => `<div class="wave-bar" style="animation-delay:${i * 0.09}s; background:${sc.color}"></div>`).join('');
+    return `
+      <div class="detail-hero-box">
+        <div class="hero-chrono">${sc.heroValue}</div>
+        <div class="wave-bars">${bars}</div>
+      </div>
+    `;
+  }
+  return `
+    <div class="detail-hero-box">
+      <div class="hero-chrono" data-live-chrono="true">${sc.heroValue}</div>
+      ${sc.progress ? `<div class="detail-bar-track"><div class="detail-bar-fill" style="width:${sc.progress}%; background:${sc.color}"></div></div>` : ''}
+    </div>
+  `;
+}
+
+function buildStage3HTML(sc, interactive, isLegacy = false) {
+  if (isLegacy) {
+    return `
+      <div class="layer detail-bg">
+        <div class="legacy-detail-wrap">
+          <div style="width:44px;height:44px;border-radius:10px;background:${sc.color};color:${sc.iconFg};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;">${sc.iconText}</div>
+          <div style="font-size:11px;color:${sc.color}">${sc.appName}</div>
+          <div style="font-size:16px;font-weight:700;color:#fff">${sc.detailTitle}</div>
+          <div style="font-size:13px;color:${sc.color}">${sc.pillText}</div>
+          <div style="font-size:12px;color:#d0d7de">${sc.detailSubtitle}</div>
+          <div style="width:88%;height:8px;background:#334155;border-radius:2px;overflow:hidden;margin-top:4px;">
+            <div style="width:${sc.progress || 65}%;height:100%;background:${sc.color}"></div>
+          </div>
+          ${sc.nodes ? `<div style="font-size:12px;color:${sc.color};margin-top:4px">● ── ● ── ◉ ── ○ (${sc.nodes[sc.currentNode]})</div>` : ''}
+          <button class="legacy-btn">关闭此实况</button>
+          <div style="font-size:11px;color:#64748b;margin-top:6px;">当前 IslandDetailActivity.java：普通灰色方块按钮 + 缺失顶部时间与胶囊层级</div>
+        </div>
+      </div>
+    `;
+  }
+
+  const backAction = interactive ? `onclick="goStage(2)"` : '';
+  const dismissAction = interactive ? `onclick="alert('触发回传手机端: {type: island_dismiss}'); goStage(1)"` : '';
+
+  return `
+    <div class="layer detail-bg" style="--detail-glow:${sc.color}36">
+      <div class="detail-glow"></div>
+      <div class="detail-top">
+        <div class="detail-clock">19:42</div>
+        <div class="detail-app-badge" style="--badge-bg:${sc.color}24; --badge-border:${sc.color}55; --badge-text:${sc.color}">
+          <span class="mini-ico" style="background:${sc.color}; color:${sc.iconFg}">${sc.iconText}</span>
+          <span>${sc.appName}</span>
+        </div>
+      </div>
+
+      <div class="detail-center">
+        <div class="detail-title">${sc.detailTitle}</div>
+        <div class="detail-subtitle">${sc.detailSubtitle}</div>
+        ${buildHeroZone(sc)}
+      </div>
+
+      <div class="detail-actions">
+        <button class="samsung-capsule-btn" ${backAction}>返回卡片</button>
+        <button class="samsung-capsule-btn danger" ${dismissAction}>关闭实况</button>
+      </div>
+    </div>
+  `;
+}
+
+function wrapWatch(innerHtml, caption, subcaption) {
+  return `
+    <div class="watch-column">
+      ${caption ? `<div class="watch-caption">${caption}</div>` : ''}
+      <div class="watch-bezel ${showGuides ? 'show-guides' : ''}">
+        <div class="watch-screen">
+          <div class="watch-guide-ring" title="圆表安全内容内框"></div>
+          ${innerHtml}
+        </div>
+      </div>
+      ${subcaption ? `<div class="watch-subcaption">${subcaption}</div>` : ''}
+    </div>
+  `;
+}
+
+function renderStageArea() {
+  const sc = SCENARIOS[currentScenarioKey];
+  const area = document.getElementById('stageArea');
+
+  if (viewMode === 'single') {
+    const inner = currentStage === 1
+      ? buildStage1HTML(sc, true)
+      : currentStage === 2
+        ? buildStage2HTML(sc, true)
+        : buildStage3HTML(sc, true, false);
+
+    area.className = 'stage-area';
+    area.innerHTML = `
+      <div class="stage-breadcrumbs">
+        <button class="crumb ${currentStage === 1 ? 'active' : ''}" onclick="goStage(1)">Stage 1 · 表盘胶囊</button>
+        <span class="crumb-arrow">➔</span>
+        <button class="crumb ${currentStage === 2 ? 'active' : ''}" onclick="goStage(2)">Stage 2 · 点击展开 (${expandVariant === 'rich' ? '富卡片' : 'ExpandView2'})</button>
+        <span class="crumb-arrow">➔</span>
+        <button class="crumb ${currentStage === 3 ? 'active' : ''}" onclick="goStage(3)">Stage 3 · 详情页 (IslandDetail)</button>
+      </div>
+      ${wrapWatch(inner, '', sc.toastHint)}
+    `;
+  } else if (viewMode === 'trio') {
+    area.className = 'stage-area trio-mode';
+    area.innerHTML = `
+      <div class="trio-grid">
+        ${wrapWatch(buildStage1HTML(sc, false), 'Stage 1 · 表盘胶囊', 'WFOverlayNowBarCardView (68~90dp × 28dp)')}
+        ${wrapWatch(buildStage2HTML(sc, false), 'Stage 2 · 点击展开列表', 'ExpandView2 (30dp 圆角渐变 / 182×132dp 富卡)')}
+        ${wrapWatch(buildStage3HTML(sc, false, false), 'Stage 3 · 目标详情页', 'One UI 8 Watch 圆表重构原型')}
+      </div>
+    `;
+  } else {
+    area.className = 'stage-area trio-mode';
+    area.innerHTML = `
+      <div class="trio-grid">
+        ${wrapWatch(buildStage3HTML(sc, false, true), '当前实现 · IslandDetailActivity.java', '默认 ScrollView + 14px 细条 + 系统灰方按钮')}
+        ${wrapWatch(buildStage3HTML(sc, false, false), '目标原型 · One UI 8 Watch 规范', '顶部时间 + 源应用胶囊 + 14px/节点视觉焦点 + 双胶囊按钮')}
+      </div>
+    `;
+  }
+}
+
+function renderInspector() {
+  const sc = SCENARIOS[currentScenarioKey];
+  const panel = document.getElementById('inspectorPanel');
+  const stageNames = { 1: 'Stage 1 · 表盘胶囊', 2: 'Stage 2 · 点击展开层', 3: 'Stage 3 · 详情页' };
+
+  panel.innerHTML = `
+    <h2><span>规范参数检查器</span><span class="tag">${viewMode === 'single' ? stageNames[currentStage] : sc.name}</span></h2>
+
+    <div class="spec-block">
+      <h3>表盘胶囊 (sysui · overlay2_nowbar)</h3>
+      <table class="spec-table">
+        <tr><td>主药丸尺寸</td><td>68~90dp × 28dp (r=16dp)</td></tr>
+        <tr><td>底部偏移 / 模糊</td><td>marginBottom 9dp · blur 14dp</td></tr>
+        <tr><td>图标 & 字体</td><td>18dp · 13dp sec weight 600</td></tr>
+        <tr><td>堆叠指示条</td><td>64×6dp (#998d9194) / 53×6dp</td></tr>
+      </table>
+    </div>
+
+    <div class="spec-block">
+      <h3>点击展开层 (ExpandView2 / 自定义富卡)</h3>
+      <table class="spec-table">
+        <tr><td>遮罩与容器</td><td><span class="swatch" style="background:#59000000"></span>#59000000 模糊 · 边距 21dp</td></tr>
+        <tr><td>通用卡圆角/图标</td><td>r=30dp · minH 60dp · icon 34dp</td></tr>
+        <tr><td>通用卡字号</td><td>主 16sp #FFF · 副 12dp #E1E1E1</td></tr>
+        <tr><td>默认渐变底</td><td>315° #cc4b505b → #001c1e23</td></tr>
+        <tr><td>富卡尺寸/按钮</td><td>182×132dp (r=66dp) · 按钮 58×38dp</td></tr>
+      </table>
+    </div>
+
+    <div class="spec-block">
+      <h3>当前场景 Token · ${sc.name}</h3>
+      <table class="spec-table">
+        <tr><td>主题强调色</td><td><span class="swatch" style="background:${sc.color}"></span>${sc.color}</td></tr>
+        <tr><td>展开卡片渐变</td><td>${sc.expandGradient[0]} → ${sc.expandGradient[1]}</td></tr>
+        <tr><td>原厂/协议来源</td><td>${sc.sourceRef}</td></tr>
+      </table>
+    </div>
+
+    <div class="tip-box">
+      <strong>SuperIsland2NowBar 改造建议：</strong><br/>
+      1. 通知展开卡（<code>nowbar_progress_card.xml</code>）：升级为 30dp 圆角半透明渐层底 + 34dp 源图标 + 加粗圆角进度条。<br/>
+      2. 点击详情页（<code>IslandDetailActivity</code>）：加入顶部系统时间与源 App 胶囊徽章，升级纯文本节点轨为图形连线圆点，并用 38dp 胶囊按钮替代默认灰色 Button。
+    </div>
+  `;
+}
+
+function goStage(s) {
+  currentStage = s;
+  renderStageArea();
+  renderInspector();
+}
+
+function toggleExpandVariant(ev) {
+  ev.stopPropagation();
+  expandVariant = expandVariant === 'rich' ? 'general' : 'rich';
+  renderStageArea();
+}
+
+function renderAll() {
+  renderScenarioBar();
+  renderStageArea();
+  renderInspector();
+}
+
+document.querySelectorAll('#modeSwitch .pill-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('#modeSwitch .pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    viewMode = btn.dataset.mode;
+    renderAll();
+  };
+});
+
+document.getElementById('guideToggle').onclick = function() {
+  showGuides = !showGuides;
+  this.classList.toggle('active', showGuides);
+  renderStageArea();
+};
+
+renderAll();
+</script>
+</body>
+</html>
