@@ -7,6 +7,10 @@ import android.os.Looper;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
 import android.util.Log;
+import io.github.aragamiz.superisland2nowbar.phone.plugin.ColorOsFluidPlugin;
+import io.github.aragamiz.superisland2nowbar.phone.plugin.HyperOsAndAndroidLivePlugin;
+import io.github.aragamiz.superisland2nowbar.phone.plugin.PluginHostContext;
+import io.github.aragamiz.superisland2nowbar.phone.plugin.PluginRegistry;
 
 import org.json.JSONObject;
 
@@ -23,6 +27,7 @@ public class SuperIslandListenerService extends NotificationListenerService {
     public static volatile String lastForwardedSummary = "-";
 
     private final Map<String, String> lastSignatureByKey = new ConcurrentHashMap<>();
+    private final Map<String, Long> lastTimerWallByKey = new ConcurrentHashMap<>();
     private final Map<String, Long> lastSentAtByKey = new ConcurrentHashMap<>();
     private final Map<String, JSONObject> activeIslands = new ConcurrentHashMap<>();
     private final Map<String, String> dismissedSigByKey = new ConcurrentHashMap<>();
@@ -30,6 +35,29 @@ public class SuperIslandListenerService extends NotificationListenerService {
     private final java.util.Set<String> expiredRemovedKeys = ConcurrentHashMap.newKeySet();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private static final long MIN_UPDATE_INTERVAL_MS = 1500L;
+    private static final long TIMER_WALL_JITTER_MS = 3500L;
+    private static volatile PluginRegistry pluginRegistry;
+
+    public static synchronized PluginRegistry ensurePluginRegistry(android.content.Context ctx) {
+        if (pluginRegistry == null) {
+            final android.content.Context appCtx = ctx.getApplicationContext();
+            PluginHostContext host = new PluginHostContext() {
+                @Override
+                public android.content.Context getAppContext() {
+                    return appCtx;
+                }
+
+                @Override
+                public void log(String pluginId, String message) {
+                    FileLogger.i("SI2NB_Plugin:" + pluginId, message);
+                }
+            };
+            pluginRegistry = new PluginRegistry(host);
+            pluginRegistry.loadPlugin(new HyperOsAndAndroidLivePlugin());
+            pluginRegistry.loadPlugin(new ColorOsFluidPlugin());
+        }
+        return pluginRegistry;
+    }
 
     public static boolean isAutoForwardEnabled(android.content.Context ctx) {
         return ctx.getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean(KEY_AUTO_FORWARD, true);
@@ -46,6 +74,7 @@ public class SuperIslandListenerService extends NotificationListenerService {
     public void onListenerConnected() {
         super.onListenerConnected();
         FileLogger.init(this);
+        ensurePluginRegistry(this);
         instance = this;
         nlsConnected = true;
         FileLogger.i(TAG, "NotificationListener connected");
@@ -84,6 +113,7 @@ public class SuperIslandListenerService extends NotificationListenerService {
         dismissedSigByKey.remove(key);
         expiredRemovedKeys.remove(key);
         lastSignatureByKey.remove(key);
+        lastTimerWallByKey.remove(key);
         cancelExpiryTask(key);
         if (activeIslands.remove(key) != null) {
             Log.i(TAG, "Island REMOVED: " + key);
@@ -155,9 +185,10 @@ public class SuperIslandListenerService extends NotificationListenerService {
         String pkg = sbn.getPackageName();
         String appLabel = getAppLabel(pkg);
         JSONObject payload = null;
-        if (SuperIslandParser.isSuperIslandOrLive(sbn)) {
+        PluginRegistry reg = ensurePluginRegistry(this);
+        if (reg.canAnyHandle(sbn)) {
             if (!forceSend && !isAutoForwardEnabled(this)) return;
-            payload = SuperIslandParser.parse(sbn, appLabel);
+            payload = reg.dispatchParse(sbn, appLabel);
         } else {
             payload = ChatIslandRuleEngine.tryParseChat(this, sbn, appLabel);
         }
@@ -181,13 +212,18 @@ public class SuperIslandListenerService extends NotificationListenerService {
         }
         expiredRemovedKeys.remove(key);
 
-        // Exclude volatile phoneNowMs from deduplication signature
+        // Exclude volatile phoneNowMs and smooth ±3.5s timerWallMs jitter from deduplication signature
         int tm = payload.optInt("timerMode");
+        long curWall = (tm == 0) ? 0L : payload.optLong("timerWallMs");
+        Long prevWall = lastTimerWallByKey.get(key);
+        long sigWall = curWall;
+        if (tm != 0 && prevWall != null && Math.abs(curWall - prevWall) < TIMER_WALL_JITTER_MS) {
+            sigWall = prevWall;
+        }
         String sig = payload.optString("title") + "|" + payload.optString("text") + "|"
                 + payload.optString("shortText") + "|" + payload.optInt("progress") + "|"
                 + payload.optInt("progressMax") + "|" + payload.optInt("progressPoints") + "|"
-                + payload.optString("progressType") + "|" + tm + "|"
-                + (tm == 0 ? 0L : payload.optLong("timerWallMs"));
+                + payload.optString("progressType") + "|" + tm + "|" + sigWall;
 
         if (clearDismissed) {
             dismissedSigByKey.remove(key);
@@ -229,6 +265,11 @@ public class SuperIslandListenerService extends NotificationListenerService {
             return;
         }
         lastSignatureByKey.put(key, sig);
+        if (tm != 0 && sigWall > 0L) {
+            lastTimerWallByKey.put(key, sigWall);
+        } else {
+            lastTimerWallByKey.remove(key);
+        }
         lastSentAtByKey.put(key, now);
         forwardCount++;
         lastForwardedSummary = appLabel + " · " + payload.optString("shortText");
