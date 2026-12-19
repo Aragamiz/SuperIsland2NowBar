@@ -114,30 +114,28 @@ public class MainActivity extends Activity {
         left.setOrientation(LinearLayout.VERTICAL);
         left.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
-        LinearLayout titleRow = new LinearLayout(this);
-        titleRow.setOrientation(LinearLayout.HORIZONTAL);
-        titleRow.setGravity(Gravity.CENTER_VERTICAL);
-
         TextView title = new TextView(this);
         title.setText(R.string.app_name);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         title.setTextColor(Color.WHITE);
-        titleRow.addView(title);
+        title.setSingleLine(true);
+        title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        left.addView(title);
 
         TextView verBadge = new TextView(this);
         verBadge.setText("v" + GitHubUpdater.getDisplayVersion(this));
         verBadge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         verBadge.setTypeface(Typeface.DEFAULT_BOLD);
         verBadge.setTextColor(0xFF93C5FD);
+        verBadge.setSingleLine(true);
         verBadge.setPadding(dp(8), dp(2), dp(8), dp(2));
         verBadge.setBackground(roundBg(0x283B82F6, 0x553B82F6, dp(99)));
         LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        vlp.leftMargin = dp(8);
+        vlp.topMargin = dp(4);
         verBadge.setLayoutParams(vlp);
-        titleRow.addView(verBadge);
-        left.addView(titleRow);
+        left.addView(verBadge);
 
         TextView sub = new TextView(this);
         sub.setText(R.string.subtitle_hero);

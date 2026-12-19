@@ -18,7 +18,9 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
@@ -43,6 +45,8 @@ public final class RfcommClientService {
     private static final Object retryGate = new Object();
     private static final ExecutorService sendPool = Executors.newSingleThreadExecutor();
     private static Context appCtx;
+    private static final String PREFS = "si2nb_watch_prefs";
+    private static final String KEY_LAST_PHONE_MAC = "last_phone_mac";
     private static volatile boolean preferInsecureFirst = false;
     private static volatile boolean cdmObservedOnce = false;
 
@@ -113,14 +117,24 @@ public final class RfcommClientService {
                     continue;
                 }
                 Set<String> targetMacs = getAssociatedMacs(appCtx);
-                boolean served = false;
+                String lastMac = getLastConnectedMac(appCtx);
+                List<BluetoothDevice> candidates = new ArrayList<>();
                 for (BluetoothDevice dev : bonded) {
+                    if (isCandidatePhone(dev, targetMacs, lastMac)) {
+                        candidates.add(dev);
+                    }
+                }
+                candidates.sort((a, b) -> Integer.compare(
+                        candidatePriority(b, targetMacs, lastMac),
+                        candidatePriority(a, targetMacs, lastMac)));
+                boolean served = false;
+                for (BluetoothDevice dev : candidates) {
                     if (!running) break;
-                    if (!isCandidatePhone(dev, targetMacs)) continue;
                     BluetoothSocket sock = tryConnect(adapter, dev);
                     if (sock != null) {
                         backoff = 2000;
                         served = true;
+                        saveLastConnectedMac(appCtx, dev.getAddress());
                         serveSession(sock, safeName(dev));
                         break;
                     }
@@ -160,18 +174,49 @@ public final class RfcommClientService {
         return out;
     }
 
-    private static boolean isCandidatePhone(BluetoothDevice dev, Set<String> targetMacs) {
-        if (dev == null) return false;
-        String addr = dev.getAddress();
-        if (!targetMacs.isEmpty()) {
-            return addr != null && targetMacs.contains(addr.toUpperCase());
-        }
+    private static String getLastConnectedMac(Context ctx) {
+        if (ctx == null) return "";
+        String m = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_LAST_PHONE_MAC, "");
+        return m == null ? "" : m.toUpperCase();
+    }
+
+    private static void saveLastConnectedMac(Context ctx, String addr) {
+        if (ctx == null || addr == null || addr.isEmpty()) return;
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putString(KEY_LAST_PHONE_MAC, addr.toUpperCase()).apply();
+    }
+
+    private static int candidatePriority(BluetoothDevice dev, Set<String> targetMacs, String lastMac) {
+        if (dev == null) return 0;
+        String addr = dev.getAddress() == null ? "" : dev.getAddress().toUpperCase();
+        if (!lastMac.isEmpty() && lastMac.equals(addr)) return 3;
+        if (targetMacs.contains(addr)) return 2;
         try {
             BluetoothClass bc = dev.getBluetoothClass();
-            return bc == null || bc.getMajorDeviceClass() == BluetoothClass.Device.Major.PHONE;
-        } catch (SecurityException e) {
-            return true;
-        }
+            if (bc != null && bc.getMajorDeviceClass() == BluetoothClass.Device.Major.PHONE) return 1;
+        } catch (SecurityException ignored) {}
+        return 0;
+    }
+
+    private static boolean isCandidatePhone(BluetoothDevice dev, Set<String> targetMacs, String lastMac) {
+        if (dev == null) return false;
+        String addr = dev.getAddress() == null ? "" : dev.getAddress().toUpperCase();
+        if (!lastMac.isEmpty() && lastMac.equals(addr)) return true;
+        try {
+            BluetoothClass bc = dev.getBluetoothClass();
+            if (bc != null) {
+                int major = bc.getMajorDeviceClass();
+                if (major == BluetoothClass.Device.Major.AUDIO_VIDEO
+                        || major == BluetoothClass.Device.Major.COMPUTER
+                        || major == BluetoothClass.Device.Major.PERIPHERAL
+                        || major == BluetoothClass.Device.Major.IMAGING
+                        || major == BluetoothClass.Device.Major.WEARABLE) {
+                    return false;
+                }
+                if (major == BluetoothClass.Device.Major.PHONE) return true;
+            }
+        } catch (SecurityException ignored) {}
+        return !targetMacs.isEmpty() && targetMacs.contains(addr);
     }
 
     private static BluetoothSocket tryConnect(BluetoothAdapter adapter, BluetoothDevice dev) {
