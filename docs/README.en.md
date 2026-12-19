@@ -10,7 +10,7 @@
 
 Stage 1 Watchface Pill & Icon-Only · Stage 2 ExpandView2 w/ Blurred Album Backdrop · Stage 3 Circular Specular Progress Ring & Classic Card · 20-Scene Interactive Web Tuner · Smart IM Chat-to-Island · 4-Language UI
 
-[**Quick Start**](./tester_quickstart.md) · [**Phone Guide**](./phone_guide.md) · [**Watch Guide**](./watch_guide.md) · [**Three-State UI Prototype**](../ui_prototype/README.md) · [**Releases**](https://github.com/Aragamiz/SuperIsland2NowBar/releases)
+[**Quick Start**](./tester_quickstart.md) · [**Phone Guide**](./phone_guide.md) · [**Watch Guide**](./watch_guide.md) · [**ColorOS Research (12-19)**](./coloros_fluid_cloud_2026-12-19.md) · [**Three-State UI Prototype**](../ui_prototype/README.md) · [**Releases**](https://github.com/Aragamiz/SuperIsland2NowBar/releases)
 
 <p>
   <img src="https://img.shields.io/badge/Version-0.9.0-0ea5e9?style=flat-square" alt="Version 0.9.0" />
@@ -132,9 +132,10 @@ Requires a local Android toolchain folder (`bin/javac.exe`, `android-all.jar`, `
 # Build both APKs -> build/out/si2nb-phone.apk & build/out/si2nb-watch.apk
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 
-# Build Phone or Watch individually
+# Build Phone, Watch, or ColorOS probe APK individually
 powershell -ExecutionPolicy Bypass -File .\build.ps1 -PhoneOnly
 powershell -ExecutionPolicy Bypass -File .\build.ps1 -WatchOnly
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -ProbeOnly
 
 # Build, install, grant permissions & bind Wear OS CDM keepalive
 powershell -ExecutionPolicy Bypass -File .\build.ps1 -Install -PhoneSerial <phone_serial> -WatchSerial <watch_ip:port>
@@ -157,6 +158,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\setup_adb.ps1 -PhoneSerial <p
 | **[Tester Quickstart](./tester_quickstart.md)** | 5-minute dual-end setup, ADB installation & verification checklist |
 | **[Phone Guide](./phone_guide.md)** | HyperOS notification access, anti-freeze policy & `RAW_FOCUS` capture export |
 | **[Watch Guide](./watch_guide.md)** | Wireless ADB setup, CDM binding, Now Bar pill style toggle & log retrieval |
+| **[ColorOS 15/16 Fluid Cloud & Plugin SPI (2026-12-19)](./coloros_fluid_cloud_2026-12-19.md)** | `feat/coloros-fluid-cloud` branch: Issue #3 root cause, COS 15/16 ROM diff, streaming plugin SPI & rootless probe APK |
 | **[Three-State UI Prototype](../ui_prototype/README.md)** | Interactive HTML prototype, SVG blueprints & `live_showcase/*.mp4` specs |
 
 <details>
@@ -171,6 +173,7 @@ SuperIsland2NowBar/
 ├─ libs/                              # wear-ongoing / versionedparcelable / collection JARs
 ├─ phone/                             # Xiaomi Phone app source, Adaptive Icons & 4-locale strings
 ├─ watch/                             # Galaxy Watch Wear OS app source, Adaptive Icons & 4-locale strings
+├─ coloros_probe/                     # [Branch] Streaming plugin SPI & rootless ColorOS 15/16 probe APK
 ├─ ui_prototype/                      # 20-scene HTML prototype & live_showcase/*.mp4 videos
 └─ watch_refs/                        # Reference notes for stock Samsung Now Bar (APKs omitted)
 ```

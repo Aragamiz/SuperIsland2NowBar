@@ -10,7 +10,7 @@
 
 Stage 1 表盘胶囊/纯图标 · Stage 2 二级展开列表（含专辑封面虚化垫底） · Stage 3 圆形白光拖尾进度环 & 多节点经典卡片 · 20 场景全交互网页调试器 · IM 聊天智能转岛 · 四语全球化 UI
 
-[**快速上手**](./docs/tester_quickstart.md) · [**手机端指南**](./docs/phone_guide.md) · [**手表端指南**](./docs/watch_guide.md) · [**三态 UI 原型**](./ui_prototype/README.md) · [**Releases**](https://github.com/Aragamiz/SuperIsland2NowBar/releases)
+[**快速上手**](./docs/tester_quickstart.md) · [**手机端指南**](./docs/phone_guide.md) · [**手表端指南**](./docs/watch_guide.md) · [**ColorOS 适配 (12-19)**](./docs/coloros_fluid_cloud_2026-12-19.md) · [**三态 UI 原型**](./ui_prototype/README.md) · [**Releases**](https://github.com/Aragamiz/SuperIsland2NowBar/releases)
 
 <p>
   <img src="https://img.shields.io/badge/Version-0.9.0-0ea5e9?style=flat-square" alt="Version 0.9.0" />
@@ -132,9 +132,10 @@ Stage 1 表盘胶囊/纯图标 · Stage 2 二级展开列表（含专辑封面�
 # 编译双端 APK -> build/out/si2nb-phone.apk & build/out/si2nb-watch.apk
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 
-# 单独编译手机端或手表端
+# 单独编译手机端、手表端或 ColorOS 探针 APK（不触发主包）
 powershell -ExecutionPolicy Bypass -File .\build.ps1 -PhoneOnly
 powershell -ExecutionPolicy Bypass -File .\build.ps1 -WatchOnly
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -ProbeOnly
 
 # 编译并直连 ADB 安装、授权及绑定 CDM 保活
 powershell -ExecutionPolicy Bypass -File .\build.ps1 -Install -PhoneSerial <phone_serial> -WatchSerial <watch_ip:port>
@@ -157,6 +158,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\setup_adb.ps1 -PhoneSerial <p
 | **[外部联调 5 分钟上手](./docs/tester_quickstart.md)** | 手机 + 手表测试安装、联调确认与反馈清单 |
 | **[手机端测试与抓包说明](./docs/phone_guide.md)** | 权限配置、防冻结检查、`RAW_FOCUS` 焦点报文抓包与导出 |
 | **[手表端测试与样式说明](./docs/watch_guide.md)** | 无线 ADB 装包、CDM 保活绑定、宽药丸样式切换与日志拉取 |
+| **[ColorOS 15/16 流体云逆向与插件架构（2026-12-19）](./docs/coloros_fluid_cloud_2026-12-19.md)** | `feat/coloros-fluid-cloud` 分支：Issue #3 排查、COS 15/16 对比、流式插件 SPI 与免 Root 探针 APK 说明 |
 | **[Now Bar 三态 UI 原型与演示](./ui_prototype/README.md)** | 三态 HTML 交互原型、SVG 蓝图与 `live_showcase/*.mp4` 渲染说明 |
 
 <details>
@@ -171,6 +173,7 @@ SuperIsland2NowBar/
 ├─ libs/                              # wear-ongoing / versionedparcelable / collection 编译依赖
 ├─ phone/                             # 小米手机端源码、Adaptive Icon 与四语资源
 ├─ watch/                             # Galaxy Watch 端源码、布局、Adaptive Icon 与四语资源
+├─ coloros_probe/                     # [分支] 流式插件 SPI 骨架 & ColorOS 15/16 免 Root 探针 APK
 ├─ ui_prototype/                      # 20 场景 HTML 原型（nowbar_ui_prototype.html）与 live_showcase/*.mp4
 └─ watch_refs/                        # 原厂参考说明（APK 不入库）
 ```
