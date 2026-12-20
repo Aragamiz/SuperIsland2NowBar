@@ -57,7 +57,7 @@ public final class ColorOsFluidPlugin implements IslandSourcePlugin {
 
     @Override
     public String getVersion() {
-        return "0.2.1-beta";
+        return "0.2.2-beta";
     }
 
     @Override
@@ -188,6 +188,7 @@ public final class ColorOsFluidPlugin implements IslandSourcePlugin {
         String serviceId = str(ex.getString("op_fluid_serviceId"));
         String title = str(ex.getCharSequence(Notification.EXTRA_TITLE));
         String text = str(ex.getCharSequence(Notification.EXTRA_TEXT));
+        String bigText = str(ex.getCharSequence(Notification.EXTRA_BIG_TEXT));
         String subText = str(ex.getCharSequence(Notification.EXTRA_SUB_TEXT));
         String shortText = str(ex.getCharSequence("android.shortCriticalText"));
 
@@ -240,18 +241,27 @@ public final class ColorOsFluidPlugin implements IslandSourcePlugin {
                         cachedTimersByServiceId.remove(timerCacheKey);
                     }
                     title = "计时器";
-                    text = "ColorOS 流体云计时中";
+                    text = "计时运行中（新开计时器可同步倒计时）";
                     shortText = "计时中";
+                    if (host != null) {
+                        host.log(ID, "Timer keepalive without cached countdown: serviceId=" + timerCacheKey);
+                    }
                 }
             } else {
                 if (title.isEmpty()) title = nonEmpty(appLabel, "Timer");
                 long durMs = parseDurationMs(text);
+                if (durMs <= 0L) durMs = parseDurationMs(bigText);
+                if (durMs <= 0L) durMs = parseDurationMs(subText);
+                if (durMs <= 0L) durMs = parseDurationMs(title);
                 if (timerWallMs == 0L && durMs > 0L) {
                     timerMode = -1;
                     timerWallMs = now + durMs;
                 }
                 if (timerMode == -1 && timerWallMs > now) {
                     cachedTimersByServiceId.put(timerCacheKey, new CachedTimer(timerWallMs, title));
+                    if (host != null) {
+                        host.log(ID, "Cached timer serviceId=" + timerCacheKey + " remMs=" + (timerWallMs - now));
+                    }
                 }
                 // Keep shortText stable so watch Chronometer ticks locally without 1Hz BT spam
                 if (shortText.isEmpty()) shortText = title;

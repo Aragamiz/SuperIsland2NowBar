@@ -1,8 +1,8 @@
 > [!IMPORTANT]
 > **适配测试中 · OPPO / 一加（ColorOS）与 三星（One UI / Galaxy Watch）**
-> - **OPPO / 一加（ColorOS 15/16 流体云）**：正在 [`feat/coloros-fluid-cloud`](https://github.com/Aragamiz/SuperIsland2NowBar/tree/feat/coloros-fluid-cloud) 分支推进真机测试（`ColorOsFluidPlugin v0.2.1-beta`，关联 [Issue #3](https://github.com/Aragamiz/SuperIsland2NowBar/issues/3)，详见 [ColorOS 15/16 逆向与插件架构](./coloros_fluid_cloud_2026-12-19.md)）。
+> - **OPPO / 一加（ColorOS 15/16 流体云）**：正在 [`feat/coloros-fluid-cloud`](https://github.com/Aragamiz/SuperIsland2NowBar/tree/feat/coloros-fluid-cloud) 分支推进真机测试（`ColorOsFluidPlugin v0.2.2-beta`，关联 [Issue #3](https://github.com/Aragamiz/SuperIsland2NowBar/issues/3)，详见 [ColorOS 15/16 逆向与插件架构](./coloros_fluid_cloud_2026-12-19.md)）。
 > - **三星（Galaxy Watch7/8 · One UI Watch）**：正在持续验证跨端转发、睡眠模式自动暂停与 Now Bar 样式（欢迎更多三星手机 / One UI 设备反馈）。
-> - *小米 HyperOS 4 超级岛与 Android 实况更新仍为当前主线基准（`v0.9.1`）。*
+> - *小米 HyperOS 4 超级岛与 Android 实况更新仍为当前主线基准（`v0.9.2`）。*
 
 <div align="center">
 
@@ -19,7 +19,7 @@ Stage 1 表盘胶囊/纯图标 · Stage 2 二级展开列表（含专辑封面�
 [**快速上手**](./tester_quickstart.md) · [**手机端指南**](./phone_guide.md) · [**手表端指南**](./watch_guide.md) · [**ColorOS 适配 (12-19)**](./coloros_fluid_cloud_2026-12-19.md) · [**三态 UI 原型**](../ui_prototype/README.md) · [**Releases**](https://github.com/Aragamiz/SuperIsland2NowBar/releases)
 
 <p>
-  <img src="https://img.shields.io/badge/Version-0.9.1-0ea5e9?style=flat-square" alt="Version 0.9.1" />
+  <img src="https://img.shields.io/badge/Version-0.9.2-0ea5e9?style=flat-square" alt="Version 0.9.2" />
   <img src="https://img.shields.io/badge/Phone-HyperOS%204%20%7C%20ColorOS%20(Beta)%20%7C%20Android%2014--17-1e293b?style=flat-square" alt="Phone Platform" />
   <img src="https://img.shields.io/badge/Watch-One%20UI%208%20Watch%20%7C%20Wear%20OS%206-0f172a?style=flat-square" alt="Watch Platform" />
   <img src="https://img.shields.io/badge/Rootless-Dual--End%20RFCOMM-2563eb?style=flat-square" alt="Rootless Dual-End RFCOMM" />
@@ -34,7 +34,7 @@ Stage 1 表盘胶囊/纯图标 · Stage 2 二级展开列表（含专辑封面�
 
 > **项目状态与商标免责声明**
 >
-> **🚧 当前版本（`v0.9.1`）仍处于公开测试与高频适配期**：双端核心蓝牙 RFCOMM 转发、三态实况渲染、媒体封面垫底、IM 规则转岛与 **睡眠模式自动暂停 / 低功耗防抖** 均已跑通；`feat/coloros-fluid-cloud` 分支已推进 ColorOS 15/16 流体云插件（`v0.2.1-beta`）并持续收集实机反馈。
+> **🚧 当前版本（`v0.9.2`）仍处于公开测试与高频适配期**：双端核心蓝牙 RFCOMM 转发、三态实况渲染、媒体封面垫底、IM 规则转岛与 **睡眠模式自动暂停 / 低功耗防抖** 均已跑通；`feat/coloros-fluid-cloud` 分支已推进 ColorOS 15/16 流体云插件（`v0.2.2-beta`）并持续收集实机反馈。
 > 本项目为独立开源工具，与小米科技（Xiaomi / HyperOS）、OPPO / 一加（ColorOS）、三星电子（Samsung / One UI Watch）及 Google LLC 无任何官方关联或背书关系。
 
 ---
@@ -52,7 +52,7 @@ Stage 1 表盘胶囊/纯图标 · Stage 2 二级展开列表（含专辑封面�
   - 完整适配外卖履约（美团 350m 距您 / 多节点）、网约车（滴滴）、地图导航（高德转向与 ETA）、快递取件（菜鸟驿站 4 节点）、餐饮取餐（麦当劳）、音乐媒体（网易云音乐封面透传）、录音机（低耗固定伪随机波形，不强上进度条）、计时/秒表、日程/天气与系统下载/闪充。
 - **免 Root IM 聊天智能转岛引擎（`ChatIslandRuleEngine`）**：
   - 内置微信、QQ、Telegram、WhatsApp、Discord、Slack 等 **19 款全球常用 IM 应用**预设并支持本机自动扫描；支持「全部消息转换」与「关键词转换（包含词 × 排除词双策略共存）」，默认开启 `@`、`ok` 及多语言时间表达（如 `14:30` / `明天` / `tomorrow`）自动上岛。
-- **睡眠模式自动暂停 & 低功耗传输（`v0.9.1` 新增）**：
+- **睡眠模式自动暂停 & 低功耗传输（`v0.9.2` 新增）**：
   - 手表端 `SleepModeMonitor` 基于 `ContentObserver` 零轮询监听系统就寝/睡眠模式（`setting_bedtime_mode_running_state`），自动回传 `sleep_state`；手机端在睡眠期直接于蓝牙编码前拦截非关键实况，**闹钟 / 来电（`isCritical`）默认放行**。
   - `MediaIslandBridge` 新增 `180ms` 突发合并、进度节流（`8%` / `≥12s`，快进 5s 旁路）与封面位图指纹 `iconReuse` 复用，配合手表端 `NowBarPublisher` 封面缓存与重复帧跳过，大幅降低蓝牙唤醒与流量；同时修复暗色弹窗 `EditText` 黑字问题并排除手表伴侣包回声。
 - **全球化四语 UI · 现代化设置页 · 20 场景网页调试器**：
@@ -169,7 +169,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\setup_adb.ps1 -PhoneSerial <p
 | **[外部联调 5 分钟上手](./tester_quickstart.md)** | 手机 + 手表测试安装、联调确认与反馈清单 |
 | **[手机端测试与抓包说明](./phone_guide.md)** | 权限配置、防冻结检查、`RAW_FOCUS` 焦点报文抓包与导出 |
 | **[手表端测试与样式说明](./watch_guide.md)** | 无线 ADB 装包、CDM 保活绑定、宽药丸样式切换与日志拉取 |
-| **[ColorOS 15/16 流体云逆向与插件架构（2026-12-19）](./coloros_fluid_cloud_2026-12-19.md)** | `feat/coloros-fluid-cloud` 分支：Issue #3 排查、COS 15/16 对比、流式插件 SPI、`ColorOsFluidPlugin v0.2.1-beta`（Timer `-1127/-1014` 保活）与 Beta 包 |
+| **[ColorOS 15/16 流体云逆向与插件架构（2026-12-19）](./coloros_fluid_cloud_2026-12-19.md)** | `feat/coloros-fluid-cloud` 分支：Issue #3 排查、COS 15/16 对比、流式插件 SPI、`ColorOsFluidPlugin v0.2.2-beta`（Timer `-1127/-1014` 保活）与 Beta 包 |
 | **[Now Bar 三态 UI 原型与演示](../ui_prototype/README.md)** | 三态 HTML 交互原型、SVG 蓝图与 `live_showcase/*.mp4` 渲染说明 |
 
 <details>
