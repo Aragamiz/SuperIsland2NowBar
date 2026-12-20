@@ -115,4 +115,12 @@ public final class PluginRegistry {
         }
         return null;
     }
+
+    public synchronized void notifySourceRemoved(StatusBarNotification sbn) {
+        for (IslandSourcePlugin p : getActivePlugins()) {
+            try {
+                p.onSourceRemoved(sbn);
+            } catch (Throwable ignored) {}
+        }
+    }
 }

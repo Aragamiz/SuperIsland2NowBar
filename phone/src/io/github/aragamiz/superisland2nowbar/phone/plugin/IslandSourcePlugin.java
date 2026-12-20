@@ -18,4 +18,5 @@ public interface IslandSourcePlugin {
 
     boolean canHandle(StatusBarNotification sbn);
     JSONObject parse(StatusBarNotification sbn, String appLabel);
+    default void onSourceRemoved(StatusBarNotification sbn) {}
 }

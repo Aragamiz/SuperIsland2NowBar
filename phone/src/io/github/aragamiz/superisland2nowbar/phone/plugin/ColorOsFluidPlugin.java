@@ -34,6 +34,16 @@ public final class ColorOsFluidPlugin implements IslandSourcePlugin {
 
     private PluginHostContext host;
     private final Map<String, Set<Integer>> fluidMapNotifIds = new HashMap<>();
+    private final Map<String, CachedTimer> cachedTimersByServiceId = new HashMap<>();
+
+    private static final class CachedTimer {
+        final long endWallMs;
+        final String title;
+        CachedTimer(long endWallMs, String title) {
+            this.endWallMs = endWallMs;
+            this.title = title;
+        }
+    }
 
     @Override
     public String getId() {
@@ -47,7 +57,7 @@ public final class ColorOsFluidPlugin implements IslandSourcePlugin {
 
     @Override
     public String getVersion() {
-        return "0.2.0-beta";
+        return "0.2.1-beta";
     }
 
     @Override
@@ -64,6 +74,7 @@ public final class ColorOsFluidPlugin implements IslandSourcePlugin {
     @Override
     public void onUnload() {
         fluidMapNotifIds.clear();
+        cachedTimersByServiceId.clear();
         this.host = null;
     }
 
@@ -103,6 +114,11 @@ public final class ColorOsFluidPlugin implements IslandSourcePlugin {
         Bundle ex = n.extras;
         if (ex == null) return false;
 
+        String pkg = sbn.getPackageName();
+        if (pkg != null && (pkg.startsWith("com.samsung.") || pkg.startsWith("io.github.aragamiz."))) {
+            return false;
+        }
+
         // 1. LightOS / LiveAlert explicit payloads
         if (ex.containsKey("oplus.livealert.capsule")
                 || ex.containsKey("oplus.livealert.card")
@@ -113,15 +129,18 @@ public final class ColorOsFluidPlugin implements IslandSourcePlugin {
             return true;
         }
 
-        // Skip bare Clock foreground service keepalive channel (id=-1014/-1016 "Clock is running.")
         String ch = n.getChannelId();
-        if ("clock_foreground_service_channel_id".equals(ch)) return false;
+        String serviceId = ex.getString("op_fluid_serviceId");
+        // Skip bare Stopwatch FGS keepalive (-1016 "Clock is running."),
+        // but ALLOW Timer FGS keepalive (-1014, serviceId 268451854/268451943) because ColorOS cancels -1127 when Pantanal takes over!
+        if ("clock_foreground_service_channel_id".equals(ch)) {
+            return serviceId != null && TIMER_SERVICE_IDS.contains(serviceId);
+        }
 
         // 2. Skip group summary notifications (e.g. Aggregate_AlertingSection)
         if ((n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return false;
 
         // 3. Companion notifications tagged with op_fluid_serviceId (even when sbn.isOngoing() is false!)
-        String serviceId = ex.getString("op_fluid_serviceId");
         if (serviceId != null && !serviceId.isEmpty()) {
             return true;
         }
@@ -145,6 +164,22 @@ public final class ColorOsFluidPlugin implements IslandSourcePlugin {
     }
 
     @Override
+    public void onSourceRemoved(StatusBarNotification sbn) {
+        if (sbn == null || sbn.getNotification() == null) return;
+        Notification n = sbn.getNotification();
+        if (!"com.coloros.alarmclock".equals(sbn.getPackageName())) return;
+        if ("clock_foreground_service_channel_id".equals(n.getChannelId())) {
+            Bundle ex = n.extras;
+            String serviceId = ex != null ? str(ex.getString("op_fluid_serviceId")) : "";
+            if (!serviceId.isEmpty()) {
+                cachedTimersByServiceId.remove(serviceId);
+            } else {
+                cachedTimersByServiceId.clear();
+            }
+        }
+    }
+
+    @Override
     public JSONObject parse(StatusBarNotification sbn, String appLabel) {
         Notification n = sbn.getNotification();
         Bundle ex = n.extras != null ? n.extras : new Bundle();
@@ -165,6 +200,7 @@ public final class ColorOsFluidPlugin implements IslandSourcePlugin {
         long now = System.currentTimeMillis();
 
         boolean isTimer = TIMER_SERVICE_IDS.contains(serviceId) || ch.contains("timer_notification");
+        boolean isTimerKeepalive = "clock_foreground_service_channel_id".equals(ch) && isTimer;
         boolean isStopwatch = STOPWATCH_SERVICE_IDS.contains(serviceId) || ch.contains("stopwatch_notification");
         boolean isNav = Notification.CATEGORY_NAVIGATION.equals(n.category)
                 || ("com.autonavi.minimap".equals(pkg) && ex.getBoolean("com.autonavi.minimap.navigating", false));
@@ -190,15 +226,37 @@ public final class ColorOsFluidPlugin implements IslandSourcePlugin {
             scene = "timer";
             category = Notification.CATEGORY_STOPWATCH;
             colorReach = "#3B82F6";
-            if (title.isEmpty()) title = nonEmpty(appLabel, "Timer");
-            long durMs = parseDurationMs(text);
-            if (timerWallMs == 0L && durMs > 0L) {
-                timerMode = -1;
-                timerWallMs = now + durMs;
+            String timerCacheKey = serviceId.isEmpty() ? "268451854" : serviceId;
+            if (isTimerKeepalive) {
+                CachedTimer ct = cachedTimersByServiceId.get(timerCacheKey);
+                if (ct != null && ct.endWallMs > now) {
+                    timerMode = -1;
+                    timerWallMs = ct.endWallMs;
+                    title = nonEmpty(ct.title, "计时器");
+                    text = title;
+                    shortText = title;
+                } else {
+                    if (ct != null && ct.endWallMs <= now) {
+                        cachedTimersByServiceId.remove(timerCacheKey);
+                    }
+                    title = "计时器";
+                    text = "ColorOS 流体云计时中";
+                    shortText = "计时中";
+                }
+            } else {
+                if (title.isEmpty()) title = nonEmpty(appLabel, "Timer");
+                long durMs = parseDurationMs(text);
+                if (timerWallMs == 0L && durMs > 0L) {
+                    timerMode = -1;
+                    timerWallMs = now + durMs;
+                }
+                if (timerMode == -1 && timerWallMs > now) {
+                    cachedTimersByServiceId.put(timerCacheKey, new CachedTimer(timerWallMs, title));
+                }
+                // Keep shortText stable so watch Chronometer ticks locally without 1Hz BT spam
+                if (shortText.isEmpty()) shortText = title;
+                if (timerMode != 0 || text.isEmpty()) text = title;
             }
-            // Keep shortText stable so watch Chronometer ticks locally without 1Hz BT spam
-            if (shortText.isEmpty()) shortText = title;
-            if (timerMode != 0 || text.isEmpty()) text = title;
         } else if (isStopwatch) {
             scene = "stopwatch";
             category = Notification.CATEGORY_STOPWATCH;
@@ -252,8 +310,11 @@ public final class ColorOsFluidPlugin implements IslandSourcePlugin {
 
         try {
             JSONObject out = new JSONObject();
+            String islandKey = isTimer
+                    ? ("coloros_timer::" + pkg + "::" + (serviceId.isEmpty() ? "268451854" : serviceId))
+                    : sbn.getKey();
             out.put("type", "island_post");
-            out.put("key", sbn.getKey());
+            out.put("key", islandKey);
             out.put("pkg", pkg);
             out.put("app", nonEmpty(appLabel, pkg));
             out.put("source", source);

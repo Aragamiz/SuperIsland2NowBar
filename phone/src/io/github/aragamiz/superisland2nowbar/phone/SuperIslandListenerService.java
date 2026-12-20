@@ -31,6 +31,7 @@ public class SuperIslandListenerService extends NotificationListenerService {
     private final Map<String, Long> lastSentAtByKey = new ConcurrentHashMap<>();
     private final Map<String, JSONObject> activeIslands = new ConcurrentHashMap<>();
     private final Map<String, String> dismissedSigByKey = new ConcurrentHashMap<>();
+    private final Map<String, String> sbnKeyToIslandKey = new ConcurrentHashMap<>();
     private final Map<String, Runnable> expiryTasksByKey = new ConcurrentHashMap<>();
     private final java.util.Set<String> expiredRemovedKeys = ConcurrentHashMap.newKeySet();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
@@ -117,7 +118,14 @@ public class SuperIslandListenerService extends NotificationListenerService {
     @Override
     public void onNotificationRemoved(StatusBarNotification sbn) {
         if (sbn == null) return;
-        String key = sbn.getKey();
+        ensurePluginRegistry(this).notifySourceRemoved(sbn);
+        String rawKey = sbn.getKey();
+        String mappedKey = sbnKeyToIslandKey.remove(rawKey);
+        String key = (mappedKey != null && !mappedKey.isEmpty()) ? mappedKey : rawKey;
+        if (mappedKey != null && sbnKeyToIslandKey.containsValue(key)) {
+            Log.i(TAG, "Companion notification removed (" + rawKey + "), canonical island kept: " + key);
+            return;
+        }
         dismissedSigByKey.remove(key);
         expiredRemovedKeys.remove(key);
         lastSignatureByKey.remove(key);
@@ -168,6 +176,11 @@ public class SuperIslandListenerService extends NotificationListenerService {
             try {
                 svc.cancelNotification(key);
             } catch (Throwable ignored) {}
+            for (Map.Entry<String, String> e : new java.util.ArrayList<>(svc.sbnKeyToIslandKey.entrySet())) {
+                if (key.equals(e.getValue())) {
+                    try { svc.cancelNotification(e.getKey()); } catch (Throwable ignored) {}
+                }
+            }
         }
         FileLogger.i(TAG, "Suppressed dismissed island key=" + key + " cancelPhone=" + cancelPhoneNotif);
     }
@@ -204,7 +217,10 @@ public class SuperIslandListenerService extends NotificationListenerService {
         }
         if (payload == null) return;
 
-        String key = sbn.getKey();
+        String rawKey = sbn.getKey();
+        String key = payload.optString("key", rawKey);
+        if (key.isEmpty()) key = rawKey;
+        sbnKeyToIslandKey.put(rawKey, key);
         long now = System.currentTimeMillis();
         boolean updatable = payload.optBoolean("updatable", true);
         int timeoutSec = payload.optInt("islandTimeoutSec", 0);
