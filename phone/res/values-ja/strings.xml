@@ -149,4 +149,5 @@
     <string name="btn_onboard_nls">🔔 通知アクセス設定を開く</string>
     <string name="btn_download_watch_apk">⬇ ウォッチ版 APK</string>
     <string name="btn_got_it">完了</string>
+    <string name="status_sleep_paused"> · 🌙 ウォッチおやすみ停止中</string>
 </resources>

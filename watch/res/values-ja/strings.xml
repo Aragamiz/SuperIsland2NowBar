@@ -66,4 +66,14 @@
     <string name="btn_grant_permissions">🔐 付近のデバイスと通知を許可</string>
     <string name="toast_perms_ready">権限が有効になりました</string>
     <string name="state_bt_ungranted">付近のデバイス未許可</string>
+    <string name="sec_sleep_mode">おやすみ時間連動</string>
+    <string name="sw_sleep_pause_on">🌙 おやすみ中停止: ON</string>
+    <string name="sw_sleep_pause_off">🌙 おやすみ中停止: OFF</string>
+    <string name="sw_sleep_crit_on">⏰ アラーム/着信許可: ON</string>
+    <string name="sw_sleep_crit_off">⏰ アラーム/着信許可: OFF</string>
+    <string name="state_sleep_paused">🌙 おやすみ停止中</string>
+    <string name="toast_sleep_pause_on">おやすみモード中はスマホからの送信を停止します</string>
+    <string name="toast_sleep_pause_off">おやすみモード連動をオフにしました</string>
+    <string name="toast_sleep_crit_on">おやすみ中もアラームと着信を表示します</string>
+    <string name="toast_sleep_crit_off">おやすみ中はすべて停止します</string>
 </resources>

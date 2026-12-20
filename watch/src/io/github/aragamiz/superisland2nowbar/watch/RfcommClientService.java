@@ -67,9 +67,11 @@ public final class RfcommClientService {
             ensureCompanionPresence(appCtx);
         }
         if (running && worker != null && worker.isAlive()) {
+            SleepModeMonitor.start(appCtx);
             synchronized (retryGate) { retryGate.notifyAll(); }
             return;
         }
+        SleepModeMonitor.start(appCtx);
         running = true;
         worker = new Thread(RfcommClientService::clientLoop, "si2nb-rfcomm-client");
         worker.setDaemon(true);
@@ -252,6 +254,7 @@ public final class RfcommClientService {
         try (DataInputStream in = new DataInputStream(sock.getInputStream());
              DataOutputStream out = new DataOutputStream(sock.getOutputStream())) {
             activeOut = out;
+            sendSleepState(appCtx);
             while (running) {
                 int len = in.readInt();
                 if (len <= 0 || len > 131072) {
@@ -287,6 +290,11 @@ public final class RfcommClientService {
                 long origTs = obj.optLong("ts", 0L);
                 Log.i(TAG, "PONG from phone RTT = " + (System.currentTimeMillis() - origTs) + " ms");
             } else if ("island_post".equals(type)) {
+                if (SleepModeMonitor.shouldDropIncoming(appCtx,
+                        obj.optString("scene", ""), obj.optString("category", ""))) {
+                    Log.d(TAG, "Suppressed island_post during Sleep mode: " + obj.optString("key"));
+                    return;
+                }
                 NowBarPublisher.post(appCtx, obj);
             } else if ("island_remove".equals(type)) {
                 NowBarPublisher.remove(appCtx, obj.optString("key", "default"));
@@ -296,6 +304,27 @@ public final class RfcommClientService {
         } catch (Exception e) {
             Log.w(TAG, "handleIncoming error: " + e.getMessage(), e);
         }
+    }
+
+    public static void sendSleepState(Context ctx) {
+        Context c = (ctx != null) ? ctx.getApplicationContext() : appCtx;
+        if (c == null) return;
+        boolean sleeping = SleepModeMonitor.isEffectiveSleeping(c);
+        boolean allowCritical = WatchSettings.isSleepAllowCritical(c);
+        String reason = SleepModeMonitor.getReason(c);
+        if (sleeping) {
+            NowBarPublisher.clearNonCriticalForSleep(c, allowCritical);
+        }
+        if (activeOut == null) return;
+        try {
+            JSONObject obj = new JSONObject();
+            obj.put("type", "sleep_state");
+            obj.put("sleeping", sleeping);
+            obj.put("allowCritical", allowCritical);
+            obj.put("reason", reason);
+            sendJson(obj);
+            FileLogger.i(TAG, "Sent sleep_state sleeping=" + sleeping + " allowCritical=" + allowCritical + " reason=" + reason);
+        } catch (Exception ignored) {}
     }
 
     public static boolean sendJson(JSONObject obj) {

@@ -149,4 +149,5 @@
     <string name="btn_onboard_nls">🔔 開啟通知存取設定</string>
     <string name="btn_download_watch_apk">⬇ 下載手錶 APK</string>
     <string name="btn_got_it">我知道了</string>
+    <string name="status_sleep_paused"> · 🌙 手錶睡眠模式靜音中</string>
 </resources>

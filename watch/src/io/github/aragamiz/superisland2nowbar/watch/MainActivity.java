@@ -37,6 +37,8 @@ public class MainActivity extends Activity {
     private Button permBtn;
     private TextView styleCircBtn;
     private TextView styleCardBtn;
+    private Button sleepPauseBtn;
+    private Button sleepCritBtn;
     private TextView debugToggle;
     private LinearLayout debugBody;
     private boolean debugExpanded = false;
@@ -137,6 +139,29 @@ public class MainActivity extends Activity {
         seg.addView(styleCardBtn, weightLp(dp(2), 0));
         uiCard.addView(seg);
         root.addView(uiCard);
+
+        // 2b. Sleep Quiet Sync Card
+        LinearLayout sleepCard = makeCard();
+        sleepCard.addView(sectionLabel(getString(R.string.sec_sleep_mode)));
+        sleepPauseBtn = makeActionBtn("", false, () -> {
+            boolean next = !WatchSettings.isSleepPauseEnabled(this);
+            WatchSettings.setSleepPauseEnabled(this, next);
+            RfcommClientService.sendSleepState(this);
+            toast(getString(next ? R.string.toast_sleep_pause_on : R.string.toast_sleep_pause_off));
+        });
+        sleepCard.addView(sleepPauseBtn);
+
+        sleepCritBtn = makeActionBtn("", false, () -> {
+            boolean next = !WatchSettings.isSleepAllowCritical(this);
+            WatchSettings.setSleepAllowCritical(this, next);
+            RfcommClientService.sendSleepState(this);
+            toast(getString(next ? R.string.toast_sleep_crit_on : R.string.toast_sleep_crit_off));
+        });
+        LinearLayout.LayoutParams sclp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        sclp.topMargin = dp(5);
+        sleepCard.addView(sleepCritBtn, sclp);
+        root.addView(sleepCard);
 
         // 3. Collapsible Debug & QA Card
         LinearLayout dbgCard = makeCard();
@@ -472,6 +497,9 @@ public class MainActivity extends Activity {
     private void refresh() {
         boolean btOk = RfcommClientService.hasBluetoothPermission(this);
         String btState = btOk ? RfcommClientService.statusText : getString(R.string.state_bt_ungranted);
+        if (SleepModeMonitor.isEffectiveSleeping(this)) {
+            btState = btState + " · " + getString(R.string.state_sleep_paused);
+        }
         statusInfo.setText(getString(R.string.status_fmt, btState, NowBarPublisher.lastShort));
         if (permBtn != null) {
             permBtn.setVisibility(missingRuntimePermissions().isEmpty() ? View.GONE : View.VISIBLE);
@@ -481,6 +509,19 @@ public class MainActivity extends Activity {
         styleCircBtn.setBackground(roundBg(circ ? C_ACCENT : Color.TRANSPARENT, 0, dp(99)));
         styleCardBtn.setTextColor(!circ ? Color.WHITE : C_SUB);
         styleCardBtn.setBackground(roundBg(!circ ? C_ACCENT : Color.TRANSPARENT, 0, dp(99)));
+
+        if (sleepPauseBtn != null) {
+            boolean pauseOn = WatchSettings.isSleepPauseEnabled(this);
+            sleepPauseBtn.setText(getString(pauseOn ? R.string.sw_sleep_pause_on : R.string.sw_sleep_pause_off));
+            sleepPauseBtn.setBackground(roundBg(pauseOn ? 0xFF1D4ED8 : 0xFF1D2536, pauseOn ? C_ACCENT : C_BORDER, dp(14)));
+        }
+        if (sleepCritBtn != null) {
+            boolean pauseOn = WatchSettings.isSleepPauseEnabled(this);
+            boolean critOn = WatchSettings.isSleepAllowCritical(this);
+            sleepCritBtn.setVisibility(pauseOn ? View.VISIBLE : View.GONE);
+            sleepCritBtn.setText(getString(critOn ? R.string.sw_sleep_crit_on : R.string.sw_sleep_crit_off));
+            sleepCritBtn.setBackground(roundBg(critOn ? 0xFF164E63 : 0xFF1D2536, critOn ? 0xFF22D3EE : C_BORDER, dp(14)));
+        }
     }
 
     private LinearLayout makeCard() {

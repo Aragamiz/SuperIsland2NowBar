@@ -34,7 +34,20 @@ public final class NowBarPublisher {
     private static final int BASE_ID = 2000;
 
     private static final Map<String, Integer> keyToId = new ConcurrentHashMap<>();
+    private static final Map<String, String> lastPostSigByKey = new ConcurrentHashMap<>();
+    private static final Map<String, CachedArt> artCacheByKey = new ConcurrentHashMap<>();
     private static int nextId = BASE_ID;
+
+    private static final class CachedArt {
+        final String hash;
+        final Bitmap raw;
+        final String b64;
+        CachedArt(String hash, Bitmap raw, String b64) {
+            this.hash = hash;
+            this.raw = raw;
+            this.b64 = b64;
+        }
+    }
     private static final java.util.concurrent.ExecutorService EVICT_POOL =
             java.util.concurrent.Executors.newSingleThreadExecutor();
     private static final java.util.concurrent.atomic.AtomicInteger CLEAR_GEN =
@@ -90,6 +103,8 @@ public final class NowBarPublisher {
         }
         String colorHex = j.optString("colorReach", "");
         String iconB64 = j.optString("iconB64", "");
+        String iconHash = j.optString("iconHash", "");
+        boolean iconReuse = j.optBoolean("iconReuse", false);
         int timerMode = j.optInt("timerMode", 0);
         long timerWallMs = j.optLong("timerWallMs", 0L);
         long phoneNowMs = j.optLong("phoneNowMs", System.currentTimeMillis());
@@ -110,15 +125,39 @@ public final class NowBarPublisher {
             }
         }
 
+        String scene = j.optString("scene", "");
+        int accentColor = parseColorOrDefault(colorHex, 0xFF3482FF);
+        CachedArt cachedArt = artCacheByKey.get(key);
+        if (iconReuse && iconB64.isEmpty() && cachedArt != null
+                && (iconHash.isEmpty() || iconHash.equals(cachedArt.hash))) {
+            iconB64 = cachedArt.b64;
+        }
+        String sigArt = !iconHash.isEmpty() ? iconHash
+                : (iconB64.isEmpty() ? "" : (iconB64.length() + ":" + iconB64.hashCode()));
+        String postSig = appName + "|" + title + "|" + text + "|" + capsuleText + "|" + pct
+                + "|" + progressType + "|" + progressPoints + "|" + timerMode + "|" + timerWallMs
+                + "|" + accentColor + "|" + scene + "|" + sigArt;
+        if (!rawNative && postSig.equals(lastPostSigByKey.get(key)) && findActiveNotifId(ctx, key) >= 0) {
+            Log.d(TAG, "Skipped identical NowBar post key=" + key);
+            return;
+        }
+
         lastTitle = title;
         lastText = text;
         lastShort = capsuleText;
 
-        int accentColor = parseColorOrDefault(colorHex, 0xFF3482FF);
-
         // Keep unclipped raw bitmap for full-bleed blurred media backdrops; always circle-crop foreground logos & covers
-        Bitmap rawLogoBmp = decodeLogo(iconB64);
-        String scene = j.optString("scene", "");
+        Bitmap rawLogoBmp = null;
+        if (iconReuse && cachedArt != null && (iconHash.isEmpty() || iconHash.equals(cachedArt.hash))) {
+            rawLogoBmp = cachedArt.raw;
+        } else if (!iconB64.isEmpty()) {
+            rawLogoBmp = decodeLogo(iconB64);
+            if (rawLogoBmp != null) {
+                artCacheByKey.put(key, new CachedArt(iconHash, rawLogoBmp, iconB64));
+            }
+        } else {
+            artCacheByKey.remove(key);
+        }
         if (rawLogoBmp == null) {
             rawLogoBmp = drawFallbackBadge(appName, title, accentColor, scene);
         }
@@ -179,6 +218,7 @@ public final class NowBarPublisher {
 
         Bundle extraTag = new Bundle();
         extraTag.putString("si2nb_key", key);
+        extraTag.putString("si2nb_scene", scene);
         b.addExtras(extraTag);
 
         b.addAction(new Notification.Action.Builder(null, ctx.getString(R.string.notif_action_close), dismissPi).build());
@@ -255,10 +295,12 @@ public final class NowBarPublisher {
         NotificationManager nm = ctx.getSystemService(NotificationManager.class);
         if (nm != null) {
             recordMaxId(ctx, notifId);
+            lastPostSigByKey.put(key, postSig);
             nm.notify(notifId, b.build());
             FileLogger.init(ctx);
             FileLogger.i(TAG, "Posted NowBar id=" + notifId + " key=" + key
                     + " capsule=" + capsuleText + " logo=" + (logoBmp != null)
+                    + (iconReuse ? "(reused)" : "")
                     + " prog=" + pct + "% (" + progressType + ")");
         }
     }
@@ -495,6 +537,8 @@ public final class NowBarPublisher {
     public static void remove(Context ctx, String key, int hintNotifId) {
         if (key == null || key.isEmpty()) return;
         Integer id = keyToId.remove(key);
+        lastPostSigByKey.remove(key);
+        artCacheByKey.remove(key);
         NotificationManager nm = ctx.getSystemService(NotificationManager.class);
         if (nm == null) return;
         int cancelledCount = 0;
@@ -536,6 +580,31 @@ public final class NowBarPublisher {
         } catch (Exception ignored) {}
     }
 
+    public static void clearNonCriticalForSleep(Context ctx, boolean allowCritical) {
+        if (ctx == null) return;
+        if (!allowCritical) {
+            clearAll(ctx);
+            return;
+        }
+        NotificationManager nm = ctx.getSystemService(NotificationManager.class);
+        if (nm == null) return;
+        try {
+            for (StatusBarNotification sbn : nm.getActiveNotifications()) {
+                if (sbn == null || sbn.getNotification() == null) continue;
+                String cat = sbn.getNotification().category;
+                Bundle ex = sbn.getNotification().extras;
+                String sc = ex != null ? ex.getString("si2nb_scene", "") : "";
+                if (SleepModeMonitor.isCritical(sc, cat)) continue;
+                String k = ex != null ? ex.getString("si2nb_key", "") : "";
+                if (!k.isEmpty()) {
+                    remove(ctx, k, sbn.getId());
+                } else {
+                    nm.cancel(sbn.getTag(), sbn.getId());
+                }
+            }
+        } catch (Throwable ignored) {}
+    }
+
     public static void clearAll(Context ctx) {
         final Context appCtx = ctx.getApplicationContext();
         final int myClearGen = CLEAR_GEN.incrementAndGet();
@@ -555,6 +624,8 @@ public final class NowBarPublisher {
             } catch (Throwable ignored) {}
         }
         keyToId.clear();
+        lastPostSigByKey.clear();
+        artCacheByKey.clear();
         nextId = BASE_ID;
         final int endId = Math.min(BASE_ID + 40, Math.max(BASE_ID + 28, maxTracked + 2));
         EVICT_POOL.execute(() -> {
