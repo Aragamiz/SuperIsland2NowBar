@@ -2,7 +2,7 @@
 > **Active Testing · OPPO / OnePlus (ColorOS) & Samsung (One UI / Galaxy Watch)**
 > - **OPPO / OnePlus (ColorOS 15/16 Fluid Cloud)**: Actively testing on the [`feat/coloros-fluid-cloud`](https://github.com/Aragamiz/SuperIsland2NowBar/tree/feat/coloros-fluid-cloud) branch (`ColorOsFluidPlugin v0.2.1-beta`, tracking [Issue #3](https://github.com/Aragamiz/SuperIsland2NowBar/issues/3) — see [ColorOS 15/16 Research & Plugin SPI](https://github.com/Aragamiz/SuperIsland2NowBar/blob/feat/coloros-fluid-cloud/docs/coloros_fluid_cloud_2026-12-19.md)).
 > - **Samsung (Galaxy Watch7/8 · One UI Watch)**: Actively testing cross-device forwarding, Sleep Mode auto-pause, and Now Bar styling (companion phone/One UI testing welcome).
-> - *Xiaomi HyperOS 4 Super Island & Android Live Updates remain the primary baseline (`v0.9.1`).*
+> - *Xiaomi HyperOS 4 Super Island & Android Live Updates remain the primary baseline (`v0.9.2`).*
 
 <div align="center">
 
@@ -19,7 +19,7 @@ Stage 1 Watchface Pill & Icon-Only · Stage 2 ExpandView2 w/ Blurred Album Backd
 [**Quick Start**](./docs/tester_quickstart.md) · [**Phone Guide**](./docs/phone_guide.md) · [**Watch Guide**](./docs/watch_guide.md) · [**ColorOS Research (12-19)**](https://github.com/Aragamiz/SuperIsland2NowBar/blob/feat/coloros-fluid-cloud/docs/coloros_fluid_cloud_2026-12-19.md) · [**Three-State UI Prototype**](./ui_prototype/README.md) · [**Releases**](https://github.com/Aragamiz/SuperIsland2NowBar/releases)
 
 <p>
-  <img src="https://img.shields.io/badge/Version-0.9.1-0ea5e9?style=flat-square" alt="Version 0.9.1" />
+  <img src="https://img.shields.io/badge/Version-0.9.2-0ea5e9?style=flat-square" alt="Version 0.9.2" />
   <img src="https://img.shields.io/badge/Phone-HyperOS%204%20%7C%20ColorOS%20(Beta)%20%7C%20Android%2014--17-1e293b?style=flat-square" alt="Phone Platform" />
   <img src="https://img.shields.io/badge/Watch-One%20UI%208%20Watch%20%7C%20Wear%20OS%206-0f172a?style=flat-square" alt="Watch Platform" />
   <img src="https://img.shields.io/badge/Rootless-Dual--End%20RFCOMM-2563eb?style=flat-square" alt="Rootless Dual-End RFCOMM" />
@@ -34,7 +34,7 @@ Stage 1 Watchface Pill & Icon-Only · Stage 2 ExpandView2 w/ Blurred Album Backd
 
 > **Project Status & Trademark Disclaimer**
 >
-> **🚧 Current Status (`v0.9.1` · Active Testing)**: Core dual-end Bluetooth RFCOMM transport, three-stage Now Bar rendering, MediaSession album-cover backdrops, rule-based IM island forwarding, and **Sleep Mode auto-pause / low-power anti-spam** are working cleanly; the `feat/coloros-fluid-cloud` branch ships `ColorOsFluidPlugin v0.2.1-beta` for ongoing real-device testing.
+> **🚧 Current Status (`v0.9.2` · Active Testing)**: Core dual-end Bluetooth RFCOMM transport, three-stage Now Bar rendering, MediaSession album-cover backdrops, rule-based IM island forwarding, and **Sleep Mode auto-pause / low-power anti-spam** are working cleanly; the `feat/coloros-fluid-cloud` branch ships `ColorOsFluidPlugin v0.2.1-beta` for ongoing real-device testing.
 > **SuperIsland2NowBar is an independent open-source project and is not affiliated with, sponsored by, or endorsed by Xiaomi Inc., OPPO / OnePlus, Samsung Electronics, or Google LLC.**
 
 ---
@@ -52,7 +52,7 @@ Stage 1 Watchface Pill & Icon-Only · Stage 2 ExpandView2 w/ Blurred Album Backd
   - Covers delivery fulfillment (Meituan 350m ETA & 5-stage nodes), ride-hailing (Didi), turn-by-turn navigation (Amap), parcel pickup (Cainiao 4-node code), QSR pickup (McDonald's order code), music playback (NetEase Cloud Music album cover forwarding), audio recorder (low-power pseudo-random static waveform with zero artificial progress bar), timers/stopwatch, calendar, weather alerts, OTA downloads, and 120W SuperCharge.
 - **Rootless Smart IM Chat-to-Island Engine (`ChatIslandRuleEngine`)**:
   - Built-in presets for **19 global messaging apps** (WeChat, QQ, Telegram, WhatsApp, Discord, Slack, Line, Teams, etc.) plus automatic installed-app discovery; supports **Convert All** or **Keyword Rule Mode** (coexisting include & exclude keyword lists, defaulting to `@`, `ok`, and multilingual time expressions such as `14:30` / `tomorrow` / `明天`).
-- **Sleep Mode Auto-Pause & Low-Power Transport (New in `v0.9.1`)**:
+- **Sleep Mode Auto-Pause & Low-Power Transport (New in `v0.9.2`)**:
   - Watch-side `SleepModeMonitor` watches `setting_bedtime_mode_running_state` via zero-polling `ContentObserver` and syncs `sleep_state` to the phone, suppressing non-critical updates at the source before Bluetooth encoding while **keeping `alarm` / `call` (`isCritical`) active**.
   - `MediaIslandBridge` adds `180ms` burst coalescing, progress throttling (`8%` / `≥12s`, 5s seek bypass), and bitmap-fingerprint `iconReuse` paired with watch-side `NowBarPublisher` cover caching and duplicate skipping. Also fixes dark-mode `EditText` black text and excludes Watch companion package echoes.
 - **Globalized 4-Language UI · Redesigned Settings · Embedded 20-Scene Web Debugger**:

@@ -130,9 +130,9 @@ public final class LogoGenerator {
         return clipToCircleBitmap(bmp);
     }
 
-    /** Extracts a 48x48 PNG Base64 icon for any installed app package. */
+    /** Extracts a 96x96 PNG Base64 icon for any installed app package. */
     public static String appIconToBase64(Context ctx, String pkg) {
-        Bitmap bmp = loadAppIconBitmap(ctx, pkg, 48);
+        Bitmap bmp = loadAppIconBitmap(ctx, pkg, 96);
         return bitmapToBase64(bmp);
     }
 
@@ -145,11 +145,11 @@ public final class LogoGenerator {
         int bgColor = parseColorOrDefault(colorHex, 0xFF3482FF);
         int fgColor = isLightColor(bgColor) ? 0xFF1F2937 : Color.WHITE;
         if ("monogram".equals(logoMode)) {
-            return bitmapToBase64(drawMonogramLogo(appLabel, bgColor, fgColor, 48));
+            return bitmapToBase64(drawMonogramLogo(appLabel, bgColor, fgColor, 96));
         }
-        Bitmap real = loadAppIconBitmap(ctx, pkg, 48);
+        Bitmap real = loadAppIconBitmap(ctx, pkg, 96);
         if (real != null) return bitmapToBase64(real);
-        return bitmapToBase64(drawMonogramLogo(appLabel, bgColor, fgColor, 48));
+        return bitmapToBase64(drawMonogramLogo(appLabel, bgColor, fgColor, 96));
     }
 
     /** Draws a crisp brand-accent circle + first glyph monogram bitmap. */
@@ -203,7 +203,14 @@ public final class LogoGenerator {
         }
         Bitmap bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bmp);
-        d.setBounds(0, 0, size, size);
+        if (android.os.Build.VERSION.SDK_INT >= 26
+                && d instanceof android.graphics.drawable.AdaptiveIconDrawable) {
+            // Trim outer 18/108 adaptive icon bleed so the safe-zone glyph fills the circle crisply.
+            int bleed = Math.round(size * 0.16f);
+            d.setBounds(-bleed, -bleed, size + bleed, size + bleed);
+        } else {
+            d.setBounds(0, 0, size, size);
+        }
         d.draw(c);
         return clipToCircleBitmap(bmp);
     }
