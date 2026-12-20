@@ -100,9 +100,17 @@ public class SuperIslandListenerService extends NotificationListenerService {
         super.onListenerDisconnected();
     }
 
+    private static boolean isIgnoredSelfOrWearPkg(String pkg) {
+        if (pkg == null) return true;
+        return pkg.startsWith("com.samsung.wearable.")
+                || pkg.startsWith("com.samsung.android.app.watchmanager")
+                || pkg.equals("com.samsung.android.gearoplugin")
+                || pkg.startsWith("io.github.aragamiz.superisland2nowbar.");
+    }
+
     @Override
     public void onNotificationPosted(StatusBarNotification sbn) {
-        if (sbn == null || getPackageName().equals(sbn.getPackageName())) return;
+        if (sbn == null || isIgnoredSelfOrWearPkg(sbn.getPackageName())) return;
         processPosted(sbn, false, false);
     }
 
@@ -117,7 +125,9 @@ public class SuperIslandListenerService extends NotificationListenerService {
         cancelExpiryTask(key);
         if (activeIslands.remove(key) != null) {
             Log.i(TAG, "Island REMOVED: " + key);
-            sendRemoveToWatch(key);
+            if (!RfcommServerService.isWatchSleeping()) {
+                sendRemoveToWatch(key);
+            }
         }
     }
 
@@ -172,7 +182,7 @@ public class SuperIslandListenerService extends NotificationListenerService {
             if (list == null) return;
             Log.i(TAG, "Scanning " + list.length + " active notifications (force=" + forceSend + ")");
             for (StatusBarNotification sbn : list) {
-                if (sbn != null && !getPackageName().equals(sbn.getPackageName())) {
+                if (sbn != null && !isIgnoredSelfOrWearPkg(sbn.getPackageName())) {
                     processPosted(sbn, forceSend, clearDismissed);
                 }
             }
@@ -243,19 +253,18 @@ public class SuperIslandListenerService extends NotificationListenerService {
             FileLogger.i(TAG, "RAW_FOCUS [" + sbn.getPackageName() + "]: " + rawFocus);
         }
 
-        try {
-            String logoMode = ChatIslandRuleEngine.getLogoMode(this);
-            String iconB64 = LogoGenerator.resolveBadgeIconBase64(
-                    this, sbn.getPackageName(), appLabel, payload.optString("colorReach", ""), logoMode);
-            if (!iconB64.isEmpty()) payload.put("iconB64", iconB64);
-        } catch (Exception ignored) {}
-
         String prev = lastSignatureByKey.get(key);
         activeIslands.put(key, payload);
         if (hasAutoExpire) {
             scheduleExpiryTask(key, sbn.getPostTime(), sig, expireAtMs - now);
         } else {
             cancelExpiryTask(key);
+        }
+        String scene = payload.optString("scene", "");
+        String category = payload.optString("category", "");
+        if (RfcommServerService.shouldSuppressForSleep(scene, category)) {
+            lastSignatureByKey.remove(key);
+            return;
         }
         if (!forceSend && sig.equals(prev)) {
             return;
@@ -264,6 +273,12 @@ public class SuperIslandListenerService extends NotificationListenerService {
         if (!forceSend && lastSent != null && (now - lastSent) < MIN_UPDATE_INTERVAL_MS) {
             return;
         }
+        try {
+            String logoMode = ChatIslandRuleEngine.getLogoMode(this);
+            String iconB64 = LogoGenerator.resolveBadgeIconBase64(
+                    this, sbn.getPackageName(), appLabel, payload.optString("colorReach", ""), logoMode);
+            if (!iconB64.isEmpty()) payload.put("iconB64", iconB64);
+        } catch (Exception ignored) {}
         lastSignatureByKey.put(key, sig);
         if (tm != 0 && sigWall > 0L) {
             lastTimerWallByKey.put(key, sigWall);

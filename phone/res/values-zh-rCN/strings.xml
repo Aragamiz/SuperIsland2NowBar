@@ -149,4 +149,5 @@
     <string name="btn_onboard_nls">🔔 打开通知访问设置</string>
     <string name="btn_download_watch_apk">⬇ 下载手表 APK</string>
     <string name="btn_got_it">我知道了</string>
+    <string name="status_sleep_paused"> · 🌙 手表睡眠模式静默中</string>
 </resources>

@@ -66,4 +66,14 @@
     <string name="btn_grant_permissions">🔐 申請附近裝置與通知權限</string>
     <string name="toast_perms_ready">權限已就緒</string>
     <string name="state_bt_ungranted">未授權附近裝置</string>
+    <string name="sec_sleep_mode">睡眠模式靜音</string>
+    <string name="sw_sleep_pause_on">🌙 睡眠模式自動暫停: 開</string>
+    <string name="sw_sleep_pause_off">🌙 睡眠模式自動暫停: 關</string>
+    <string name="sw_sleep_crit_on">⏰ 睡眠時放行鬧鐘/來電: 開</string>
+    <string name="sw_sleep_crit_off">⏰ 睡眠時放行鬧鐘/來電: 關</string>
+    <string name="state_sleep_paused">🌙 睡眠模式已靜音</string>
+    <string name="toast_sleep_pause_on">已開啟：睡眠模式期間通知手機暫停傳送</string>
+    <string name="toast_sleep_pause_off">已關閉睡眠模式靜音</string>
+    <string name="toast_sleep_crit_on">睡眠期間仍放行鬧鐘與來電</string>
+    <string name="toast_sleep_crit_off">睡眠期間攔截全部實況窗</string>
 </resources>

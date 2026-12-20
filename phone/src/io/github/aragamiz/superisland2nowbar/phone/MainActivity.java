@@ -936,6 +936,9 @@ public class MainActivity extends Activity {
         String btTitle = !btOk
                 ? getString(R.string.state_bt_ungranted)
                 : (connected ? getString(R.string.status_connected_fmt, RfcommServerService.statusText) : RfcommServerService.statusText);
+        if (connected && RfcommServerService.isWatchSleeping()) {
+            btTitle = btTitle + getString(R.string.status_sleep_paused);
+        }
         statusTitleView.setText(btTitle);
 
         String permText;
@@ -1075,8 +1078,15 @@ public class MainActivity extends Activity {
     }
 
     private EditText makeDialogEditText(String initial, String hint) {
-        EditText et = new EditText(this);
+        android.view.ContextThemeWrapper darkCtx = new android.view.ContextThemeWrapper(
+                this, android.R.style.Theme_DeviceDefault_Dialog);
+        EditText et = new EditText(darkCtx);
         et.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        et.setTextColor(Color.WHITE);
+        et.setHintTextColor(0xFF94A3B8);
+        et.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        et.setPadding(dp(12), dp(10), dp(12), dp(10));
+        et.setBackground(roundBg(0xFF0E1522, C_CARD_BORDER, dp(10)));
         et.setText(initial);
         et.setHint(hint);
         return et;

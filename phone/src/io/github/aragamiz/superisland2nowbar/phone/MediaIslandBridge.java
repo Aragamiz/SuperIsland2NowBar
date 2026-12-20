@@ -25,6 +25,9 @@ public final class MediaIslandBridge {
     private static final String TAG = "SI2NB_Media";
     private static final String MEDIA_KEY_PREFIX = "media_session::";
     private static final long MIN_SYNC_INTERVAL_MS = 2500L;
+    private static final long MIN_PROGRESS_INTERVAL_MS = 12000L;
+    private static final int MIN_PROGRESS_PCT_STEP = 8;
+    private static final long COALESCE_DELAY_MS = 180L;
 
     private static volatile boolean started = false;
     private static MediaSessionManager msm;
@@ -32,10 +35,17 @@ public final class MediaIslandBridge {
     private static final Map<String, MediaController.Callback> registeredCallbacks = new ConcurrentHashMap<>();
     private static final Map<String, MediaController> activeControllers = new ConcurrentHashMap<>();
     private static String lastActiveKey = null;
-    private static String lastSongTitle = "";
+    private static String lastTrackId = "";
     private static String lastSignature = "";
+    private static int lastSentState = PlaybackState.STATE_NONE;
+    private static int lastSentPct = -1;
+    private static long lastPosMs = 0L;
+    private static long lastPosWallMs = 0L;
     private static long lastSentAt = 0L;
+    private static String lastArtKey = "";
+    private static String lastArtHash = "";
     private static Handler mainHandler;
+    private static Runnable pendingPushTask;
     private static Context appCtx;
 
     private static final MediaSessionManager.OnActiveSessionsChangedListener SESSIONS_LISTENER =
@@ -64,12 +74,25 @@ public final class MediaIslandBridge {
         }
     }
 
+    public static synchronized void clearSessionCache() {
+        lastSignature = "";
+        lastArtKey = "";
+        lastArtHash = "";
+        lastSentPct = -1;
+        lastSentState = PlaybackState.STATE_NONE;
+        if (mainHandler != null && pendingPushTask != null) {
+            mainHandler.removeCallbacks(pendingPushTask);
+            pendingPushTask = null;
+        }
+    }
+
     public static synchronized void stop() {
         started = false;
         try {
             if (msm != null) msm.removeOnActiveSessionsChangedListener(SESSIONS_LISTENER);
         } catch (Throwable ignored) {}
         clearCallbacks();
+        clearSessionCache();
         if (lastActiveKey != null) {
             sendRemove(lastActiveKey);
             lastActiveKey = null;
@@ -80,8 +103,8 @@ public final class MediaIslandBridge {
         if (!started || msm == null || listenerComp == null) return;
         try {
             List<MediaController> list = msm.getActiveSessions(listenerComp);
-            if (force) lastSignature = "";
-            onSessionsChanged(list);
+            if (force) clearSessionCache();
+            onSessionsChanged(list, force);
         } catch (Throwable ignored) {}
     }
 
@@ -97,12 +120,16 @@ public final class MediaIslandBridge {
     }
 
     private static synchronized void onSessionsChanged(List<MediaController> controllers) {
+        onSessionsChanged(controllers, false);
+    }
+
+    private static synchronized void onSessionsChanged(List<MediaController> controllers, boolean bypassArtCache) {
         clearCallbacks();
         if (appCtx == null || !ChatIslandRuleEngine.isMediaEnabled(appCtx)) {
             if (lastActiveKey != null) {
                 sendRemove(lastActiveKey);
                 lastActiveKey = null;
-                lastSignature = "";
+                clearSessionCache();
             }
             return;
         }
@@ -110,7 +137,7 @@ public final class MediaIslandBridge {
             if (lastActiveKey != null) {
                 sendRemove(lastActiveKey);
                 lastActiveKey = null;
-                lastSignature = "";
+                clearSessionCache();
             }
             return;
         }
@@ -121,12 +148,12 @@ public final class MediaIslandBridge {
             MediaController.Callback cb = new MediaController.Callback() {
                 @Override
                 public void onPlaybackStateChanged(PlaybackState state) {
-                    pushController(mc, false);
+                    schedulePush(mc);
                 }
 
                 @Override
                 public void onMetadataChanged(MediaMetadata metadata) {
-                    pushController(mc, true);
+                    schedulePush(mc);
                 }
             };
             try {
@@ -137,12 +164,24 @@ public final class MediaIslandBridge {
         }
 
         if (primary != null) {
-            pushController(primary, false);
+            pushController(primary, bypassArtCache, bypassArtCache);
         } else if (lastActiveKey != null) {
             sendRemove(lastActiveKey);
             lastActiveKey = null;
-            lastSignature = "";
+            clearSessionCache();
         }
+    }
+
+    private static synchronized void schedulePush(final MediaController mc) {
+        if (mc == null || mainHandler == null) return;
+        if (pendingPushTask != null) {
+            mainHandler.removeCallbacks(pendingPushTask);
+        }
+        pendingPushTask = () -> {
+            pendingPushTask = null;
+            pushController(mc, false, false);
+        };
+        mainHandler.postDelayed(pendingPushTask, COALESCE_DELAY_MS);
     }
 
     private static MediaController pickPrimaryController(List<MediaController> list) {
@@ -161,7 +200,7 @@ public final class MediaIslandBridge {
         return pausedCandidate;
     }
 
-    private static void pushController(MediaController mc, boolean force) {
+    private static void pushController(MediaController mc, boolean force, boolean forceArtUpload) {
         if (appCtx == null || !ChatIslandRuleEngine.isMediaEnabled(appCtx)) return;
         MediaMetadata meta = mc.getMetadata();
         PlaybackState ps = mc.getPlaybackState();
@@ -172,35 +211,68 @@ public final class MediaIslandBridge {
 
         if (state != PlaybackState.STATE_PLAYING && state != PlaybackState.STATE_PAUSED && state != PlaybackState.STATE_BUFFERING) {
             if (key.equals(lastActiveKey)) {
-                sendRemove(key);
+                if (!RfcommServerService.shouldSuppressForSleep("media", Notification.CATEGORY_TRANSPORT)) {
+                    sendRemove(key);
+                }
                 lastActiveKey = null;
-                lastSignature = "";
+                clearSessionCache();
             }
             return;
         }
 
-        String song = safeStr(meta.getString(MediaMetadata.METADATA_KEY_TITLE));
+        if (RfcommServerService.shouldSuppressForSleep("media", Notification.CATEGORY_TRANSPORT)) {
+            lastSignature = "";
+            lastArtKey = "";
+            return;
+        }
+
+        String song = normalizeMediaText(safeStr(meta.getString(MediaMetadata.METADATA_KEY_TITLE)));
         String artist = safeStr(meta.getString(MediaMetadata.METADATA_KEY_ARTIST));
         if (artist.isEmpty()) artist = safeStr(meta.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST));
-        String album = safeStr(meta.getString(MediaMetadata.METADATA_KEY_ALBUM));
+        artist = normalizeMediaText(artist);
+        String album = normalizeMediaText(safeStr(meta.getString(MediaMetadata.METADATA_KEY_ALBUM)));
         long durationMs = Math.max(0L, meta.getLong(MediaMetadata.METADATA_KEY_DURATION));
         long posMs = ps != null ? Math.max(0L, ps.getPosition()) : 0L;
         if (song.isEmpty()) return;
 
         int pct = (durationMs > 0) ? (int) Math.max(0, Math.min(100, Math.round(posMs * 100.0 / durationMs))) : -1;
         boolean playing = state == PlaybackState.STATE_PLAYING || state == PlaybackState.STATE_BUFFERING;
-        String sig = pkg + "|" + song + "|" + artist + "|" + album + "|" + state + "|" + (pct / 3);
+        String trackId = pkg + "|" + song + "|" + artist + "|" + album;
+        boolean trackChanged = !trackId.equals(lastTrackId);
+        int pctBucket = (pct < 0) ? -1 : (pct / MIN_PROGRESS_PCT_STEP);
+        String sig = trackId + "|" + state + "|" + pctBucket;
         long now = System.currentTimeMillis();
-        if (!force && sig.equals(lastSignature)) return;
-        if (!force && key.equals(lastActiveKey) && song.equals(lastSongTitle) && (now - lastSentAt) < MIN_SYNC_INTERVAL_MS) return;
-        if (!force && song.equals(lastSongTitle) && (now - lastSentAt) < 400L) return;
+
+        if (!force && !trackChanged) {
+            if (sig.equals(lastSignature)) return;
+            boolean stateChanged = state != lastSentState;
+            boolean seekJump = false;
+            if (!stateChanged && playing && lastPosWallMs > 0L) {
+                long expectedPos = lastPosMs + Math.max(0L, now - lastPosWallMs);
+                seekJump = Math.abs(posMs - expectedPos) > 5000L;
+            }
+            if (!stateChanged && !seekJump) {
+                if ((now - lastSentAt) < MIN_PROGRESS_INTERVAL_MS) return;
+                if (pct >= 0 && lastSentPct >= 0 && Math.abs(pct - lastSentPct) < MIN_PROGRESS_PCT_STEP) return;
+            } else if ((now - lastSentAt) < 400L) {
+                return;
+            }
+        } else if (!force && (now - lastSentAt) < 400L && key.equals(lastActiveKey)) {
+            return;
+        }
 
         if (lastActiveKey != null && !lastActiveKey.equals(key)) {
             sendRemove(lastActiveKey);
+            lastArtKey = "";
+            lastArtHash = "";
         }
         lastActiveKey = key;
-        lastSongTitle = song;
+        lastTrackId = trackId;
         lastSignature = sig;
+        lastSentState = state;
+        lastSentPct = pct;
+        lastPosMs = posMs;
+        lastPosWallMs = now;
         lastSentAt = now;
 
         String appLabel = resolveMediaAppLabel(pkg);
@@ -219,19 +291,34 @@ public final class MediaIslandBridge {
         }
 
         String iconB64 = "";
+        String artHash = "";
+        boolean iconReuse = false;
         String logoMode = ChatIslandRuleEngine.getLogoMode(appCtx);
         if (!"monogram".equals(logoMode)) {
             Bitmap art = meta.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
             if (art == null) art = meta.getBitmap(MediaMetadata.METADATA_KEY_ART);
             if (art != null) {
-                Bitmap scaled = Bitmap.createScaledBitmap(art, 128, 128, true);
-                java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
-                scaled.compress(Bitmap.CompressFormat.JPEG, 82, bos);
-                iconB64 = android.util.Base64.encodeToString(bos.toByteArray(), android.util.Base64.NO_WRAP);
+                artHash = computeBitmapFingerprint(art);
+                if (!forceArtUpload && !artHash.isEmpty()
+                        && key.equals(lastArtKey) && artHash.equals(lastArtHash)) {
+                    iconReuse = true;
+                } else {
+                    Bitmap scaled = Bitmap.createScaledBitmap(art, 128, 128, true);
+                    java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+                    scaled.compress(Bitmap.CompressFormat.JPEG, 82, bos);
+                    iconB64 = android.util.Base64.encodeToString(bos.toByteArray(), android.util.Base64.NO_WRAP);
+                    lastArtKey = key;
+                    lastArtHash = artHash;
+                }
+            } else {
+                lastArtKey = "";
+                lastArtHash = "";
             }
         }
-        if (iconB64.isEmpty()) {
+        if (iconB64.isEmpty() && !iconReuse) {
             iconB64 = LogoGenerator.resolveBadgeIconBase64(appCtx, pkg, appLabel, colorHex, logoMode);
+            lastArtKey = "";
+            lastArtHash = "";
         }
 
         try {
@@ -252,7 +339,13 @@ public final class MediaIslandBridge {
             j.put("progressPoints", -1);
             j.put("progressType", pct >= 0 ? "continuous" : "none");
             j.put("colorReach", colorHex);
-            j.put("iconB64", iconB64);
+            if (iconReuse) {
+                j.put("iconReuse", true);
+                j.put("iconHash", artHash);
+            } else {
+                j.put("iconB64", iconB64);
+                if (!artHash.isEmpty()) j.put("iconHash", artHash);
+            }
             j.put("timerMode", 0);
             j.put("timerWallMs", 0L);
             j.put("phoneNowMs", now);
@@ -261,10 +354,39 @@ public final class MediaIslandBridge {
 
             SuperIslandListenerService.forwardCount++;
             SuperIslandListenerService.lastForwardedSummary = appLabel + " · " + song;
-            FileLogger.i(TAG, "Forwarding media [" + pkg + "] " + song + " by " + artist + " (" + pct + "%)");
+            FileLogger.i(TAG, "Forwarding media [" + pkg + "] " + song + " by " + artist
+                    + " (" + pct + "%" + (iconReuse ? ", coverReused" : "") + ")");
             RfcommServerService.sendJson(j);
         } catch (Exception e) {
             FileLogger.w(TAG, "pushController error: " + e.getMessage());
+        }
+    }
+
+    private static String normalizeMediaText(String s) {
+        if (s == null || s.isEmpty()) return "";
+        String out = s.replace("·后台听视频省流量", "")
+                .replace("·后台听", "")
+                .replace(" - 后台听视频省流量", "")
+                .trim();
+        return out;
+    }
+
+    private static String computeBitmapFingerprint(Bitmap bmp) {
+        if (bmp == null) return "";
+        try {
+            int w = bmp.getWidth();
+            int h = bmp.getHeight();
+            long hash = (w * 31L + h) * 131L;
+            int stepX = Math.max(1, w / 8);
+            int stepY = Math.max(1, h / 8);
+            for (int y = 0; y < h; y += stepY) {
+                for (int x = 0; x < w; x += stepX) {
+                    hash = hash * 31L + bmp.getPixel(x, y);
+                }
+            }
+            return Long.toHexString(hash);
+        } catch (Throwable t) {
+            return "";
         }
     }
 

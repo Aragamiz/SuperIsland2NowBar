@@ -66,4 +66,14 @@
     <string name="btn_grant_permissions">🔐 Grant Nearby Devices &amp; Notifications</string>
     <string name="toast_perms_ready">Permissions ready</string>
     <string name="state_bt_ungranted">Nearby Devices Not Granted</string>
+    <string name="sec_sleep_mode">Sleep Quiet Sync</string>
+    <string name="sw_sleep_pause_on">🌙 Pause in Sleep Mode: ON</string>
+    <string name="sw_sleep_pause_off">🌙 Pause in Sleep Mode: OFF</string>
+    <string name="sw_sleep_crit_on">⏰ Alarms &amp; Calls Bypass: ON</string>
+    <string name="sw_sleep_crit_off">⏰ Alarms &amp; Calls Bypass: OFF</string>
+    <string name="state_sleep_paused">🌙 Sleep Mode Paused</string>
+    <string name="toast_sleep_pause_on">Will pause islands during Sleep mode</string>
+    <string name="toast_sleep_pause_off">Disabled Sleep mode pause</string>
+    <string name="toast_sleep_crit_on">Alarms &amp; calls stay active in Sleep mode</string>
+    <string name="toast_sleep_crit_off">All islands muted during Sleep mode</string>
 </resources>

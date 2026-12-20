@@ -36,6 +36,12 @@ public class RfcommServerService extends Service {
     public static volatile String lastRttText = "-";
     private static volatile RfcommServerService instance;
     private static volatile boolean pendingWatchClear = false;
+    private static volatile boolean watchSleeping = false;
+    private static volatile boolean watchSleepAllowCritical = true;
+    private static volatile String watchSleepReason = "";
+    private static volatile boolean sleepStateReceivedInSession = false;
+    private static final android.os.Handler mainHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private volatile Runnable pendingReconnectSync;
 
     private volatile boolean running;
     private Thread acceptThread;
@@ -210,6 +216,9 @@ public class RfcommServerService extends Service {
         try (DataInputStream in = new DataInputStream(sock.getInputStream());
              DataOutputStream out = new DataOutputStream(sock.getOutputStream())) {
             activeOut = out;
+            watchSleeping = false;
+            sleepStateReceivedInSession = false;
+            MediaIslandBridge.clearSessionCache();
             if (pendingWatchClear) {
                 pendingWatchClear = false;
                 try {
@@ -224,8 +233,14 @@ public class RfcommServerService extends Service {
                     FileLogger.i(TAG, "Flushed queued island_clear_all on watch connect");
                 } catch (Exception ignored) {}
             } else {
-                // Push active non-expired / non-dismissed Super Islands upon watch connect
-                SuperIslandListenerService.syncOnReconnect();
+                // Wait briefly (~350ms) for Watch initial sleep_state handshake before syncing active islands
+                final Runnable syncTask = () -> {
+                    if (!sleepStateReceivedInSession && activeOut == out) {
+                        SuperIslandListenerService.syncOnReconnect();
+                    }
+                };
+                pendingReconnectSync = syncTask;
+                mainHandler.postDelayed(syncTask, 350L);
             }
             while (running) {
                 int len = in.readInt();
@@ -241,6 +256,12 @@ public class RfcommServerService extends Service {
         } catch (IOException e) {
             Log.i(TAG, "Session closed (" + devName + "): " + e.getMessage());
         } finally {
+            Runnable pr = pendingReconnectSync;
+            if (pr != null) mainHandler.removeCallbacks(pr);
+            pendingReconnectSync = null;
+            watchSleeping = false;
+            sleepStateReceivedInSession = false;
+            MediaIslandBridge.clearSessionCache();
             activeOut = null;
             activeSocket = null;
             closeQuietly(sock);
@@ -263,6 +284,27 @@ public class RfcommServerService extends Service {
                 long rtt = System.currentTimeMillis() - origTs;
                 lastRttText = rtt + " ms";
                 FileLogger.i(TAG, "PONG RTT = " + rtt + " ms");
+            } else if ("sleep_state".equals(type)) {
+                boolean wasSleeping = watchSleeping;
+                boolean firstInSession = !sleepStateReceivedInSession;
+                sleepStateReceivedInSession = true;
+                Runnable pr = pendingReconnectSync;
+                if (pr != null) mainHandler.removeCallbacks(pr);
+                pendingReconnectSync = null;
+
+                watchSleeping = obj.optBoolean("sleeping", false);
+                watchSleepAllowCritical = obj.optBoolean("allowCritical", true);
+                watchSleepReason = obj.optString("reason", "");
+                FileLogger.i(TAG, "Watch sleep_state sleeping=" + watchSleeping
+                        + " allowCritical=" + watchSleepAllowCritical + " reason=" + watchSleepReason);
+                if (watchSleeping) {
+                    MediaIslandBridge.clearSessionCache();
+                    if (firstInSession && watchSleepAllowCritical) {
+                        SuperIslandListenerService.syncOnReconnect();
+                    }
+                } else if (wasSleeping || firstInSession) {
+                    SuperIslandListenerService.syncOnReconnect();
+                }
             } else if ("island_dismiss".equals(type)) {
                 String key = obj.optString("key", "");
                 boolean clearPhone = ChatIslandRuleEngine.isClearPhoneOnWatchDismiss(this);
@@ -281,6 +323,22 @@ public class RfcommServerService extends Service {
     public static boolean isConnected() {
         RfcommServerService svc = instance;
         return svc != null && svc.activeOut != null;
+    }
+
+    public static boolean isWatchSleeping() {
+        return isConnected() && watchSleeping;
+    }
+
+    public static boolean shouldSuppressForSleep(String scene, String category) {
+        if (!isWatchSleeping()) return false;
+        if (watchSleepAllowCritical && isCritical(scene, category)) return false;
+        return true;
+    }
+
+    private static boolean isCritical(String scene, String category) {
+        if ("alarm".equals(scene) || "call".equals(scene)) return true;
+        return Notification.CATEGORY_ALARM.equals(category)
+                || Notification.CATEGORY_CALL.equals(category);
     }
 
     /** Sends island_clear_all immediately if connected, or queues it for the next Watch handshake. */
