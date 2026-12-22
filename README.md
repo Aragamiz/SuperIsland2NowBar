@@ -1,6 +1,6 @@
 > [!IMPORTANT]
 > **Active Testing · OPPO / OnePlus (ColorOS) & Samsung (One UI / Galaxy Watch)**
-> - **OPPO / OnePlus (ColorOS 15/16 Fluid Cloud)**: Actively testing on the [`feat/coloros-fluid-cloud`](https://github.com/Aragamiz/SuperIsland2NowBar/tree/feat/coloros-fluid-cloud) branch (`ColorOsFluidPlugin v0.2.1-beta`, tracking [Issue #3](https://github.com/Aragamiz/SuperIsland2NowBar/issues/3) — see [ColorOS 15/16 Research & Plugin SPI](https://github.com/Aragamiz/SuperIsland2NowBar/blob/feat/coloros-fluid-cloud/docs/coloros_fluid_cloud_2026-12-19.md)).
+> - **OPPO / OnePlus (ColorOS 15/16 Fluid Cloud)**: Actively testing on the [`feat/coloros-fluid-cloud`](https://github.com/Aragamiz/SuperIsland2NowBar/tree/feat/coloros-fluid-cloud) branch (`ColorOsFluidPlugin v0.2.2-beta`, tracking [Issue #3](https://github.com/Aragamiz/SuperIsland2NowBar/issues/3) — see [ColorOS 15/16 Research & Plugin SPI](./docs/coloros_fluid_cloud_2026-12-19.md)).
 > - **Samsung (Galaxy Watch7/8 · One UI Watch)**: Actively testing cross-device forwarding, Sleep Mode auto-pause, and Now Bar styling (companion phone/One UI testing welcome).
 > - *Xiaomi HyperOS 4 Super Island & Android Live Updates remain the primary baseline (`v0.9.2`).*
 
@@ -16,7 +16,7 @@
 
 Stage 1 Watchface Pill & Icon-Only · Stage 2 ExpandView2 w/ Blurred Album Backdrop · Stage 3 Circular Specular Progress Ring & Classic Card · 20-Scene Interactive Web Tuner · Smart IM Chat-to-Island · 4-Language UI
 
-[**Quick Start**](./docs/tester_quickstart.md) · [**Phone Guide**](./docs/phone_guide.md) · [**Watch Guide**](./docs/watch_guide.md) · [**ColorOS Research (12-19)**](https://github.com/Aragamiz/SuperIsland2NowBar/blob/feat/coloros-fluid-cloud/docs/coloros_fluid_cloud_2026-12-19.md) · [**Three-State UI Prototype**](./ui_prototype/README.md) · [**Releases**](https://github.com/Aragamiz/SuperIsland2NowBar/releases)
+[**Quick Start**](./docs/tester_quickstart.md) · [**Phone Guide**](./docs/phone_guide.md) · [**Watch Guide**](./docs/watch_guide.md) · [**ColorOS Research (12-19)**](./docs/coloros_fluid_cloud_2026-12-19.md) · [**Three-State UI Prototype**](./ui_prototype/README.md) · [**Releases**](https://github.com/Aragamiz/SuperIsland2NowBar/releases)
 
 <p>
   <img src="https://img.shields.io/badge/Version-0.9.2-0ea5e9?style=flat-square" alt="Version 0.9.2" />
@@ -34,7 +34,7 @@ Stage 1 Watchface Pill & Icon-Only · Stage 2 ExpandView2 w/ Blurred Album Backd
 
 > **Project Status & Trademark Disclaimer**
 >
-> **🚧 Current Status (`v0.9.2` · Active Testing)**: Core dual-end Bluetooth RFCOMM transport, three-stage Now Bar rendering, MediaSession album-cover backdrops, rule-based IM island forwarding, and **Sleep Mode auto-pause / low-power anti-spam** are working cleanly; the `feat/coloros-fluid-cloud` branch ships `ColorOsFluidPlugin v0.2.1-beta` for ongoing real-device testing.
+> **🚧 Current Status (`v0.9.2` · Active Testing)**: Core dual-end Bluetooth RFCOMM transport, three-stage Now Bar rendering, MediaSession album-cover backdrops, rule-based IM island forwarding, and **Sleep Mode auto-pause / low-power anti-spam** are working cleanly; the `feat/coloros-fluid-cloud` branch ships `ColorOsFluidPlugin v0.2.2-beta` for ongoing real-device testing.
 > **SuperIsland2NowBar is an independent open-source project and is not affiliated with, sponsored by, or endorsed by Xiaomi Inc., OPPO / OnePlus, Samsung Electronics, or Google LLC.**
 
 ---
@@ -169,7 +169,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\setup_adb.ps1 -PhoneSerial <p
 | **[Tester Quickstart](./docs/tester_quickstart.md)** | 5-minute dual-end setup, ADB installation & verification checklist |
 | **[Phone Guide](./docs/phone_guide.md)** | HyperOS notification access, anti-freeze policy & `RAW_FOCUS` capture export |
 | **[Watch Guide](./docs/watch_guide.md)** | Wireless ADB setup, CDM binding, Now Bar pill style toggle & log retrieval |
-| **[ColorOS 15/16 Fluid Cloud & Plugin SPI (2026-12-19)](https://github.com/Aragamiz/SuperIsland2NowBar/blob/feat/coloros-fluid-cloud/docs/coloros_fluid_cloud_2026-12-19.md)** | `feat/coloros-fluid-cloud` branch: Issue #3 root cause, COS 15/16 ROM diff, streaming plugin SPI & `ColorOsFluidPlugin v0.2.1-beta` |
+| **[ColorOS 15/16 Fluid Cloud & Plugin SPI (2026-12-19)](./docs/coloros_fluid_cloud_2026-12-19.md)** | `feat/coloros-fluid-cloud` branch: Issue #3 root cause, COS 15/16 ROM diff, streaming plugin SPI & `ColorOsFluidPlugin v0.2.2-beta` |
 | **[Three-State UI Prototype](./ui_prototype/README.md)** | Interactive HTML prototype, SVG blueprints & `live_showcase/*.mp4` specs |
 
 <details>

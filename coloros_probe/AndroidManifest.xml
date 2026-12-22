@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="io.github.aragamiz.superisland2nowbar.probe"
+    android:versionCode="1"
+    android:versionName="0.1.0-probe">
+
+    <uses-sdk android:minSdkVersion="31" android:targetSdkVersion="34" />
+
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+
+    <queries>
+        <package android:name="com.oplus.pantanal.ums" />
+        <package android:name="com.coloros.alarmclock" />
+        <package android:name="com.oplus.screenrecorder" />
+        <package android:name="com.coloros.soundrecorder" />
+        <package android:name="com.android.systemui" />
+        <provider android:authorities="com.oplus.pantanal.ums.IntentProvider" />
+        <provider android:authorities="com.oplus.pantanal.ums.cardservice.provider.CardServiceServerProvider" />
+        <provider android:authorities="com.oplus.pantanal.ums.cardService.provider" />
+        <provider android:authorities="com.oplus.pantanal.ums.cardservice.provider.CardServiceClientProvider" />
+        <provider android:authorities="com.oplus.card.server.systemui.provider" />
+        <provider android:authorities="com.oplus.notificationintentprovider" />
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:label="@string/app_name"
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".ProbeListenerService"
+            android:exported="true"
+            android:label="@string/nls_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

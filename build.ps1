@@ -1,6 +1,7 @@
 ﻿param(
     [switch]$PhoneOnly,
     [switch]$WatchOnly,
+    [switch]$ProbeOnly,
     [switch]$Install,
     [string]$PhoneSerial = "",
     [string]$WatchSerial = ""
@@ -44,7 +45,7 @@ function Build-Module {
     if (Test-Path $WorkDir) { Remove-Item -Recurse -Force $WorkDir }
     New-Item -ItemType Directory -Path "$WorkDir\gen","$WorkDir\classes","$WorkDir\dex" -Force | Out-Null
 
-    $OutApk = Join-Path $OutDir ("si2nb-" + $ModuleName + ".apk")
+    $OutApk = Join-Path $OutDir ("si2nb-" + ($ModuleName -replace '_', '-') + ".apk")
     try {
         Copy-Item "$ModDir\AndroidManifest.xml" "$WorkDir\AndroidManifest.xml" -Force
         Copy-Item -Recurse "$ModDir\src" "$WorkDir\src" -Force
@@ -72,10 +73,11 @@ function Build-Module {
         foreach ($j in $ExtraJars) { $CpParts += $j }
         $Cp = $CpParts -join ";"
 
-        $MetaDir = Join-Path $WorkDir ("gen\io\github\aragamiz\superisland2nowbar\" + $ModuleName)
+        $MetaPkg = if ($ModuleName -eq "coloros_probe") { "probe" } else { $ModuleName }
+        $MetaDir = Join-Path $WorkDir ("gen\io\github\aragamiz\superisland2nowbar\" + $MetaPkg)
         New-Item -ItemType Directory -Path $MetaDir -Force | Out-Null
         $MetaCode = @"
-package io.github.aragamiz.superisland2nowbar.$ModuleName;
+package io.github.aragamiz.superisland2nowbar.$MetaPkg;
 
 public final class BuildMeta {
     public static final String GIT_COMMIT = "$GitCommit";
@@ -114,9 +116,12 @@ public final class BuildMeta {
     }
 }
 
-$BuildPhone = -not $WatchOnly
-$BuildWatch = -not $PhoneOnly
+$BuildPhone = (-not $WatchOnly) -and (-not $ProbeOnly)
+$BuildWatch = (-not $PhoneOnly) -and (-not $ProbeOnly)
 
+if ($ProbeOnly) {
+    Build-Module -ModuleName "coloros_probe" -ExtraJars @()
+}
 if ($BuildPhone) {
     Build-Module -ModuleName "phone" -ExtraJars @()
 }
